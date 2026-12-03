@@ -1,0 +1,26 @@
+# Datasets and generated images (too big for git; re-create with the script)
+data/
+crops/
+crops_test/
+preview/
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# Secrets (Roboflow / Edge Impulse API keys)
+.env
+*.key
+
+# Edge Impulse CLI local state
+.ei-*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
