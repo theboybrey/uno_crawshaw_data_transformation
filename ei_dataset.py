@@ -30,7 +30,8 @@ import urllib.request
 from collections import Counter, defaultdict
 from pathlib import Path
 
-PROJECT_ID = 1182818
+PROJECT_ID = None                 # resolved from the API key (a project key sees one project)
+PROTECTED_PROJECTS = {1182818}    # original colour project: never written to by this script
 BASE = "https://studio.edgeimpulse.com/v1"
 CATEGORIES = ("training", "testing")
 COLOURS = ("red", "yellow", "green", "blue")
@@ -58,8 +59,27 @@ def api_key():
     return key
 
 
+def project_id():
+    """The project this API key belongs to (EI_PROJECT_ID env var overrides)."""
+    global PROJECT_ID
+    if PROJECT_ID is None:
+        if os.environ.get("EI_PROJECT_ID"):
+            PROJECT_ID = int(os.environ["EI_PROJECT_ID"])
+        else:
+            req = urllib.request.Request(f"{BASE}/api/projects",
+                                         headers={"x-api-key": api_key(), "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                projects = json.loads(r.read())["projects"]
+            if len(projects) != 1:
+                sys.exit(f"key sees {len(projects)} projects; set EI_PROJECT_ID")
+            PROJECT_ID = projects[0]["id"]
+    return PROJECT_ID
+
+
 def request(method, path, params=None, body=None, raw=False, retries=3):
-    url = f"{BASE}/api/{PROJECT_ID}{path}"
+    if method != "GET" and project_id() in PROTECTED_PROJECTS:
+        raise RuntimeError(f"refusing {method} {path}: project {project_id()} is protected")
+    url = f"{BASE}/api/{project_id()}{path}"
     if params:
         url += "?" + urllib.parse.urlencode(params)
     data = json.dumps(body).encode() if body is not None else None
@@ -87,7 +107,8 @@ def request(method, path, params=None, body=None, raw=False, retries=3):
 def list_samples(category, page=500):
     out, offset = [], 0
     while True:
-        res = request("GET", "/raw-data", {"category": category, "limit": page, "offset": offset})
+        res = request("GET", "/raw-data", {"category": category, "limit": page, "offset": offset,
+                                           "includeDisabled": "both"})
         out += res["samples"]
         offset += len(res["samples"])
         if not res["samples"] or offset >= res["totalCount"]:
@@ -235,6 +256,92 @@ def cmd_split(args):
         print(cat, dict(Counter(source_of(s) for s in ss)))
 
 
+SYMBOL_LABELS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+                 "plus_two", "reverse", "skip", "plus_four", "wild_pick", "shuffle_hands")
+
+
+def to_symbol(label):
+    c, _, rest = label.partition("_")
+    if c in COLOURS and rest in SYMBOL_LABELS:
+        return rest
+    return label
+
+
+def table(data, key):
+    c = Counter()
+    for cat, ss in data.items():
+        for s in ss:
+            c[(key(s), cat, source_of(s))] += 1
+    return c
+
+
+def print_table(c, title):
+    print(f"\n== {title}")
+    labels = sorted({k[0] for k in c})
+    cols = sorted({(k[1], k[2]) for k in c})
+    print(f"{'label':<16}" + "".join(f"{cat[:5]}/{src[:8]:>8}".rjust(16) for cat, src in cols) + "   total")
+    for l in labels:
+        row = [c.get((l, cat, src), 0) for cat, src in cols]
+        print(f"{l:<16}" + "".join(f"{v:>16}" for v in row) + f"{sum(row):>8}")
+    print(f"{'TOTAL':<16}" + "".join(f"{sum(v for k, v in c.items() if (k[1], k[2]) == col):>16}" for col in cols)
+          + f"{sum(c.values()):>8}")
+
+
+def cmd_relabel(args):
+    print(f"project {project_id()}")
+    data = all_samples()
+    print_table(table(data, lambda s: s["label"] + (" [disabled]" if s.get("isDisabled") else "")),
+                "BEFORE: label x category/source (disabled marked)")
+    changes = [(s["id"], s["label"], to_symbol(s["label"])) for ss in data.values() for s in ss
+               if to_symbol(s["label"]) != s["label"]]
+    enables = [s["id"] for ss in data.values() for s in ss
+               if s.get("isDisabled") and source_of(s) == "crawshaw"]
+    print_table(table(data, lambda s: to_symbol(s["label"])), "AFTER (planned): symbol x category/source")
+    print("\nold -> new label counts:")
+    for (old, new), n in sorted(Counter((o, n) for _, o, n in changes).items(), key=lambda x: (x[0][1], x[0][0])):
+        print(f"  {old:<20} -> {new:<14} {n:>5}")
+    odd = Counter(to_symbol(s["label"]) for ss in data.values() for s in ss
+                  if to_symbol(s["label"]) not in SYMBOL_LABELS)
+    print(f"\nlabel edits: {len(changes)}   crawshaw samples to re-enable: {len(enables)}   "
+          f"non-symbol labels left: {dict(odd) or 'none'}")
+    if not args.yes:
+        print("dry run; pass --yes to apply")
+        return
+    for i, _, new in changes:
+        request("POST", f"/raw-data/{i}/edit-label", body={"label": new})
+    for i in enables:
+        request("POST", f"/raw-data/{i}/enable")
+    after = all_samples()
+    bad = [(s["id"], s["label"]) for ss in after.values() for s in ss if s["label"] not in SYMBOL_LABELS
+           and not is_unlabeled(s)]
+    dis = [s["id"] for ss in after.values() for s in ss if s.get("isDisabled") and source_of(s) == "crawshaw"]
+    print(f"applied. non-symbol labels now: {len(bad)} {bad[:10]}   disabled crawshaw now: {len(dis)}")
+    print_table(table(after, lambda s: s["label"]), "VERIFIED AFTER: label x category/source")
+
+
+def cmd_upload(args):
+    pid = project_id()
+    if pid in PROTECTED_PROJECTS:
+        sys.exit(f"refusing to upload: key belongs to protected project {pid}")
+    print(f"uploading {args.info} to project {pid}")
+    d = Path(args.info).resolve().parent
+    r = subprocess.run(["edge-impulse-uploader", "--api-key", api_key(), "--info-file",
+                        Path(args.info).name, "--silent"], cwd=d, capture_output=True, text=True)
+    out = (r.stdout + r.stderr).replace(api_key(), "<key>")
+    print("\n".join(l for l in out.splitlines() if l.strip())[-3000:])
+    if r.returncode:
+        sys.exit(f"uploader exited {r.returncode}")
+
+
+def cmd_find(args):
+    for cat, ss in all_samples().items():
+        for s in ss:
+            if args.name in (s.get("filename") or ""):
+                print(json.dumps({"id": s["id"], "category": cat, "label": s["label"],
+                                  "filename": s.get("filename"), "metadata": s.get("metadata"),
+                                  "disabled": s.get("isDisabled")}))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -255,6 +362,15 @@ def main():
     p.add_argument("--compare", action="store_true", help="also show the split-everything plan")
     p.add_argument("--yes", action="store_true")
     p.set_defaults(func=cmd_split)
+    p = sub.add_parser("relabel", help="colour_symbol -> symbol, re-enable disabled crawshaw")
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=cmd_relabel)
+    p = sub.add_parser("upload", help="upload an info.labels set (never to a protected project)")
+    p.add_argument("info")
+    p.set_defaults(func=cmd_upload)
+    p = sub.add_parser("find", help="show samples whose filename contains NAME")
+    p.add_argument("name")
+    p.set_defaults(func=cmd_find)
     args = ap.parse_args()
     args.func(args)
 

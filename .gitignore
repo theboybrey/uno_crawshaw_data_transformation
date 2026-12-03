@@ -3,6 +3,8 @@ data/
 crops/
 crops_test/
 crops_ext/
+crops_pde/
+crops_pde_test/
 test_set/
 preview/
 review/
