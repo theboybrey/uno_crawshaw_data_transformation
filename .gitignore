@@ -2,6 +2,8 @@
 data/
 crops/
 crops_test/
+crops_ext/
+test_set/
 preview/
 review/
 *.zip
