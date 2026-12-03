@@ -3,6 +3,7 @@ data/
 crops/
 crops_test/
 preview/
+review/
 *.zip
 
 # Python

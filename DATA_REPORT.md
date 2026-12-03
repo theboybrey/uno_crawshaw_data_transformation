@@ -146,3 +146,48 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python prepare_crawshaw.py crops    --data data/crawshaw --out crops --per-class 80
 mkdir -p crops/_rejected && mv crops/_review/*.jpg crops/_rejected/
 ```
+
+## 9. Labeling and train/test split (own photos)
+
+Done on 2026-12-03 through the Edge Impulse Studio API (`ei_dataset.py`, project 1182818).
+Endpoints: `raw-data` (list), `raw-data/{id}/image`, `raw-data/{id}/edit-label`, `raw-data/{id}/move`.
+
+### Labeling
+
+- The project held **360 of my own photos** (512×512) next to the 4,320 Crawshaw crops.
+  - 22 already had labels.
+  - **338 were unlabeled**, uploaded with the label `unknown` (268 training, 70 testing).
+- Each of the 338 was downloaded and **looked at individually**, and given one of the 55 valid labels or SKIP.
+  - 6 vs 9 was decided by the underline under the upright digit, with 6s and 9s checked at full size.
+  - Colour was judged from the card body.
+- Proposed confidence: 307 high, 21 medium (mostly slight blur), 10 low.
+- I checked the proposals on a contact sheet. Decisions:
+  - **7 blank Customizable Wild cards** (plain white oval): labelled `wild_pick`. They have no label of their own.
+  - **2 very dark photos** in the blue_zero sequence: kept as `blue_zero`.
+  - **1 SKIP** (3259057453: card mostly out of frame, plus the corner of a second card). Left as `unknown`, to be deleted in Studio.
+  - No other corrections. All the other proposed labels were accepted.
+- **337 labels were applied** through the API. Every label was then read back and matched the proposal (0 mismatches).
+- Result: **359 labelled photos of my own, covering all 55 labels, with at least 5 per label**. One sample is left as `unknown`.
+
+### Train/test split
+
+- **Only my own photos were split. All 4,320 Crawshaw crops stay in training**, so the test set measures performance on real photos of my own cards only.
+- **Method:** stratified by label. For each label:
+  - n = that label's own photos
+  - round(0.2 × n) of them go to testing, chosen at random (Python `random.Random(42)`, groups processed in sorted order, samples sorted by ID)
+  - at least 1 goes to testing if the label has 2 or more photos
+  - the rest go to training
+  - this applies regardless of each photo's earlier category
+- The split moved 117 samples. Afterwards I listed the project again and every sample was in its planned category, and re-running the plan gave 0 moves.
+- Most labels have 5–7 photos, and rounding gives those only 1 test photo. That's why the test share is 18.9% rather than 20%.
+
+| | training | testing |
+|---|---|---|
+| Own photos | 291 | 68 (+1 `unknown` SKIP awaiting deletion) |
+| Crawshaw crops | 4,320 | 0 |
+| **Total** | **4,611** | **68** labelled |
+
+Test photos per label: 1 for 43 labels, 2 for 11 labels, 3 for `wild_pick` (14 photos).
+For comparison, splitting Crawshaw 80:20 as well would have put 864 Crawshaw crops in testing, 93% of the test set.
+
+Reproduce: `python ei_dataset.py split --seed 42 --test-frac 0.2 --sources own` (dry run; add `--yes` to apply).

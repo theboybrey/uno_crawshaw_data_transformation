@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""
+Edge Impulse dataset housekeeping for the UNO project, via the Studio API.
+
+Endpoints (from https://studio.edgeimpulse.com/openapi.yml):
+  GET  /v1/api/{project}/raw-data?category=&limit=&offset=     list samples (samples, totalCount)
+  GET  /v1/api/{project}/raw-data/{id}/image                   sample as JPEG
+  POST /v1/api/{project}/raw-data/{id}/edit-label   {"label": ...}
+  POST /v1/api/{project}/raw-data/{id}/move         {"newCategory": "training"|"testing"}
+
+The API key is read from the EDG_API_KEY environment variable (falling back to a fresh
+login shell, so a key exported in ~/.zshrc is found). It is never printed or written.
+
+  python ei_dataset.py summary
+  python ei_dataset.py download-unlabeled --out review/unlabeled
+  python ei_dataset.py apply-labels --csv review/labels_proposed.csv [--yes]
+  python ei_dataset.py split --seed 42 --test-frac 0.2 [--yes]
+"""
+import argparse
+import csv
+import json
+import os
+import random
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import Counter, defaultdict
+from pathlib import Path
+
+PROJECT_ID = 1182818
+BASE = "https://studio.edgeimpulse.com/v1"
+CATEGORIES = ("training", "testing")
+COLOURS = ("red", "yellow", "green", "blue")
+SYMBOLS = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+           "plus_two", "reverse", "skip")
+VALID_LABELS = {f"{c}_{s}" for c in COLOURS for s in SYMBOLS} | {"plus_four", "wild_pick",
+                                                                 "shuffle_hands"}
+UNLABELED = {"", "unknown"}         # this project uploaded its unlabeled photos as "unknown"
+_KEY = None
+
+
+def api_key():
+    global _KEY
+    if _KEY:
+        return _KEY
+    key = os.environ.get("EDG_API_KEY", "")
+    if not key:
+        marker = "__EDGKEY__"
+        out = subprocess.run(["zsh", "-lic", f'print -rn -- "{marker}$EDG_API_KEY"'],
+                             capture_output=True, text=True).stdout
+        key = out.split(marker, 1)[1].strip() if marker in out else ""
+    if not key:
+        sys.exit("EDG_API_KEY is not set.")
+    _KEY = key
+    return key
+
+
+def request(method, path, params=None, body=None, raw=False, retries=3):
+    url = f"{BASE}/api/{PROJECT_ID}{path}"
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    data = json.dumps(body).encode() if body is not None else None
+    headers = {"x-api-key": api_key(), "Accept": "*/*" if raw else "application/json"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    for attempt in range(retries):
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                payload = r.read()
+            if raw:
+                return payload
+            res = json.loads(payload)
+            if not res.get("success", True):
+                raise RuntimeError(f"{method} {path}: {res.get('error')}")
+            return res
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 502, 503, 504) and attempt < retries - 1:
+                time.sleep(2 ** attempt)
+                continue
+            raise RuntimeError(f"{method} {path}: HTTP {e.code} {e.read()[:300]!r}") from None
+
+
+def list_samples(category, page=500):
+    out, offset = [], 0
+    while True:
+        res = request("GET", "/raw-data", {"category": category, "limit": page, "offset": offset})
+        out += res["samples"]
+        offset += len(res["samples"])
+        if not res["samples"] or offset >= res["totalCount"]:
+            return out
+
+
+def all_samples():
+    return {c: list_samples(c) for c in CATEGORIES}
+
+
+def is_unlabeled(s):
+    return (s.get("label") or "").strip() in UNLABELED
+
+
+def source_of(s):
+    return (s.get("metadata") or {}).get("source") or "own"
+
+
+def cmd_summary(args):
+    data = all_samples()
+    for cat, ss in data.items():
+        by_src = Counter(source_of(s) for s in ss)
+        print(f"{cat}: {len(ss)} samples  by source {dict(by_src)}  "
+              f"unlabeled {sum(is_unlabeled(s) for s in ss)}  "
+              f"disabled {sum(bool(s.get('isDisabled')) for s in ss)}")
+        odd = Counter(s["label"] for s in ss if not is_unlabeled(s) and s["label"] not in VALID_LABELS)
+        if odd:
+            print(f"  labels not in the valid list: {dict(odd)}")
+    if args.labels:
+        for cat, ss in data.items():
+            c = Counter((s["label"], source_of(s)) for s in ss if not is_unlabeled(s))
+            print(cat, dict(sorted(c.items())))
+
+
+def cmd_download_unlabeled(args):
+    out = Path(args.out)
+    out.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for cat, ss in all_samples().items():
+        for s in ss:
+            if not is_unlabeled(s):
+                continue
+            img = request("GET", f"/raw-data/{s['id']}/image", raw=True)
+            (out / f"{s['id']}.jpg").write_bytes(img)
+            rows.append({"sample_id": s["id"], "category": cat, "filename": s.get("filename", ""),
+                         "label_raw": repr(s.get("label")), "source": source_of(s),
+                         "width": (s.get("imageDimensions") or {}).get("width"),
+                         "height": (s.get("imageDimensions") or {}).get("height")})
+    with open(out / "_index.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(rows[0]) if rows else ["sample_id"])
+        w.writeheader()
+        w.writerows(rows)
+    print(f"{len(rows)} unlabeled samples downloaded to {out}/ "
+          f"({dict(Counter(r['category'] for r in rows))})")
+
+
+def cmd_apply_labels(args):
+    rows = list(csv.DictReader(open(args.csv)))
+    todo = [r for r in rows if r["proposed_label"] != "SKIP"]
+    bad = [r for r in todo if r["proposed_label"] not in VALID_LABELS]
+    if bad:
+        sys.exit(f"invalid labels, nothing applied: {[(r['sample_id'], r['proposed_label']) for r in bad]}")
+    print(f"{len(todo)} labels to apply, {len(rows) - len(todo)} SKIP")
+    if not args.yes:
+        print("dry run; pass --yes to apply")
+        return
+    for r in todo:
+        request("POST", f"/raw-data/{r['sample_id']}/edit-label", body={"label": r["proposed_label"]})
+    print("applied")
+    left = [s for ss in all_samples().values() for s in ss if is_unlabeled(s)]
+    skips = {int(r["sample_id"]) for r in rows if r["proposed_label"] == "SKIP"}
+    print(f"unlabeled remaining: {len(left)} (SKIP rows: {len(skips)})")
+    for s in left:
+        print(f"  {s['id']}  {'SKIP' if s['id'] in skips else 'NOT IN CSV'}  {s.get('filename', '')}")
+
+
+def plan_split(data, sources, frac, seed):
+    """For each (label, source) group in `sources`: round(frac*n) to testing (>=1 if n>=2)."""
+    groups = defaultdict(list)
+    for cat, ss in data.items():
+        for s in ss:
+            if is_unlabeled(s) or s.get("isDisabled"):
+                continue
+            groups[(s["label"], source_of(s))].append((s["id"], cat))
+    rng = random.Random(seed)
+    plan = {}
+    for key in sorted(groups):
+        items = sorted(groups[key])
+        label, src = key
+        if src in sources:
+            n = len(items)
+            k = int(frac * n + 0.5)
+            if n >= 2:
+                k = max(k, 1)
+            test_ids = set(i for i, _ in rng.sample(items, k))
+        else:
+            test_ids = set()                # kept entirely in training
+        plan[key] = [(i, cat, "testing" if i in test_ids else "training") for i, cat in items]
+    return plan
+
+
+def report_plan(plan, title):
+    print(f"\n== {title}")
+    print(f"{'label':<18} {'source':<9} {'n':>4} {'test':>5} {'train':>6} {'moves':>6}")
+    tot = defaultdict(Counter)
+    moves = 0
+    for (label, src), items in plan.items():
+        t = sum(1 for *_, new in items if new == "testing")
+        m = sum(1 for _, old, new in items if old != new)
+        moves += m
+        tot[src]["testing"] += t
+        tot[src]["training"] += len(items) - t
+        tot[src]["moves"] += m
+        print(f"{label:<18} {src:<9} {len(items):>4} {t:>5} {len(items) - t:>6} {m:>6}")
+    for src, c in tot.items():
+        n = c["training"] + c["testing"]
+        print(f"TOTAL {src:<9} train {c['training']:>5}  test {c['testing']:>4}  "
+              f"({c['testing'] / max(n, 1):.1%} test)  moves {c['moves']}")
+    print(f"total moves: {moves}")
+    return tot
+
+
+def cmd_split(args):
+    data = all_samples()
+    sources = set(args.sources.split(","))
+    plan = plan_split(data, sources, args.test_frac, args.seed)
+    tot = report_plan(plan, f"PLAN: split sources {sorted(sources)}; others all training")
+    if args.compare:
+        alt = plan_split(data, set(source_of(s) for ss in data.values() for s in ss),
+                         args.test_frac, args.seed)
+        report_plan(alt, "FOR COMPARISON ONLY: every source split 80:20 (not applied)")
+    if not args.yes:
+        print("\ndry run; pass --yes to apply the PLAN")
+        return
+    moves = [(i, new) for items in plan.values() for i, old, new in items if old != new]
+    for i, new in moves:
+        request("POST", f"/raw-data/{i}/move", body={"newCategory": new})
+    print(f"moved {len(moves)} samples; re-verifying")
+    after = all_samples()
+    where = {s["id"]: c for c, ss in after.items() for s in ss}
+    wrong = [(i, new, where.get(i)) for items in plan.values() for i, _, new in items
+             if where.get(i) != new]
+    print(f"samples not where planned: {len(wrong)} {wrong[:10]}")
+    for cat, ss in after.items():
+        print(cat, dict(Counter(source_of(s) for s in ss)))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("summary")
+    p.add_argument("--labels", action="store_true")
+    p.set_defaults(func=cmd_summary)
+    p = sub.add_parser("download-unlabeled")
+    p.add_argument("--out", default="review/unlabeled")
+    p.set_defaults(func=cmd_download_unlabeled)
+    p = sub.add_parser("apply-labels")
+    p.add_argument("--csv", default="review/labels_proposed.csv")
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=cmd_apply_labels)
+    p = sub.add_parser("split")
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--test-frac", type=float, default=0.2)
+    p.add_argument("--sources", default="own", help="comma list of sources to split; others stay training")
+    p.add_argument("--compare", action="store_true", help="also show the split-everything plan")
+    p.add_argument("--yes", action="store_true")
+    p.set_defaults(func=cmd_split)
+    args = ap.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
