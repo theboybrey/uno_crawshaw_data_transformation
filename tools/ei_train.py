@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Helpers for the uno-symbol training campaign (Edge Impulse Studio API).
+
+Uses ei_dataset.request (key from EDG_API_KEY, never printed; protected projects refused).
+"""
+import base64
+import json
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import ei_dataset as E  # noqa: E402
+
+DSP_ID, LEARN_ID = 2, 3
+
+
+def wait_job(job_id, poll=15, timeout=3900, label="job"):
+    t0 = time.time()
+    while True:
+        st = E.request("GET", f"/jobs/{job_id}/status")["job"]
+        if st.get("finished"):
+            ok = st.get("finishedSuccessful")
+            print(f"{label} {job_id} finished ok={ok} after {time.time() - t0:.0f}s", flush=True)
+            return st
+        if time.time() - t0 > timeout:
+            raise TimeoutError(f"{label} {job_id} still running after {timeout}s")
+        time.sleep(poll)
+
+
+def job_log(job_id, limit=200):
+    r = E.request("GET", f"/jobs/{job_id}/stdout", {"limit": limit})
+    return "\n".join(x.get("data", "").rstrip() for x in reversed(r.get("stdout", [])))
+
+
+def version(description):
+    r = E.request("POST", "/jobs/version", body={"description": description, "makePublic": False,
+                                                  "runModelTestingWhileVersioning": False})
+    st = wait_job(r["id"], label="version")
+    vs = E.request("GET", "/versions").get("versions", [])
+    return st, (vs[0] if vs else None)
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "version":
+        st, v = version(sys.argv[2])
+        print(json.dumps({k: v.get(k) for k in ("id", "version", "description", "created")} if v else st))
+
+
+def own_training(data):
+    """Own photos in the training category, excluding augmented copies."""
+    return [s for s in data["training"] if E.source_of(s) == "own"
+            and (s.get("metadata") or {}).get("aug", "none") == "none"]
+
+
+def plan_dev(data, frac=0.2, seed=7):
+    import random
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for s in own_training(data):
+        if (s.get("metadata") or {}).get("split") == "dev":
+            continue
+        groups[s["label"]].append(s["id"])
+    rng = random.Random(seed)
+    dev = {}
+    for label in sorted(groups):
+        ids = sorted(groups[label])
+        k = int(frac * len(ids) + 0.5)
+        if len(ids) >= 2:
+            k = max(k, 1)
+        dev[label] = sorted(rng.sample(ids, k))
+    return dev
+
+
+def dev_samples(data):
+    return [s for s in data["training"] if (s.get("metadata") or {}).get("split") == "dev"]
+
+
+def classify(sample_id, variant="int8"):
+    r = E.request("POST", f"/classify/v2/{sample_id}", {"variant": variant})
+    if "classifications" not in r and r.get("id"):          # returned a job instead
+        wait_job(r["id"], poll=3, label="classify")
+        r = E.request("POST", f"/classify/v2/{sample_id}", {"variant": variant})
+    res = r["classifications"][0]["result"][0]
+    scores = {k: v for k, v in res.items() if isinstance(v, (int, float))}
+    return max(scores, key=scores.get), scores
+
+
+def eval_dev(variant="int8", workers=6):
+    from concurrent.futures import ThreadPoolExecutor
+    data = E.all_samples()
+    devs = dev_samples(data)
+
+    def one(s):
+        try:
+            return s["id"], s["label"], classify(s["id"], variant)[0]
+        except Exception as e:
+            return s["id"], s["label"], f"ERROR {str(e)[:80]}"
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        out = list(ex.map(one, devs))
+    ok = sum(1 for _, t, p in out if t == p)
+    return ok / max(len(out), 1), out
+
+
+TARGET_MCU = "arduino-nano-33-ble"
+LOG = Path(__file__).resolve().parent.parent / "reports" / "experiments.jsonl"
+
+
+def generate_features():
+    r = E.request("POST", "/jobs/generate-features", body={"dspId": DSP_ID, "skipFeatureExplorer": True})
+    return wait_job(r["id"], poll=20, label="features")
+
+
+def train(model="transfer_mobilenetv1_a25_d100", neurons=128, dropout=0.2, cycles=60, lr=0.0005,
+          auto_weights=True, augmentation="all"):
+    body = {"mode": "visual", "visualLayers": [{"type": model, "neurons": neurons, "dropoutRate": dropout}],
+            "trainingCycles": cycles, "learningRate": lr, "autoClassWeights": auto_weights,
+            "augmentationPolicyImage": augmentation, "profileInt8": True, "selectedModelType": "int8",
+            "trainTestSplit": 0.2}
+    r = E.request("POST", f"/jobs/train/keras/{LEARN_ID}", body=body)
+    st = wait_job(r["id"], poll=30, timeout=3900, label="train")
+    return r["id"], st, body
+
+
+def metrics():
+    m = E.request("GET", f"/training/keras/{LEARN_ID}/metadata")
+    out = {"classNames": m.get("classNames")}
+    for mm in m.get("modelValidationMetrics") or []:
+        v = mm["type"]
+        out[f"val_acc_{v}"] = mm.get("accuracy")
+        out[f"confusion_{v}"] = mm.get("confusionMatrix")
+        for p in mm.get("onDevicePerformance") or []:
+            if p.get("mcu") == TARGET_MCU:
+                out[f"{v}_ram"] = p["eon"]["ramRequired"]
+                out[f"{v}_flash"] = p["eon"]["romRequired"]
+                out[f"{v}_latency_ms"] = p.get("latency")
+                out[f"{v}_has_performance"] = p.get("hasPerformance")
+    if not out.get("int8_has_performance"):
+        out.update(profile_int8())
+    return out
+
+
+def profile_int8():
+    """Studio sometimes skips the on-device estimate; profile the int8 model for the Nano directly."""
+    model = E.request("GET", f"/learn-data/{LEARN_ID}/model/tflite-int8", raw=True)
+    r = E.request("POST", "/jobs/profile-tflite",
+                  body={"tfliteFileBase64": base64.b64encode(model).decode(), "device": TARGET_MCU})
+    wait_job(r["id"], label="profile")
+    res = E.request("GET", f"/jobs/profile-tflite/{r['id']}/result")
+    return {"int8_ram": res["memory"]["eon"]["ram"], "int8_flash": res["memory"]["eon"]["rom"],
+            "int8_latency_ms": res.get("timePerInferenceMs"), "int8_profiled_separately": True}
+
+
+def run(run_no, change, features=True, **cfg):
+    rec = {"run": run_no, "change": change, "config": cfg, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
+    t0 = time.time()
+    if features:
+        fs = generate_features()
+        rec["features_ok"] = fs.get("finishedSuccessful")
+    tid, st, body = train(**cfg)
+    rec.update(train_job=tid, train_ok=st.get("finishedSuccessful"), train_s=round(time.time() - t0))
+    if not st.get("finishedSuccessful"):
+        rec["log_tail"] = job_log(tid, 60)[-2000:]
+    else:
+        rec.update(metrics())
+        acc, out = eval_dev("int8")
+        rec["dev_acc_int8"] = acc
+        rec["dev_n"] = len(out)
+        rec["dev_errors"] = [(i, t, p) for i, t, p in out if t != p]
+    LOG.parent.mkdir(exist_ok=True)
+    with open(LOG, "a") as f:
+        f.write(json.dumps(rec) + "\n")
+    short = {k: rec.get(k) for k in ("run", "change", "train_ok", "train_s", "val_acc_float32", "val_acc_int8",
+                                      "dev_acc_int8", "int8_ram", "int8_flash", "int8_latency_ms")}
+    print(json.dumps(short), flush=True)
+    return rec
+
+
+if __name__ == "__main__" and sys.argv[1] == "run":
+    args = json.loads(sys.argv[2])
+    run(**args)
+
+
+FINAL = Path(__file__).resolve().parent.parent / "reports" / "final_test.json"
+
+
+def final_test(variant="int8"):
+    """The single run on the 68 real test photos: Edge Impulse model testing, then top-1 with no threshold.
+
+    Refuses to run twice: reports/final_test.json is the record of every run.
+    """
+    runs = json.loads(FINAL.read_text()) if FINAL.exists() else []
+    if any(x.get("acc") is not None for x in runs):
+        raise SystemExit(f"final test already run {len(runs)} time(s); see {FINAL}")
+    r = E.request("POST", "/jobs/classify", body={"modelVariants": [variant]})
+    wait_job(r["id"], poll=15, label="model-testing")
+    res = E.request("GET", "/classify/all/result", {"variant": variant, "featureExplorerOnly": "false"})
+    rows = []
+    for s in res.get("result", []):
+        cls = s["classifications"][0]["result"][0]
+        scores = {k: v for k, v in cls.items() if isinstance(v, (int, float))}
+        rows.append({"id": s["sample"]["id"], "true": s["sample"]["label"], "pred": max(scores, key=scores.get),
+                     "score": max(scores.values())})
+    acc = sum(x["true"] == x["pred"] for x in rows) / max(len(rows), 1)
+    runs.append({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "variant": variant, "n": len(rows), "acc": acc,
+                 "job": r["id"], "rows": rows})
+    FINAL.write_text(json.dumps(runs, indent=1))
+    print(json.dumps({"n": len(rows), "acc": acc}))
+    return rows
+
+
+if __name__ == "__main__" and sys.argv[1] == "final-test":
+    final_test()

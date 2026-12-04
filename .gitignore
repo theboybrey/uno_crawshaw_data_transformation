@@ -5,6 +5,9 @@ crops_test/
 crops_ext/
 crops_pde/
 crops_pde_test/
+videos/
+frames/
+aug/
 test_set/
 preview/
 review/
