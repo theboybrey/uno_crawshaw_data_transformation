@@ -8,6 +8,11 @@ crops_pde_test/
 videos/
 frames/
 aug/
+ext_real/
+synth/
+crops_real/
+textures/
+models_ext/
 test_set/
 preview/
 review/

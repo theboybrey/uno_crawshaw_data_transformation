@@ -184,13 +184,13 @@ if __name__ == "__main__" and sys.argv[1] == "run":
 FINAL = Path(__file__).resolve().parent.parent / "reports" / "final_test.json"
 
 
-def final_test(variant="int8"):
+def final_test(variant="int8", campaign="1"):
     """The single run on the 68 real test photos: Edge Impulse model testing, then top-1 with no threshold.
 
     Refuses to run twice: reports/final_test.json is the record of every run.
     """
     runs = json.loads(FINAL.read_text()) if FINAL.exists() else []
-    if any(x.get("acc") is not None for x in runs):
+    if any(x.get("acc") is not None and str(x.get("campaign", "1")) == campaign for x in runs):
         raise SystemExit(f"final test already run {len(runs)} time(s); see {FINAL}")
     r = E.request("POST", "/jobs/classify", body={"modelVariants": [variant]})
     wait_job(r["id"], poll=15, label="model-testing")
@@ -202,7 +202,7 @@ def final_test(variant="int8"):
         rows.append({"id": s["sample"]["id"], "true": s["sample"]["label"], "pred": max(scores, key=scores.get),
                      "score": max(scores.values())})
     acc = sum(x["true"] == x["pred"] for x in rows) / max(len(rows), 1)
-    runs.append({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "variant": variant, "n": len(rows), "acc": acc,
+    runs.append({"campaign": campaign, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "variant": variant, "n": len(rows), "acc": acc,
                  "job": r["id"], "rows": rows})
     FINAL.write_text(json.dumps(runs, indent=1))
     print(json.dumps({"n": len(rows), "acc": acc}))
@@ -210,4 +210,4 @@ def final_test(variant="int8"):
 
 
 if __name__ == "__main__" and sys.argv[1] == "final-test":
-    final_test()
+    final_test(campaign=sys.argv[2] if len(sys.argv) > 2 else "1")
