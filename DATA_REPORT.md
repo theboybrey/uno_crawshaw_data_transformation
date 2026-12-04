@@ -191,3 +191,118 @@ Test photos per label: 1 for 43 labels, 2 for 11 labels, 3 for `wild_pick` (14 p
 For comparison, splitting Crawshaw 80:20 as well would have put 864 Crawshaw crops in testing, 93% of the test set.
 
 Reproduce: `python ei_dataset.py split --seed 42 --test-frac 0.2 --sources own` (dry run; add `--yes` to apply).
+
+## 10. Symbol-only model
+
+From here on, the Edge Impulse model predicts only the card **symbol**. Colour is detected
+in firmware (`firmware/colour_classify.h`). Work was done on 2026-12-03 in a clone of the
+project, **uno-symbol (1182926)**. The original colour project (1182818) was not changed:
+`ei_dataset.py` refuses any write to it.
+
+Symbol labels (16): `zero one two three four five six seven eight nine plus_two reverse skip
+plus_four wild_pick shuffle_hands`.
+
+### 10.1 Relabel of the clone
+
+- Every `{red,yellow,green,blue}_<symbol>` label was changed to `<symbol>`. `plus_four`, `wild_pick` and `shuffle_hands` were kept as they were.
+- In the clone, all 4,320 Crawshaw samples were disabled. They were **re-enabled**.
+- That came to **4,486 label edits and 4,320 re-enables** (8,806 API calls, 0 failed).
+- I listed the project again afterwards: no colour labels and no disabled samples remain.
+- Each of the 52 old colour labels covered 85–90 samples.
+
+### 10.2 PDE3821 dataset (training only)
+
+- **Source:** "UNO Card Recognition Software" by PDE3821, Roboflow Universe
+  (https://universe.roboflow.com/pde3821-62doj/uno-card-recognition-software), **CC BY 4.0**.
+  - The author name comes from Roboflow Universe search results. The dataset page refuses automated reads, so the name is **not yet checked** against the page.
+- **What it is:** 1,890 images (train 1,323 / valid 377 / test 190), each with one card.
+  - There are 54 colour+symbol classes with 35 annotations each.
+  - Labels are 4-point polygons around the **whole card**: 1,867 have 4 points, a few have more, and 5 are plain boxes.
+  - The images are synthetic: computer-drawn cards pasted onto texture photos, 416×416.
+  - I don't know of any link to Crawshaw. It uses different card art and one card per image.
+- **Mapping:** I checked it by eye with one preview sheet per symbol.
+  - `<colour>_<symbol>` → `<symbol>`
+  - `drawTwo` → `plus_two`
+  - `wild_drawFour` → `plus_four`
+  - `wild` → `wild_pick`
+  - No class was left unmapped, and there is no `shuffle_hands` source.
+- **Crops** (`prepare_pde.py`):
+  - Each crop is the polygon's bounding rectangle, padded 5% per side, at native size, shrunk only if the long side is over 128 px. Long sides are 56–128 px.
+  - All splits were used, with a cap of **100 per symbol** (seed 42), spread evenly: 25 per colour.
+  - Nothing was skipped. plus_four and wild_pick have only 35 source images each.
+- **Upload:** category **training**, metadata `source: pde3821` (plus the original class, split and image name).
+  - I uploaded one file first and checked it through the API, then uploaded the rest.
+  - Checked afterwards: 1,370 samples, all training, all enabled, labels match, no duplicates.
+
+### 10.3 Final dataset of uno-symbol (counted through the API)
+
+| symbol | crawshaw (train) | pde3821 (train) | own (train) | own (test) | total |
+|---|---|---|---|---|---|
+| zero | 320 | 100 | 18 | 4 | 442 |
+| one | 320 | 100 | 24 | 6 | 450 |
+| two | 320 | 100 | 18 | 4 | 442 |
+| three | 320 | 100 | 19 | 5 | 444 |
+| four | 320 | 100 | 21 | 5 | 446 |
+| five | 320 | 100 | 21 | 5 | 446 |
+| six | 320 | 100 | 18 | 4 | 442 |
+| seven | 320 | 100 | 22 | 5 | 447 |
+| eight | 320 | 100 | 21 | 5 | 446 |
+| nine | 320 | 100 | 19 | 4 | 443 |
+| plus_two | 320 | 100 | 21 | 5 | 446 |
+| reverse | 320 | 100 | 20 | 5 | 445 |
+| skip | 320 | 100 | 22 | 5 | 447 |
+| plus_four | 80 | 35 | 10 | 2 | 127 |
+| wild_pick | 80 | 35 | 11 | 3 | 129 |
+| shuffle_hands | 0 | 0 | 6 | 1 | 7 |
+| **total** | **4,320** | **1,370** | **291** | **68** | **6,049** |
+
+- That's 5,981 training samples and 68 testing samples. **The test set is only my own photos.**
+- **shuffle_hands has only 7 photos**, so expect it to be the weakest class.
+
+### 10.4 Colour detection in firmware
+
+- `firmware/colour_classify.h`, function `classify_colour(rgb, width, height[, cfg])`:
+  - takes an RGB888 image and returns `RED/YELLOW/GREEN/BLUE/BLACK`
+  - uses integer maths only, with no floating point and no heap memory
+- **Method:**
+  - Look at the central region of the frame and convert sampled pixels to 8-bit HSV.
+  - Count votes from "coloured" pixels, using the hue boundaries from section 4.
+  - Return BLACK if under 5% of pixels are coloured, or if no colour gets 60% of the votes.
+- The integer HSV conversion matches OpenCV to within ±1 on 20,000 random pixels.
+- `tools/test_colour.py` compiles the real header and runs it on all **359 labelled own photos**.
+  - The true colour comes from the photo's label (`plus_four`, `wild_pick` and `shuffle_hands` count as BLACK).
+  - Settings were **tuned only on the 291 training photos** and checked on the 68 test photos.
+
+| configuration | train | test | all |
+|---|---|---|---|
+| Section 4 values (Crawshaw corners), whole frame | 68.0% | 70.6% | 68.5% |
+| … central 50% of the frame | 77.7% | 73.5% | 76.9% |
+| **Firmware default (tuned)** | **98.3%** | **98.5%** (67/68) | **98.3%** (353/359) |
+
+What changed for whole-card photos of the physical deck, all in `COLOUR_CFG_DEFAULT`:
+- **Central 50% of the frame**, sampling every 2nd pixel.
+- **min_sat 60 → 150.** Under warm light the white parts of the card read as orange (hue 11–28, S 60–110) and outvoted the card colour. Card bodies have S around 185–245.
+- **New `min_sat_blue` = 25, and min_val 70 → 30.** The deck's navy blue is dark (V around 45–70) and muted (S around 55–110).
+- **Dark-olive rule off** (`olive_max_val = 0`). The deck's green is separated from yellow by hue alone (about 36 vs 23–27). With the rule on, dimly lit yellow cards were called green. The rule is still in `COLOUR_CFG_CRAWSHAW`.
+- Values were taken from the middle of a range of settings that all scored 95.5–96.9% on the training photos, not from the single best point.
+- The hue boundaries (11/29/77/147) are unchanged.
+
+Confusion matrix (all 359 photos; rows = true, columns = predicted):
+
+| | RED | YELLOW | GREEN | BLUE | BLACK |
+|---|---|---|---|---|---|
+| RED | 90 | 0 | 0 | 0 | 0 |
+| YELLOW | 0 | 76 | 0 | 1 | 0 |
+| GREEN | 0 | 0 | 77 | 0 | 0 |
+| BLUE | 0 | 0 | 0 | 77 | 5 |
+| BLACK | 0 | 0 | 0 | 0 | 33 |
+
+Remaining errors:
+- 5 very dark blue photos return BLACK. Two of them are the very dark blue_zero photos noted in section 9.
+- 1 yellow +2 returns BLUE.
+
+Reproduce:
+```
+python tools/test_colour.py                    # firmware default
+python tools/test_colour.py --config crawshaw  # section 4 values
+```

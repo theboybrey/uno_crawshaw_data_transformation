@@ -307,10 +307,22 @@ def cmd_relabel(args):
     if not args.yes:
         print("dry run; pass --yes to apply")
         return
-    for i, _, new in changes:
-        request("POST", f"/raw-data/{i}/edit-label", body={"label": new})
-    for i in enables:
-        request("POST", f"/raw-data/{i}/enable")
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = [("POST", f"/raw-data/{i}/edit-label", {"label": new}) for i, _, new in changes]
+    jobs += [("POST", f"/raw-data/{i}/enable", None) for i in enables]
+    failed = []
+
+    def one(j):
+        try:
+            request(j[0], j[1], body=j[2], retries=5)
+        except Exception as e:                       # collected and reported, not fatal
+            failed.append((j[1], str(e)[:120]))
+
+    with ThreadPoolExecutor(max_workers=args.workers) as ex:
+        for n, _ in enumerate(ex.map(one, jobs), 1):
+            if n % 1000 == 0:
+                print(f"  {n}/{len(jobs)} calls done", flush=True)
+    print(f"{len(jobs)} calls, {len(failed)} failed {failed[:5]}")
     after = all_samples()
     bad = [(s["id"], s["label"]) for ss in after.values() for s in ss if s["label"] not in SYMBOL_LABELS
            and not is_unlabeled(s)]
@@ -364,6 +376,7 @@ def main():
     p.set_defaults(func=cmd_split)
     p = sub.add_parser("relabel", help="colour_symbol -> symbol, re-enable disabled crawshaw")
     p.add_argument("--yes", action="store_true")
+    p.add_argument("--workers", type=int, default=6)
     p.set_defaults(func=cmd_relabel)
     p = sub.add_parser("upload", help="upload an info.labels set (never to a protected project)")
     p.add_argument("info")
