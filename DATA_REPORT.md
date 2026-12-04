@@ -306,3 +306,31 @@ Reproduce:
 python tools/test_colour.py                    # firmware default
 python tools/test_colour.py --config crawshaw  # section 4 values
 ```
+
+## 11. Training campaign data changes (uno-symbol, project 1182926)
+
+All changes are training-only and nothing was deleted. Edge Impulse version 1 is the snapshot from
+before the campaign, and version 2 is the final model. Results are in EXPERIMENTS.md.
+
+| change | how | samples |
+|---|---|---|
+| DEV set | 20 % of own training photos, stratified by symbol, seed 7; metadata `split: dev`; **disabled** (still classifiable through the API) | 58 |
+| rot180 copies | 180-degree copy of every non-DEV own training photo; metadata `aug: rot180`, `orig_id` | +233 |
+| rotation/brightness/zoom copies | 3 per non-DEV own training photo, seed 7: rotation U(-15, 15) deg, brightness x U(0.7, 1.3), zoom 1/U(0.85, 1.0); metadata `aug: rot_bright_zoom` | +699 |
+| Crawshaw share | kept 30 per symbol (seed 7), **disabled** the rest; IDs in reports/rebalance_crawshaw.json | 3870 disabled |
+| PDE3821 share | kept 30 per symbol (seed 7), **disabled** the rest; IDs in reports/rebalance_pde3821.json | 920 disabled |
+
+The 68 test photos were not touched. No augmented copy is made from a DEV or test photo; this is
+checked through `orig_id`.
+
+Enabled training data at the end: 1165 own (233 photos + 932 copies), 450 Crawshaw, 450 PDE3821.
+
+Reproduce / undo:
+```
+python tools/make_aug.py rot180 && python ei_dataset.py upload aug/rot180/info.labels
+python tools/make_aug.py aug3   && python ei_dataset.py upload aug/own_aug3/info.labels
+python tools/rebalance.py keep --source crawshaw --per-symbol 30
+python tools/rebalance.py keep --source pde3821  --per-symbol 30
+python tools/rebalance.py restore --source crawshaw   # re-enable (undo)
+python tools/ei_train.py run '{"run_no": 9, "change": "...", "lr": 0.001, "neurons": 256, "dropout": 0.1, "cycles": 100}'
+```
