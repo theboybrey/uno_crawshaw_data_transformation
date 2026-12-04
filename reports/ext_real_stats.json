@@ -1,0 +1,140 @@
+{
+ "allal": {
+  "saved": {
+   "zero": 30,
+   "one": 28,
+   "two": 30,
+   "three": 25,
+   "four": 30,
+   "five": 28,
+   "six": 30,
+   "seven": 27,
+   "eight": 30,
+   "nine": 30,
+   "plus_two": 30,
+   "reverse": 30,
+   "skip": 30,
+   "plus_four": 29,
+   "wild_pick": 29
+  },
+  "available": {
+   "plus_four": 53,
+   "four": 185,
+   "reverse": 165,
+   "eight": 171,
+   "seven": 170,
+   "zero": 199,
+   "one": 227,
+   "skip": 166,
+   "wild_pick": 64,
+   "six": 165,
+   "nine": 147,
+   "five": 187,
+   "two": 225,
+   "three": 178,
+   "plus_two": 172
+  },
+  "skipped": {
+   "not_phone_photo": 117,
+   "overlap": 71,
+   "too_small": 3,
+   "dropped_after_review": 14
+  }
+ },
+ "hof": {
+  "saved": {
+   "one": 6,
+   "two": 1,
+   "three": 7,
+   "four": 4,
+   "five": 4,
+   "six": 5,
+   "seven": 3,
+   "eight": 2,
+   "nine": 3,
+   "plus_two": 3,
+   "skip": 1,
+   "plus_four": 1
+  },
+  "available": {
+   "six": 7,
+   "five": 4,
+   "three": 8,
+   "plus_two": 3,
+   "one": 6,
+   "nine": 3,
+   "seven": 3,
+   "four": 4,
+   "two": 1,
+   "eight": 2,
+   "plus_four": 1,
+   "skip": 1
+  },
+  "skipped": {
+   "overlap": 29,
+   "cut_off_at_border": 26,
+   "dropped_after_review": 3
+  }
+ },
+ "visual_interface": {
+  "saved": {
+   "plus_two": 99,
+   "reverse": 94,
+   "skip": 83,
+   "plus_four": 27,
+   "wild_pick": 80
+  },
+  "available": {
+   "reverse": 114,
+   "wild_pick": 98,
+   "skip": 88,
+   "plus_four": 29,
+   "plus_two": 115
+  },
+  "skipped": {
+   "not_phone_photo": 162,
+   "overlap": 173,
+   "too_small": 2,
+   "dropped_after_review": 32
+  }
+ },
+ "whatsapp": {
+  "saved": {
+   "zero": 31,
+   "one": 55,
+   "two": 49,
+   "three": 54,
+   "four": 85,
+   "five": 52,
+   "six": 50,
+   "seven": 50,
+   "eight": 48,
+   "nine": 50,
+   "plus_two": 100,
+   "reverse": 100,
+   "skip": 100,
+   "plus_four": 69,
+   "wild_pick": 65
+  },
+  "available": {
+   "plus_two": 101,
+   "plus_four": 69,
+   "one": 56,
+   "seven": 50,
+   "zero": 31,
+   "two": 49,
+   "three": 54,
+   "five": 52,
+   "four": 85,
+   "six": 50,
+   "nine": 50,
+   "eight": 49,
+   "reverse": 109,
+   "skip": 104,
+   "wild_pick": 65
+  },
+  "skipped": {
+   "face_in_crop": 2
+  }
+ }
+}

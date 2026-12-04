@@ -334,3 +334,96 @@ python tools/rebalance.py keep --source pde3821  --per-symbol 30
 python tools/rebalance.py restore --source crawshaw   # re-enable (undo)
 python tools/ei_train.py run '{"run_no": 9, "change": "...", "lr": 0.001, "neurons": 256, "dropout": 0.1, "cycles": 100}'
 ```
+
+## 12. More training data without new videos (campaign 2, 2026-12-04)
+
+Training only. Nothing was deleted, and the 58 DEV and 68 test photos were never used as sources.
+Results are in EXPERIMENTS.md ("Campaign 2").
+
+### 12.1 own_synth: copy-paste composites from my own training photos
+- **Script:** `tools/synth_own.py`.
+- **Sources:** the 233 non-DEV own training photos (`aug/own_train_orig/`).
+- **Cutouts:** the card is found as the largest bright region (Otsu on V, closing, convex
+  hull), with GrabCut seeded from that region when the shape check fails (57 photos).
+  Contact sheet of 30: 27 correct; the 3 wrong ones were cards running off the frame, where
+  the hull took in a background wedge. All 32 cutouts whose mask touches the image border on
+  more than 3 % of the border were excluded, leaving 201 cutouts (5-17 per symbol).
+- **Composites:** 150 per symbol (2400; 9-30 per cutout, more for rare symbols).
+  - Background: DTD textures (60 %) or generated plain/wood/cloth.
+  - Card: scale 40-90 % of the frame, rotation 0-360°, corner perspective jitter up to 8 %.
+  - Image changes: colour temperature, brightness and contrast shifts; blur (50 %), noise (50 %),
+    shadow (60 %), glare spot (20 %), edge occluder (15 %).
+- **Metadata:** `source: own_synth`, `parent: <sample id>`.
+- **Outcome:** made DEV worse (run 10), so all 2400 are **disabled** (`reports/rebalance_own_synth.json`).
+
+### 12.2 Public real-photo datasets (`ext_real/`, all CC BY 4.0)
+The folder names do not match the sources. Metadata `source` gives the true dataset, and
+`src_folder` gives the folder.
+
+| folder | dataset (author) | `source` tag | used |
+|---|---|---|---|
+| ext_real/whatsapp | "UnoCards", Hof University of Applied Sciences, https://universe.roboflow.com/hof-university-of-applied-sciences-5x05r/unocards-z8f0f | hof_university | all 15 symbols (no shuffle_hands) |
+| ext_real/hof | "UNO-Card (Detection 2)", testing-autolabeling, https://universe.roboflow.com/testing-autolabeling/detection-2-ts3nd | testing_autolabeling | digits 1-9, plus_two, skip, plus_four |
+| ext_real/visual_interface | "Uno Card Detector", visual-interfaces, https://universe.roboflow.com/visual-interfaces/uno-card-detector | visual_interfaces | action cards only |
+| ext_real/allal | "UnoCards", allal, https://universe.roboflow.com/allal/unocards-txo1n-2kvgy | allal | 15 symbols, corner indices |
+
+**Checks:**
+- All four are real photos, none grayscale.
+- No near-duplicate image hashes against 1,200 sampled Crawshaw and PDE3821 images.
+- The class → symbol mapping was checked on one preview sheet per symbol (`preview/ext_real/`).
+- Colour-only classes were skipped, and so was visual_interface's `card_Draw Four Wild -4 and wild-`
+  (mixes +4 and wild).
+
+**Crops:** `tools/prepare_ext_real.py crops`, with these defaults:
+- polygon → bounding box, PAD 0.05, long side ≤ 320 px;
+- boxes < 24 px skipped, boxes overlapping another symbol box by > 10 % of their own area skipped;
+- at most 100 per symbol per dataset (seed 42).
+
+Per-dataset rules:
+- **hof_university:** everything outside the card polygon is set to grey, so no face or
+  background remains; crops where the YuNet face detector still finds a face were dropped (2).
+  Full frames were never uploaded.
+- **visual_interfaces:** phone photos only (`IMG_*`; 162 web/stock/product/screenshot boxes
+  dropped), action cards only. 32 crops with wrong labels were dropped after review
+  (`reports/ext_real_drop.json`):
+  - shuffle_hands labelled wild: 17;
+  - reverse/skip swapped: 8;
+  - number cards labelled as actions (including a red 0 labelled draw_four): 3;
+  - boxes around a whole table scene: 2;
+  - a +4 labelled wild: 1;
+  - an unclear partial card: 1.
+- **testing_autolabeling:** boxes touching the image border on > 3 % of their perimeter dropped
+  (26). 3 crops dropped after review: two upside-down 9s labelled "six" (this deck has no
+  underline) and one partial card.
+- **allal:** phone photos only (`IMG_*`/`PXL_*`; 117 boxes from screenshots and renders dropped),
+  30 per symbol, 14 blank or misplaced boxes dropped. These crops are the small corner
+  indices, not whole cards. Uploaded and then **disabled**; enabled only if DEV improves (run 12).
+
+| source | crops uploaded | per symbol |
+|---|---|---|
+| hof_university | 958 | zero 31, one 55, two 49, three 54, four 85, five 52, six 50, seven 50, eight 48, nine 50, plus_two 100, reverse 100, skip 100, plus_four 69, wild_pick 65 |
+| visual_interfaces | 383 | plus_two 99, reverse 94, skip 83, plus_four 27, wild_pick 80 |
+| testing_autolabeling | 40 | one 6, two 1, three 7, four 4, five 4, six 5, seven 3, eight 2, nine 3, plus_two 3, skip 1, plus_four 1 |
+| allal (disabled) | 436 | 25-30 per symbol (no shuffle_hands) |
+
+Reproduce:
+```
+python tools/synth_own.py cutout && python tools/synth_own.py textures
+python tools/synth_own.py compose --per-symbol 150 --exclude "$(cat synth/excluded.txt)"
+python tools/prepare_ext_real.py inspect | samples | symbols | crops
+python ei_dataset.py upload crops_real/<folder>/info.labels
+python tools/rebalance.py keep --source allal --per-symbol 0      # disable a source
+```
+
+### 12.3 Final training data state (run 14, Edge Impulse version 3)
+- **Enabled:**
+  - own 1165 (233 photos + 932 copies);
+  - hof_university 958, visual_interfaces 383, allal 436 (enabled after run 12 improved DEV),
+    testing_autolabeling 40.
+- **Disabled (not deleted):**
+  - Crawshaw 4320 and PDE3821 1370 (all of each, after run 13);
+  - own_synth 2400;
+  - DEV 58.
+- **Testing:** 68 own photos, untouched.
+
+To re-enable a source: `python tools/rebalance.py restore --source <source>`.
