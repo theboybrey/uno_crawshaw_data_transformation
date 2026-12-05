@@ -332,3 +332,36 @@ from 2 to 3. No test photo was predicted as plus_one or wild_plus_two.
   original deck. That means more original-deck photos, so that UNO Go! is not about 40 % of
   training. With only the 2 new classes from UNO Go!, the model learns the deck's design instead
   of the symbol.
+
+# Campaign 4 (2026-12-05): standard deck only, card-crop preprocessing
+
+Decision: the standard deck is the target, and the base is run 14.
+- All UNO Go! photos are disabled (`reports/rebalance_unogo_photos.json`), so there is no
+  plus_one / wild_plus_two class.
+- testing_autolabeling (40) stays disabled as an external test.
+- The data has 16 classes, as in run 14. The "15 classes" in the instruction is a miscount; the 16
+  are zero-nine, reverse, skip, plus_two, plus_four, wild_pick and shuffle_hands.
+- Selection is by original DEV only. **No test run in this campaign so far.**
+
+| run | what changed | val f32 | val int8 | dev int8 | RAM int8 | flash int8 | latency | train time | notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 20 | run 14 restored: run 14 data and config, all UNO Go! disabled, testing_autolabeling disabled | 84.2% | 80.5% | 62.1% (36/58) | 123 KB | 349 KB | 401 ms | 15 min | 3 DEV photos below run 14 (39/58). Data differs only by the 40 external crops; the rest is run-to-run variation. Edge Impulse version 5 "run 14 restored". |
+
+## Error view of run 20 (original DEV, int8)
+
+`review/dev_errors.jpg` shows the 22 wrong DEV photos, each as the model sees it (96x96, fit-long)
+and at full size; `reports/dev_errors_run20.json` holds the data.
+
+- **Card size:** the Part A detector found the card on 49 of 58 DEV photos. The median card area is
+  38.4 % of the image.
+  - Below the median: 14/24 = 58.3 %.
+  - At or above the median: 18/25 = 72.0 %.
+  - The 9 undetected photos: 4/9.
+- **Scale at 96x96:** the median card long side is 82 px. The median centre-symbol height is
+  22 px (measured on 26 photos where the symbol could be isolated).
+- **Reading of the errors:**
+  - The cards already fill most of the frame, and the digits are readable at 96x96.
+  - The errors are look-alike symbols: 8 → 5/6/2/skip, 5 → 8/6, 6 ↔ 9, 4/7 → one, 3 → 8/5,
+    2 → 5/7, skip → 5. Many are dark blue or green cards on the black table, or strongly slanted
+    shots.
+  - Cropping can add only about 10 % more scale, so a small effect is expected.

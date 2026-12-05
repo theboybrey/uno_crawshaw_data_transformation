@@ -36,4 +36,4 @@ env/
 # OS / editor
 .DS_Store
 .vscode/
-.idea/
+.idea/crop/

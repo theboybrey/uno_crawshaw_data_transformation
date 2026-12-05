@@ -72,8 +72,10 @@ def plan_dev(data, frac=0.2, seed=7):
     return dev
 
 
-def dev_samples(data, split="dev"):
-    return [s for s in data["training"] if (s.get("metadata") or {}).get("split") == split]
+def dev_samples(data, split="dev", crop=None):
+    """DEV samples of a split; crop=None -> uncropped originals, crop="card" -> card crops."""
+    return [s for s in data["training"] if (s.get("metadata") or {}).get("split") == split
+            and (s.get("metadata") or {}).get("crop") == crop]
 
 
 def classify(sample_id, variant="int8"):
@@ -86,10 +88,10 @@ def classify(sample_id, variant="int8"):
     return max(scores, key=scores.get), scores
 
 
-def eval_dev(variant="int8", workers=6, split="dev"):
+def eval_dev(variant="int8", workers=6, split="dev", crop=None):
     from concurrent.futures import ThreadPoolExecutor
     data = E.all_samples()
-    devs = dev_samples(data, split)
+    devs = dev_samples(data, split, crop)
 
     def one(s):
         try:
@@ -151,7 +153,7 @@ def profile_int8():
             "int8_latency_ms": res.get("timePerInferenceMs"), "int8_profiled_separately": True}
 
 
-def run(run_no, change, features=True, eval_unogo=False, **cfg):
+def run(run_no, change, features=True, eval_unogo=False, dev_crop=None, **cfg):
     rec = {"run": run_no, "change": change, "config": cfg, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
     t0 = time.time()
     if features:
@@ -163,8 +165,13 @@ def run(run_no, change, features=True, eval_unogo=False, **cfg):
         rec["log_tail"] = job_log(tid, 60)[-2000:]
     else:
         rec.update(metrics())
-        acc, out = eval_dev("int8")
+        acc, out = eval_dev("int8", crop=dev_crop)
+        rec["dev_crop"] = dev_crop
         rec["dev_acc_int8"] = acc
+        if dev_crop:                                  # also the uncropped DEV photos, for comparison
+            acc_u, out_u = eval_dev("int8")
+            rec.update(dev_uncropped_acc_int8=acc_u, dev_uncropped_n=len(out_u),
+                       dev_uncropped_errors=[(i, t, p) for i, t, p in out_u if t != p])
         rec["dev_n"] = len(out)
         rec["dev_errors"] = [(i, t, p) for i, t, p in out if t != p]
         acc2, out2 = eval_dev("int8", split="dev_unogo") if eval_unogo else (None, [])
@@ -176,7 +183,7 @@ def run(run_no, change, features=True, eval_unogo=False, **cfg):
     with open(LOG, "a") as f:
         f.write(json.dumps(rec) + "\n")
     short = {k: rec.get(k) for k in ("run", "change", "train_ok", "train_s", "val_acc_float32", "val_acc_int8",
-                                      "dev_acc_int8", "dev_unogo_acc_int8", "int8_ram", "int8_flash", "int8_latency_ms")}
+                                      "dev_acc_int8", "dev_uncropped_acc_int8", "int8_ram", "int8_flash", "int8_latency_ms")}
     print(json.dumps(short), flush=True)
     return rec
 
