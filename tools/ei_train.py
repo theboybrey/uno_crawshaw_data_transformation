@@ -166,7 +166,7 @@ def profile_int8():
             "int8_latency_ms": res.get("timePerInferenceMs"), "int8_profiled_separately": True}
 
 
-def run(run_no, change, features=True, eval_unogo=False, dev_crop=None, **cfg):
+def run(run_no, change, features=True, eval_unogo=False, dev_crop=None, dev_split="dev", **cfg):
     rec = {"run": run_no, "change": change, "config": cfg, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
     t0 = time.time()
     if features:
@@ -178,8 +178,10 @@ def run(run_no, change, features=True, eval_unogo=False, dev_crop=None, **cfg):
         rec["log_tail"] = job_log(tid, 60)[-2000:]
     else:
         rec.update(metrics())
-        acc, out = eval_dev("int8", crop=dev_crop)
+        acc, out = eval_dev("int8", split=dev_split, crop=dev_crop)
         rec["dev_crop"] = dev_crop
+        rec["dev_split"] = dev_split
+        rec["project"] = E.project_id()
         rec["dev_acc_int8"] = acc
         if dev_crop:                                  # also the uncropped DEV photos, for comparison
             acc_u, out_u = eval_dev("int8")

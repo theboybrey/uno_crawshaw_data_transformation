@@ -31,7 +31,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 PROJECT_ID = None                 # resolved from the API key (a project key sees one project)
-PROTECTED_PROJECTS = {1182818}    # original colour project: never written to by this script
+PROTECTED_PROJECTS = {1182818, 1182926}   # original colour project and uno-symbol: never written to
+# (uno-symbol, 1182926, is no longer reachable; the key in EDG_API_KEY is the uno-go project's)
 BASE = "https://studio.edgeimpulse.com/v1"
 CATEGORIES = ("training", "testing")
 COLOURS = ("red", "yellow", "green", "blue")
@@ -63,9 +64,7 @@ def project_id():
     """The project this API key belongs to (EI_PROJECT_ID env var overrides)."""
     global PROJECT_ID
     if PROJECT_ID is None:
-        if os.environ.get("EI_PROJECT_ID"):
-            PROJECT_ID = int(os.environ["EI_PROJECT_ID"])
-        else:
+        if True:                                     # always resolved from the key; no override, no fallback
             req = urllib.request.Request(f"{BASE}/api/projects",
                                          headers={"x-api-key": api_key(), "Accept": "application/json"})
             with urllib.request.urlopen(req, timeout=60) as r:
