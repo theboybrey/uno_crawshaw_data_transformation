@@ -163,3 +163,12 @@ The no-flip run (run 20 data and config, without `random_flip_left_right`) score
 - The structural limit stays the same: only 233 own-deck training photos, and a validation split that leaks.
 - The other findings in this audit (the mislabel, DEV/training session overlap, the 100 %/0 % warning) are unchanged.
 
+## 7. Correction: the 68 test photos are not a separate session (2026-12-05)
+
+Section 2.2 said the test photos came from a separate session, because their upload IDs are not next to training IDs. That was wrong: the IDs reflect a separate upload, not a separate shoot.
+- By capture time (the samples' `created` field), the 233 training, 58 DEV and 68 test photos come from the same 7 sessions.
+- Every test photo was taken within 5 minutes of a training photo of the same symbol. The median gap is 11.5 s.
+- Grouped into bursts (the same card shot in a row), 56 of the 67 bursts with training photos also contain test photos, and 42 contain DEV photos.
+- So the historical test set has the same leak as DEV: the same physical card, light and background, seconds apart. Test scores on it (61.8 %, 66.2 %, 60.3 %) are optimistic estimates for new conditions.
+- A new test set, shot in new sessions after the config is frozen, is required for the 80 % claim.
+

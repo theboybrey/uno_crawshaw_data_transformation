@@ -1,0 +1,54 @@
+
+symbol          n    run 14    run 20    run 22    run 25
+eight           4      1/4       0/4       2/4       2/4 
+five            4      2/4       2/4       1/4       2/4 
+four            4      3/4       2/4       2/4       4/4 
+nine            4      2/4       1/4       3/4       4/4 
+one             5      5/5       5/5       5/5       5/5 
+plus_four       2      2/2       2/2       2/2       2/2 
+plus_two        4      4/4       4/4       4/4       4/4 
+reverse         4      4/4       4/4       3/4       3/4 
+seven           4      1/4       2/4       3/4       3/4 
+shuffle_hands   1      1/1       1/1       1/1       1/1 
+six             4      2/4       1/4       1/4       1/4 
+skip            4      3/4       2/4       3/4       4/4 
+three           4      3/4       2/4       4/4       2/4 
+two             4      1/4       2/4       1/4       1/4 
+wild_pick       2      2/2       2/2       2/2       2/2 
+zero            4      3/4       4/4       3/4       3/4 
+total          58     39/58     36/58     40/58     43/58
+
+true -> predicted             run 14  run 20  run 22  run 25
+eight -> five                              1                
+eight -> six                       1       1       1       1
+eight -> skip                      1       1                
+eight -> three                                     1       1
+eight -> two                       1       1                
+five -> eight                      1       1                
+five -> six                        1       1       2        
+five -> three                                      1       2
+four -> one *                              2       1        
+four -> plus_two *                                 1        
+four -> six                        1                        
+nine -> eight                                      1        
+nine -> five                       1       2                
+nine -> plus_two *                 1       1                
+reverse -> seven                                   1        
+reverse -> two                                             1
+seven -> one *                     2       2       1       1
+seven -> plus_two *                1                        
+six -> five                                        1       1
+six -> nine                        2       2       2       2
+six -> plus_two *                          1                
+skip -> five                       1       2       1        
+three -> eight                     1       1               1
+three -> five                              1                
+three -> six                                               1
+two -> five                                1       2       2
+two -> seven                       1       1                
+two -> six                         1                        
+two -> skip                                        1       1
+two -> three                       1                        
+zero -> five                                       1       1
+zero -> seven                      1                        
+(* involves one/plus_one, plus_two/wild_plus_two, wild_pick or plus_four)

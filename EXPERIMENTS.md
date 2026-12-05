@@ -412,3 +412,35 @@ Per-symbol original DEV (int8), runs 20 / G / H (`reports/dev_confusion_campaign
 
 **Campaign 4 so far (by original DEV):** run H (128x128) is best at 40/58 (69.0 %), against run 20 (36), run G (cropped, 35) and run 24 (no flip, 31). No test was run. The project's current model is run 24's. Run H is kept as Edge Impulse version 6, and run 20 as version 5.
 
+## Run 25: exact repeat of run H (reproducibility check)
+
+| run | what changed | val f32 | val int8 | train acc (last epoch) | dev int8 | macro-F1 (DEV) | RAM int8 | flash int8 | latency | train time | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 25 | nothing: run H's config (128x128 fit-long, MobileNetV1 0.25, 256 neurons, dropout 0.3, 100 cycles, lr 0.001, aug all, auto weights, random 20 % validation) on run 20's data | 90.0% | 86.1% | 97.0% | **74.1% (43/58)** | 0.763 | 179 KB | 349 KB | 695 ms | 19 min | Edge Impulse version 7. Validation still leaks (random split), so 86 % is not a reliable score. |
+
+**96x96 and 128x128, same data and config** (`reports/dev_metrics_20_22_25.json`, `reports/dev_confusion_run25.txt`):
+
+| input | runs | DEV correct | mean | macro-F1 |
+|---|---|---|---|---|
+| 96x96 | 14*, 20 | 39, 36 | 37.5 / 58 (64.7 %) | -, 0.653 |
+| 128x128 | 22 (H), 25 | 40, 43 | 41.5 / 58 (71.6 %) | 0.718, 0.763 |
+
+*Run 14 also had the 40 testing_autolabeling crops in training.
+
+**Is the difference real?**
+- Both 128 runs are above both 96 runs, by about +4 photos (+7 points) on average.
+- No single comparison is significant. Exact McNemar tests on the same 58 photos give:
+  - run 20 vs run 25: 13 photos fixed and 6 broken, p = 0.17;
+  - run 20 vs run 22: p = 0.45.
+- Run-to-run variation is large. Two 96x96 runs (14 and 20) disagree on 9 photos; the two 128x128 runs (22 and 25) on 7.
+- Verdict: 128x128 is **probably** better, and the direction repeated, but two runs per setting on 58 DEV photos cannot prove it. A larger, independent evaluation set is needed to settle it.
+
+**What changed per class (run 20 → run 25):**
+- Recall rose for four (2/4 → 4/4), nine (1/4 → 4/4), skip (2/4 → 4/4) and eight (0/4 → 2/4).
+- four → one and seven → one errors fell from 4 to 1.
+- Still bad: six (1/4; six → nine in every run so far), two (1/4; two → five) and three/five (3 ↔ 5/8).
+
+**Latency:** the Studio/profile estimate for the same 128x128 network was 1,122 ms in run H and 695 ms in run 25. These estimates are not reliable enough to judge against the 1 s target; it must be measured on the Nano.
+
+**Training accuracy** (97.0 % on the training split at the last epoch) is above DEV (74 %), as the course requires. Validation (86-90 %) is not a reliable middle point until the grouped split is in place.
+
