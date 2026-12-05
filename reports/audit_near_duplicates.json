@@ -1,0 +1,1823 @@
+{
+ "threshold_bits_of_256": 20,
+ "pairs": [
+  {
+   "a": 3260825137,
+   "b": 3260825072,
+   "dist": 17,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825136,
+   "b": 3260825079,
+   "dist": 18,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825130,
+   "b": 3260825116,
+   "dist": 18,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825130,
+   "b": 3260825089,
+   "dist": 15,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825126,
+   "b": 3260825122,
+   "dist": 19,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825120,
+   "b": 3260825094,
+   "dist": 12,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825120,
+   "b": 3260825085,
+   "dist": 18,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825120,
+   "b": 3260825082,
+   "dist": 18,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825104,
+   "b": 3260825099,
+   "dist": 13,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825094,
+   "b": 3260825085,
+   "dist": 14,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825094,
+   "b": 3260825082,
+   "dist": 10,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825090,
+   "b": 3260825078,
+   "dist": 17,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825090,
+   "b": 3260825068,
+   "dist": 16,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825085,
+   "b": 3260825082,
+   "dist": 14,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825083,
+   "b": 3260825078,
+   "dist": 19,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825078,
+   "b": 3260825068,
+   "dist": 11,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260825067,
+   "b": 3260825065,
+   "dist": 13,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825067,
+   "b": 3260825064,
+   "dist": 14,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825067,
+   "b": 3260825060,
+   "dist": 6,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825067,
+   "b": 3260825054,
+   "dist": 19,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825066,
+   "b": 3260825058,
+   "dist": 19,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825066,
+   "b": 3260825056,
+   "dist": 12,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825066,
+   "b": 3260825051,
+   "dist": 8,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825066,
+   "b": 3260825049,
+   "dist": 10,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825065,
+   "b": 3260825060,
+   "dist": 15,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825065,
+   "b": 3260825055,
+   "dist": 20,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825065,
+   "b": 3260825054,
+   "dist": 18,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825064,
+   "b": 3260825060,
+   "dist": 12,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825063,
+   "b": 3260825057,
+   "dist": 17,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825059,
+   "b": 3260825052,
+   "dist": 17,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825056,
+   "b": 3260825051,
+   "dist": 16,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825056,
+   "b": 3260825049,
+   "dist": 18,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825055,
+   "b": 3260825054,
+   "dist": 10,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825051,
+   "b": 3260825049,
+   "dist": 10,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825051,
+   "b": 3260825045,
+   "dist": 15,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825049,
+   "b": 3260825045,
+   "dist": 19,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260825038,
+   "b": 3260825034,
+   "dist": 11,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825038,
+   "b": 3260825019,
+   "dist": 10,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825038,
+   "b": 3260825009,
+   "dist": 19,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825035,
+   "b": 3260824988,
+   "dist": 5,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825034,
+   "b": 3260825021,
+   "dist": 18,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825034,
+   "b": 3260825019,
+   "dist": 9,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825034,
+   "b": 3260825009,
+   "dist": 18,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825026,
+   "b": 3260824986,
+   "dist": 11,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825021,
+   "b": 3260825019,
+   "dist": 17,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825021,
+   "b": 3260825009,
+   "dist": 10,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825021,
+   "b": 3260824997,
+   "dist": 16,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825019,
+   "b": 3260825009,
+   "dist": 17,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260825009,
+   "b": 3260824997,
+   "dist": 8,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824987,
+   "b": 3260824972,
+   "dist": 10,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824957,
+   "b": 3260824933,
+   "dist": 19,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3260824945,
+   "b": 3260824925,
+   "dist": 11,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3260824886,
+   "b": 3260824860,
+   "dist": 5,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3260824856,
+   "b": 3260824795,
+   "dist": 6,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824855,
+   "b": 3260824802,
+   "dist": 20,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824839,
+   "b": 3260824810,
+   "dist": 19,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824839,
+   "b": 3260824790,
+   "dist": 7,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824834,
+   "b": 3260824824,
+   "dist": 15,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824791,
+   "b": 3260824769,
+   "dist": 15,
+   "a_kind": "train_visual_interfaces",
+   "b_kind": "train_visual_interfaces",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824762,
+   "b": 3260824756,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824760,
+   "b": 3260824735,
+   "dist": 11,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824756,
+   "b": 3260824724,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824755,
+   "b": 3260824746,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824752,
+   "b": 3260824708,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824748,
+   "b": 3260824741,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824748,
+   "b": 3260824731,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824737,
+   "b": 3260824710,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824735,
+   "b": 3260824734,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824734,
+   "b": 3260824725,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3260824701,
+   "b": 3260824636,
+   "dist": 16,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824693,
+   "b": 3260824685,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824687,
+   "b": 3260824679,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824687,
+   "b": 3260824644,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824687,
+   "b": 3260824641,
+   "dist": 11,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824687,
+   "b": 3260824638,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824679,
+   "b": 3260824644,
+   "dist": 12,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824679,
+   "b": 3260824641,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824679,
+   "b": 3260824638,
+   "dist": 13,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824644,
+   "b": 3260824641,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824644,
+   "b": 3260824638,
+   "dist": 13,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3260824628,
+   "b": 3260824620,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824625,
+   "b": 3260824538,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824622,
+   "b": 3260824612,
+   "dist": 13,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824607,
+   "b": 3260824541,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824598,
+   "b": 3260824562,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824593,
+   "b": 3260824565,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824593,
+   "b": 3260824546,
+   "dist": 15,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824576,
+   "b": 3260824546,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824571,
+   "b": 3260824549,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824571,
+   "b": 3260824542,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824562,
+   "b": 3260824530,
+   "dist": 16,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824549,
+   "b": 3260824542,
+   "dist": 15,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3260824503,
+   "b": 3260824502,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3260824491,
+   "b": 3260824420,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3260824478,
+   "b": 3260824426,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3260824474,
+   "b": 3260824444,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3260824474,
+   "b": 3260824442,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3260824430,
+   "b": 3260824425,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3260824413,
+   "b": 3260824403,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824395,
+   "b": 3260824362,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824387,
+   "b": 3260824360,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824378,
+   "b": 3260824350,
+   "dist": 15,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824366,
+   "b": 3260824356,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3260824335,
+   "b": 3260823814,
+   "dist": 12,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260824335,
+   "b": 3260823812,
+   "dist": 10,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260824335,
+   "b": 3260823790,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260824335,
+   "b": 3260823778,
+   "dist": 15,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "plus_two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260824222,
+   "b": 3260824015,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "eight",
+   "b_label": "five"
+  },
+  {
+   "a": 3260824217,
+   "b": 3260824196,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "eight",
+   "b_label": "eight"
+  },
+  {
+   "a": 3260824155,
+   "b": 3260824151,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "seven",
+   "b_label": "seven"
+  },
+  {
+   "a": 3260824153,
+   "b": 3260824144,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "seven",
+   "b_label": "seven"
+  },
+  {
+   "a": 3260824153,
+   "b": 3260824123,
+   "dist": 13,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "seven",
+   "b_label": "seven"
+  },
+  {
+   "a": 3260824126,
+   "b": 3260824114,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "seven",
+   "b_label": "seven"
+  },
+  {
+   "a": 3260824083,
+   "b": 3260824065,
+   "dist": 5,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824081,
+   "b": 3260824049,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824075,
+   "b": 3260824049,
+   "dist": 13,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824075,
+   "b": 3260824044,
+   "dist": 15,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824070,
+   "b": 3260824059,
+   "dist": 13,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824070,
+   "b": 3260824053,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824070,
+   "b": 3260824049,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824070,
+   "b": 3260824044,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824059,
+   "b": 3260824053,
+   "dist": 8,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824059,
+   "b": 3260824049,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824059,
+   "b": 3260824044,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824053,
+   "b": 3260824049,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824049,
+   "b": 3260824044,
+   "dist": 8,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824046,
+   "b": 3260824045,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3260824018,
+   "b": 3260824015,
+   "dist": 9,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3260824018,
+   "b": 3260823971,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3260824018,
+   "b": 3260823969,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3260824016,
+   "b": 3260824010,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3260824016,
+   "b": 3260824005,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3260824010,
+   "b": 3260824005,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3260824005,
+   "b": 3260823989,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3260823998,
+   "b": 3260823983,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3260823979,
+   "b": 3260823973,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3260823954,
+   "b": 3260823887,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823948,
+   "b": 3260823927,
+   "dist": 16,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823947,
+   "b": 3260823897,
+   "dist": 10,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823927,
+   "b": 3260823887,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823927,
+   "b": 3260823878,
+   "dist": 11,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823924,
+   "b": 3260823894,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823915,
+   "b": 3260823886,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823912,
+   "b": 3260823879,
+   "dist": 15,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823892,
+   "b": 3260823874,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823890,
+   "b": 3260823880,
+   "dist": 13,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823887,
+   "b": 3260823878,
+   "dist": 13,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3260823870,
+   "b": 3260823856,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "three",
+   "b_label": "three"
+  },
+  {
+   "a": 3260823870,
+   "b": 3260823839,
+   "dist": 16,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "three",
+   "b_label": "three"
+  },
+  {
+   "a": 3260823870,
+   "b": 3260823829,
+   "dist": 13,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "three",
+   "b_label": "three"
+  },
+  {
+   "a": 3260823866,
+   "b": 3260823864,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "three",
+   "b_label": "three"
+  },
+  {
+   "a": 3260823859,
+   "b": 3260823843,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "three",
+   "b_label": "three"
+  },
+  {
+   "a": 3260823857,
+   "b": 3260823854,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "three",
+   "b_label": "three"
+  },
+  {
+   "a": 3260823856,
+   "b": 3260823829,
+   "dist": 8,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "three",
+   "b_label": "three"
+  },
+  {
+   "a": 3260823843,
+   "b": 3260823824,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "three",
+   "b_label": "three"
+  },
+  {
+   "a": 3260823841,
+   "b": 3260823825,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "three",
+   "b_label": "three"
+  },
+  {
+   "a": 3260823814,
+   "b": 3260823812,
+   "dist": 10,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260823814,
+   "b": 3260823778,
+   "dist": 15,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260823812,
+   "b": 3260823790,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260823812,
+   "b": 3260823778,
+   "dist": 15,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260823808,
+   "b": 3260823797,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260823808,
+   "b": 3260823782,
+   "dist": 17,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260823803,
+   "b": 3260823780,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260823792,
+   "b": 3260823787,
+   "dist": 15,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260823792,
+   "b": 3260823786,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3260823759,
+   "b": 3260823736,
+   "dist": 19,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "one",
+   "b_label": "one"
+  },
+  {
+   "a": 3260823750,
+   "b": 3260823728,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "one",
+   "b_label": "one"
+  },
+  {
+   "a": 3260823739,
+   "b": 3260823727,
+   "dist": 16,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "one",
+   "b_label": "one"
+  },
+  {
+   "a": 3260823737,
+   "b": 3260823727,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "one",
+   "b_label": "one"
+  },
+  {
+   "a": 3260823736,
+   "b": 3260823717,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "one",
+   "b_label": "one"
+  },
+  {
+   "a": 3260823734,
+   "b": 3260823717,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "one",
+   "b_label": "one"
+  },
+  {
+   "a": 3260823733,
+   "b": 3260823724,
+   "dist": 18,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "one",
+   "b_label": "one"
+  },
+  {
+   "a": 3260823720,
+   "b": 3260823692,
+   "dist": 20,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "zero",
+   "b_label": "zero"
+  },
+  {
+   "a": 3260823699,
+   "b": 3260823695,
+   "dist": 14,
+   "a_kind": "train_hof_university",
+   "b_kind": "train_hof_university",
+   "a_label": "zero",
+   "b_label": "zero"
+  },
+  {
+   "a": 3259531631,
+   "b": 3259531627,
+   "dist": 16,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "shuffle_hands",
+   "b_label": "shuffle_hands"
+  },
+  {
+   "a": 3259531628,
+   "b": 3259531621,
+   "dist": 16,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "plus_four",
+   "b_label": "plus_four"
+  },
+  {
+   "a": 3259531626,
+   "b": 3259353643,
+   "dist": 10,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "shuffle_hands",
+   "b_label": "shuffle_hands"
+  },
+  {
+   "a": 3259531613,
+   "b": 3259531610,
+   "dist": 18,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3259531612,
+   "b": 3259353648,
+   "dist": 10,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "wild_pick",
+   "b_label": "wild_pick"
+  },
+  {
+   "a": 3259531601,
+   "b": 3259353653,
+   "dist": 13,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "shuffle_hands",
+   "b_label": "shuffle_hands"
+  },
+  {
+   "a": 3259531548,
+   "b": 3259531546,
+   "dist": 6,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "nine",
+   "b_label": "nine"
+  },
+  {
+   "a": 3259531515,
+   "b": 3259531514,
+   "dist": 17,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "six",
+   "b_label": "six"
+  },
+  {
+   "a": 3259531487,
+   "b": 3259531486,
+   "dist": 17,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3259531428,
+   "b": 3259353731,
+   "dist": 18,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "plus_two",
+   "b_label": "plus_two"
+  },
+  {
+   "a": 3259531330,
+   "b": 3259531328,
+   "dist": 13,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "four",
+   "b_label": "four"
+  },
+  {
+   "a": 3259531245,
+   "b": 3259353778,
+   "dist": 15,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3259530868,
+   "b": 3259353808,
+   "dist": 15,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "eight",
+   "b_label": "eight"
+  },
+  {
+   "a": 3259530850,
+   "b": 3259530847,
+   "dist": 18,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "seven",
+   "b_label": "seven"
+  },
+  {
+   "a": 3259530726,
+   "b": 3259530724,
+   "dist": 20,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3259530722,
+   "b": 3259353826,
+   "dist": 8,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "five",
+   "b_label": "five"
+  },
+  {
+   "a": 3259530585,
+   "b": 3259530583,
+   "dist": 14,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3259530468,
+   "b": 3259353849,
+   "dist": 18,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "zero",
+   "b_label": "zero"
+  },
+  {
+   "a": 3259530344,
+   "b": 3259353859,
+   "dist": 18,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "skip",
+   "b_label": "skip"
+  },
+  {
+   "a": 3259530306,
+   "b": 3259353875,
+   "dist": 20,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "eight",
+   "b_label": "eight"
+  },
+  {
+   "a": 3259530193,
+   "b": 3259353878,
+   "dist": 20,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own",
+   "a_label": "seven",
+   "b_label": "seven"
+  },
+  {
+   "a": 3259530190,
+   "b": 3259530186,
+   "dist": 16,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "seven",
+   "b_label": "seven"
+  },
+  {
+   "a": 3259530189,
+   "b": 3259530185,
+   "dist": 11,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "seven",
+   "b_label": "seven"
+  },
+  {
+   "a": 3259530184,
+   "b": 3259530183,
+   "dist": 18,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "seven",
+   "b_label": "seven"
+  },
+  {
+   "a": 3259530038,
+   "b": 3259530025,
+   "dist": 20,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "two",
+   "b_label": "two"
+  },
+  {
+   "a": 3259529912,
+   "b": 3259529903,
+   "dist": 19,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "zero",
+   "b_label": "zero"
+  },
+  {
+   "a": 3259413071,
+   "b": 3259413067,
+   "dist": 18,
+   "a_kind": "train_own_aug",
+   "b_kind": "train_own_aug",
+   "a_label": "reverse",
+   "b_label": "reverse"
+  },
+  {
+   "a": 3259353676,
+   "b": 3259353675,
+   "dist": 19,
+   "a_kind": "train_own",
+   "b_kind": "dev",
+   "a_label": "nine",
+   "b_label": "nine"
+  }
+ ]
+}

@@ -239,6 +239,7 @@ def cmd_undo(a):
     for i in m["test_uncropped_moved_to_training"]:
         E.request("POST", f"/raw-data/{i}/move", body={"newCategory": "testing"})
         E.request("POST", f"/raw-data/{i}/metadata", body={"metadata": {}})
+        E.request("POST", f"/raw-data/{i}/enable")            # switch disabled them before the move
     for i in m["test_crops_in_testing"]:
         E.request("POST", f"/raw-data/{i}/disable")
         E.request("POST", f"/raw-data/{i}/move", body={"newCategory": "training"})

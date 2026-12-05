@@ -537,3 +537,7 @@ nine 144, four 143, skip 143, one 135, five 130, three 124, wild_pick 61, wild_p
 - Per-symbol results and the error analysis are in EXPERIMENTS.md (campaign 3).
 - 106 of the 159 UNO Go! errors are predictions of plus_one, because plus_one is the main UNO Go!
   class in training: the model partly learned the deck's design rather than the symbol.
+
+## 14. Audit (2026-12-05)
+
+The full dataset and training-configuration audit (per-class counts, label and duplicate checks, train/validation/test roles, the 100 %/0 % split warning, and classification against detection) is in DATASET_AUDIT.md. Flagged samples are in reports/audit_flags.csv; nothing was relabelled.

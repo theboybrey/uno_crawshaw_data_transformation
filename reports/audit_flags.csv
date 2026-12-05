@@ -1,0 +1,125 @@
+sample_id,role,label,flag,detail,action
+3260824335,train,plus_two,wrong_label,"shows a red 2 (number card), not +2",review: likely 'two'; not relabelled
+3259353823,dev,five,near_twin_in_training,"training 3259353824 (five), dHash 26/256",review: same card and session; DEV/test may be optimistic
+3259353697,dev,five,near_twin_in_training,"training 3259353696 (five), dHash 24/256",review: same card and session; DEV/test may be optimistic
+3259353675,dev,nine,near_twin_in_training,"training 3259353676 (nine), dHash 19/256",review: same card and session; DEV/test may be optimistic
+3259353674,dev,nine,near_twin_in_training,"training 3259353681 (eight), dHash 29/256",review: same card and session; DEV/test may be optimistic
+3259353668,dev,reverse,near_twin_in_training,"training 3259353669 (reverse), dHash 22/256",review: same card and session; DEV/test may be optimistic
+3259358259,test,one,near_twin_in_training,"training 3259353720 (one), dHash 30/256",review: same card and session; DEV/test may be optimistic
+3259353916,train,zero,card_not_detected,Part A detector failed,framing unmeasured
+3259353912,train,one,card_not_detected,Part A detector failed,framing unmeasured
+3259353909,train,one,card_not_detected,Part A detector failed,framing unmeasured
+3259353906,train,two,card_not_detected,Part A detector failed,framing unmeasured
+3259353904,dev,two,card_not_detected,Part A detector failed,framing unmeasured
+3259353903,train,two,card_touches_frame_edge,mask on border 112 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353897,train,four,card_not_detected,Part A detector failed,framing unmeasured
+3259353893,train,five,card_not_detected,Part A detector failed,framing unmeasured
+3259353892,train,five,card_touches_frame_edge,mask on border 487 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353889,train,five,card_touches_frame_edge,mask on border 51 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353888,dev,six,card_touches_frame_edge,mask on border 607 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353886,train,six,card_touches_frame_edge,mask on border 168 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353884,train,seven,card_not_detected,Part A detector failed,framing unmeasured
+3259353883,train,seven,card_touches_frame_edge,mask on border 457 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353882,train,seven,card_touches_frame_edge,mask on border 682 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353881,train,seven,card_touches_frame_edge,mask on border 706 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353879,train,seven,card_not_detected,Part A detector failed,framing unmeasured
+3259353877,train,eight,card_touches_frame_edge,mask on border 541 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353876,train,eight,card_touches_frame_edge,mask on border 613 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353874,train,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259353873,train,nine,card_touches_frame_edge,mask on border 511 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353872,train,nine,card_touches_frame_edge,mask on border 616 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353871,dev,nine,card_touches_frame_edge,mask on border 623 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353870,train,nine,card_not_detected,Part A detector failed,framing unmeasured
+3259353868,dev,reverse,card_touches_frame_edge,mask on border 718 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353867,train,reverse,card_touches_frame_edge,mask on border 641 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353866,train,reverse,card_not_detected,Part A detector failed,framing unmeasured
+3259353865,train,reverse,card_not_detected,Part A detector failed,framing unmeasured
+3259353861,train,skip,card_touches_frame_edge,mask on border 716 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353858,train,skip,card_touches_frame_edge,mask on border 790 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353857,train,skip,card_not_detected,Part A detector failed,framing unmeasured
+3259353856,train,plus_two,card_not_detected,Part A detector failed,framing unmeasured
+3259353855,train,plus_two,card_not_detected,Part A detector failed,framing unmeasured
+3259353854,dev,plus_two,card_touches_frame_edge,mask on border 677 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353847,dev,one,card_touches_frame_edge,mask on border 636 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353846,train,one,card_touches_frame_edge,mask on border 640 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353844,train,one,card_not_detected,Part A detector failed,framing unmeasured
+3259353843,dev,one,card_touches_frame_edge,mask on border 104 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353842,train,one,card_not_detected,Part A detector failed,framing unmeasured
+3259353838,train,two,card_not_detected,Part A detector failed,framing unmeasured
+3259353835,train,three,card_not_detected,Part A detector failed,framing unmeasured
+3259353829,train,four,card_touches_frame_edge,mask on border 609 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353827,train,five,card_not_detected,Part A detector failed,framing unmeasured
+3259353826,train,five,card_not_detected,Part A detector failed,framing unmeasured
+3259353821,train,six,card_not_detected,Part A detector failed,framing unmeasured
+3259353815,train,seven,card_not_detected,Part A detector failed,framing unmeasured
+3259353814,train,seven,card_not_detected,Part A detector failed,framing unmeasured
+3259353813,train,seven,card_not_detected,Part A detector failed,framing unmeasured
+3259353809,train,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259353808,train,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259353800,train,reverse,card_touches_frame_edge,mask on border 37 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353796,train,skip,card_not_detected,Part A detector failed,framing unmeasured
+3259353794,dev,skip,card_not_detected,Part A detector failed,framing unmeasured
+3259353792,train,plus_two,card_not_detected,Part A detector failed,framing unmeasured
+3259353789,train,zero,card_touches_frame_edge,mask on border 653 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353780,train,two,card_not_detected,Part A detector failed,framing unmeasured
+3259353771,train,four,card_not_detected,Part A detector failed,framing unmeasured
+3259353770,train,four,card_touches_frame_edge,mask on border 28 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353769,train,four,card_not_detected,Part A detector failed,framing unmeasured
+3259353753,train,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259353750,train,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259353749,train,eight,card_touches_frame_edge,mask on border 108 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353748,train,nine,card_touches_frame_edge,mask on border 207 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353738,train,skip,card_not_detected,Part A detector failed,framing unmeasured
+3259353731,train,plus_two,card_touches_frame_edge,mask on border 230 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353727,train,zero,card_not_detected,Part A detector failed,framing unmeasured
+3259353726,dev,zero,card_touches_frame_edge,mask on border 83 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353722,dev,one,card_not_detected,Part A detector failed,framing unmeasured
+3259353721,train,one,card_touches_frame_edge,mask on border 26 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353713,train,two,card_not_detected,Part A detector failed,framing unmeasured
+3259353712,train,two,card_touches_frame_edge,mask on border 51 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353704,train,four,card_not_detected,Part A detector failed,framing unmeasured
+3259353699,train,five,card_not_detected,Part A detector failed,framing unmeasured
+3259353698,dev,five,card_not_detected,Part A detector failed,framing unmeasured
+3259353694,train,six,card_touches_frame_edge,mask on border 36 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353688,train,seven,card_not_detected,Part A detector failed,framing unmeasured
+3259353686,train,seven,card_not_detected,Part A detector failed,framing unmeasured
+3259353682,dev,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259353681,train,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259353680,train,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259353679,dev,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259353674,dev,nine,card_not_detected,Part A detector failed,framing unmeasured
+3259353672,train,reverse,card_not_detected,Part A detector failed,framing unmeasured
+3259353671,dev,reverse,card_not_detected,Part A detector failed,framing unmeasured
+3259353669,train,reverse,card_not_detected,Part A detector failed,framing unmeasured
+3259353668,dev,reverse,card_not_detected,Part A detector failed,framing unmeasured
+3259353666,train,skip,card_not_detected,Part A detector failed,framing unmeasured
+3259353665,train,skip,card_not_detected,Part A detector failed,framing unmeasured
+3259353664,train,skip,card_not_detected,Part A detector failed,framing unmeasured
+3259353663,train,skip,card_not_detected,Part A detector failed,framing unmeasured
+3259353661,train,plus_two,card_not_detected,Part A detector failed,framing unmeasured
+3259353656,train,plus_two,card_not_detected,Part A detector failed,framing unmeasured
+3259353654,train,plus_four,card_not_detected,Part A detector failed,framing unmeasured
+3259353651,train,wild_pick,card_not_detected,Part A detector failed,framing unmeasured
+3259353645,train,plus_four,card_touches_frame_edge,mask on border 100 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259353642,train,shuffle_hands,card_not_detected,Part A detector failed,framing unmeasured
+3259353637,train,wild_pick,card_not_detected,Part A detector failed,framing unmeasured
+3259353628,train,two,card_not_detected,Part A detector failed,framing unmeasured
+3259353627,train,four,card_not_detected,Part A detector failed,framing unmeasured
+3259358305,test,zero,card_not_detected,Part A detector failed,framing unmeasured
+3259358298,test,seven,card_touches_frame_edge,mask on border 442 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259358297,test,seven,card_not_detected,Part A detector failed,framing unmeasured
+3259358294,test,reverse,card_touches_frame_edge,mask on border 551 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259358293,test,skip,card_not_detected,Part A detector failed,framing unmeasured
+3259358291,test,plus_two,card_not_detected,Part A detector failed,framing unmeasured
+3259358287,test,two,card_not_detected,Part A detector failed,framing unmeasured
+3259358276,test,plus_two,card_not_detected,Part A detector failed,framing unmeasured
+3259358271,test,four,card_not_detected,Part A detector failed,framing unmeasured
+3259358268,test,six,card_not_detected,Part A detector failed,framing unmeasured
+3259358267,test,seven,card_touches_frame_edge,mask on border 108 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259358261,test,plus_two,card_touches_frame_edge,mask on border 74 px,review: mostly detector leakage into dark background; symbol visible in all checked
+3259358260,test,zero,card_not_detected,Part A detector failed,framing unmeasured
+3259358251,test,seven,card_not_detected,Part A detector failed,framing unmeasured
+3259358250,test,eight,card_not_detected,Part A detector failed,framing unmeasured
+3259358247,test,reverse,card_not_detected,Part A detector failed,framing unmeasured
+3259358246,test,reverse,card_not_detected,Part A detector failed,framing unmeasured
+3259358238,test,plus_four,card_not_detected,Part A detector failed,framing unmeasured

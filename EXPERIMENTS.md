@@ -346,6 +346,7 @@ Decision: the standard deck is the target, and the base is run 14.
 | run | what changed | val f32 | val int8 | dev int8 | RAM int8 | flash int8 | latency | train time | notes |
 |---|---|---|---|---|---|---|---|---|---|
 | 20 | run 14 restored: run 14 data and config, all UNO Go! disabled, testing_autolabeling disabled | 84.2% | 80.5% | 62.1% (36/58) | 123 KB | 349 KB | 401 ms | 15 min | 3 DEV photos below run 14 (39/58). Data differs only by the 40 external crops; the rest is run-to-run variation. Edge Impulse version 5 "run 14 restored". |
+| 21 (G) | run 20 config on card-cropped data (2,942 crops; Part A detector, 70 % centre fallback for 15 %); DEV = the 58 crops | 84.0% | 79.8% | 60.3% (35/58) | 123 KB | 349 KB | 743 ms | 16 min | 1 photo below run 20, so cropping gives no gain. Uncropped DEV with the same model: 60.3 %. Crop moves undone afterwards. |
 
 ## Error view of run 20 (original DEV, int8)
 
@@ -365,3 +366,5 @@ and at full size; `reports/dev_errors_run20.json` holds the data.
     2 → 5/7, skip → 5. Many are dark blue or green cards on the black table, or strongly slanted
     shots.
   - Cropping can add only about 10 % more scale, so a small effect is expected.
+
+A 1-cycle 128x128 build (MobileNetV1 0.25) was made only to read Edge Impulse's int8 estimate, which fits: RAM 183,280 B, flash 356,908 B (`reports/size_check_128.json`). It is not a run. Run H (128x128) was started next. A dataset and configuration audit was then requested; see DATASET_AUDIT.md.
