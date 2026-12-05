@@ -76,13 +76,20 @@ def cmd_upload(a):
     cmd_state(a)
 
 
-def switch(sources, action):
+def switch(sources, action, where=None):
+    """where: optional extra metadata filter "key=value" or "key!=value" (e.g. parent_source!=unogo_photos)."""
     check()
     srcs = set(sources.split(","))
     d = E.all_samples()
-    ids = [s["id"] for s in d["training"] if md(s).get("source") in srcs and md(s).get("split") not in NEVER]
+    ok = lambda m: True  # noqa: E731
+    if where:
+        k, neg, v = (*where.split("!=", 1)[:1], True, where.split("!=", 1)[1]) if "!=" in where else \
+            (where.split("=", 1)[0], False, where.split("=", 1)[1])
+        ok = lambda m: (m.get(k) != v) if neg else (m.get(k) == v)  # noqa: E731
+    ids = [s["id"] for s in d["training"] if md(s).get("source") in srcs and md(s).get("split") not in NEVER
+           and ok(md(s))]
     post(ids, action)
-    log(action, ids, f"source in {sorted(srcs)}")
+    log(action, ids, f"source in {sorted(srcs)}" + (f", {where}" if where else ""))
     print(f"{action}d {len(ids)}")
 
 
@@ -101,6 +108,6 @@ def cmd_state(a):
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd in ("enable", "disable"):
-        switch(sys.argv[2], cmd)
+        switch(sys.argv[2], cmd, sys.argv[3] if len(sys.argv) > 3 else None)
     else:
         {"check": cmd_check, "upload": cmd_upload, "state": cmd_state}[cmd](None)

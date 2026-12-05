@@ -710,4 +710,20 @@ The latency estimate for V1 differs from U4's (693 ms) although the model and in
   - one → seven 5.
   - "Skip" as an attractor has fallen from 56 to 28 errors.
 - **Old dev_unogo:** 72.5 % (227/313), against U4's 73.2 % (229/313): unchanged within noise.
+| V2 | V1 + 90/180/270 rotated copies of the 2,438 standard-deck/public photos (7,111 new; the 203 std_own 180° copies already existed as std_own_aug `rot180` and were skipped by the uploader as duplicates); 16,825 enabled; 45 cycles | 81.7% | 80.5% | 58.4% (142/243) | 70.9% (222/313) | 179 KB | 348 KB | 1,291 ms (Studio estimate) | 55 min (52 min job) | **Tie with V1 on DEV v2; worse on dev_unogo.** Not chosen. Stored as EI version 3 (id 101419). |
+
+**V2 against V1 on DEV v2:**
+- Overall: the same 142/243.
+- Paired: V2 fixes 28 photos that V1 got wrong and breaks 28 that V1 got right; McNemar p = 1. The errors move around; there is no net gain.
+- By orientation: sideways 102/174 against V1's 100/174; upright 40/69 against 42/69.
+- Per symbol (V1 → V2):
+  - better: five 4 → 11/19, plus_one 10 → 16/16, two 10 → 15/20, zero 9 → 11/15;
+  - worse: one 10 → 5/16, seven 17 → 13/18, four 16 → 13/18, six 8 → 5/19, skip 16 → 13/16.
+- Per colour: red 50.9 → 67.9 %, yellow 57.7 → 63.5 %, blue 64.6 → 52.3 %, green 57.4 → 49.2 %.
+
+**Choice:**
+- V1 stays the best model. DEV v2 is a tie; the tie-break is the old dev_unogo (72.5 % against 70.9 %).
+- V1 also trains in 30 min instead of 55 min, which is close to the 60-min job limit.
+- The 7,111 standard/public rotations are disabled again (`go_project.py disable aug_rot 'parent_source!=unogo_photos'`, logged), so the project data is V1's (9,714 enabled).
+- The trained model in Studio is still V2. V1 is Edge Impulse version 2.
 

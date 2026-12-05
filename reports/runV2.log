@@ -1,0 +1,3 @@
+features 57162310 finished ok=True after 168s
+train 57162375 finished ok=True after 3116s
+{"run": "V2", "change": "V1 + 90/180/270 rotated copies of the 2,438 standard-deck/public photos (aug_rot; 7,111 new: the 203 std_own 180-degree copies already existed as std_own_aug rot180 and were skipped by the uploader as duplicates); 16,825 enabled; cycles 45 as V1", "train_ok": true, "train_s": 3290, "val_acc_float32": 0.8172479048391457, "val_acc_int8": 0.805352798053528, "dev_acc_int8": 0.5843621399176955, "dev_uncropped_acc_int8": null, "int8_ram": 183280, "int8_flash": 356660, "int8_latency_ms": 1291}
