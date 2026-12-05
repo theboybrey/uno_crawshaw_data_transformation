@@ -563,5 +563,91 @@ Validation is lower than U1's because it now also holds standard-deck and public
 - No retrain was done. A retrain would have replaced the evaluated model with an unevaluated one, from a different random seed.
 - The active model (trained 2026-12-05 14:28 UTC, val int8 82.4 %) was stored as Edge Impulse version 1, "uno-go final candidate" (id 101412).
 - The project state is RGB, 128x128, U1 data + extra data enabled (4,257 samples), composites, DEV and test_v1_standard disabled.
-- Test (test_unogo_s2): **not run yet**. It runs once, after the remaining photos are shot and labelled.
+- Test (test_unogo_s2): run once on 2026-12-05; see below.
+
+## Test: test_unogo_s2 on U4 (run once, 2026-12-05)
+
+**Set-up:**
+- 243 photos, labels confirmed by the user (`review/test_unogo_s2_labels*.csv`).
+  - Batch 1: 103 photos, 2026-12-04 20:48-20:55.
+  - Batch 2: 140 photos, 2026-12-05 07:49-07:56.
+- Uploaded to uno-go as testing data, `source/split: test_unogo_s2`. Studio's test count was 243 before the run.
+- Model: uno-go final candidate (version 1, run U4), int8, top-1, no threshold, Edge Impulse model testing (job 57159878).
+- The run is recorded in `reports/final_test.json` (campaign 5); per photo in `reports/test_unogo_s2_U4_rows.json`.
+- Wrong photos: `review/test_unogo_s2_U4_errors.jpg`.
+
+**Result: 42.4 % (103/243). Target 80 %: not met.**
+
+| | test | target |
+|---|---|---|
+| overall | **42.4 % (103/243)** | 80 % |
+| batch 1 / batch 2 | 45.6 % (47/103) / 40.0 % (56/140) | |
+| validation f32 / int8 (grouped) | 83.7 % / 82.4 % | |
+| DEV int8 (UNO Go!, 313) | 73.2 % | |
+| RAM / flash int8 | 179 KB / 348 KB | ≤ 200 KB / ≤ 900 KB |
+| latency | 693 ms (Studio estimate; still to be measured on the Nano) | < 1 s |
+
+Edge Impulse's version "trainingAccuracy" (83.7 %) is the float32 validation accuracy, not accuracy on the training samples.
+
+**Per symbol** (pass = ≥ 80 %):
+
+| symbol | test | | symbol | test |
+|---|---|---|---|---|
+| zero | 4/15 26.7 % | | eight | 5/20 25.0 % |
+| one | 6/16 37.5 % | | nine | 2/18 11.1 % |
+| two | 6/20 30.0 % | | reverse | **16/16 100 %** |
+| three | 1/20 5.0 % | | skip | **16/16 100 %** |
+| four | 13/18 72.2 % | | plus_one | **13/16 81.2 %** |
+| five | 5/19 26.3 % | | wild_pick | **6/6 100 %** |
+| six | 4/19 21.1 % | | wild_plus_two | 0/6 0 % (→ wild_pick 5) |
+| seven | 6/18 33.3 % | | | |
+
+Four of 15 symbols pass.
+
+**Per colour:** no colour reaches 80 %.
+
+| colour | test |
+|---|---|
+| blue | 35/65 53.8 % |
+| black (Wild, Wild Draw Two) | 6/12 50.0 % |
+| green | 24/61 39.3 % |
+| red | 20/53 37.7 % |
+| yellow | 18/52 34.6 % |
+
+**Confusion list (140 errors, true → predicted):**
+- Into skip: zero 11, eight 10, six 9, three 9, two 6, nine 5, five 4, seven 2.
+- six/nine: nine → six 9, six → nine 4.
+- three → eight 8.
+- five → six 5.
+- wild_plus_two → wild_pick 5.
+- one → four 4.
+- two → nine 4.
+- four → wild_pick 4 (all green four).
+- seven → one 3, seven → plus_one 3.
+- 33 single or double cases.
+
+"skip" is the main attractor: 56 of 140 errors.
+
+**Why (diagnosis on the test result; no second test run):**
+- **Card orientation.**
+  - Every UNO Go! training and DEV photo shows the card upright, in portrait, on the wooden table.
+  - In the test photos the card mostly lies sideways (landscape, the centre symbol turned 90°), on carpet.
+  - By the card's long axis, measured on the test photos:
+    - landscape: 36.8 % (64/174);
+    - portrait: 56.5 % (39/69).
+  - The symbols that look the same when turned (reverse, skip, Wild) are 38/38 correct in both orientations.
+  - Number cards lying sideways: 21.4 % (30/140).
+  - The model has not learned to read a turned digit. A turned digit is mostly read as skip, the round symbol.
+- **New room, light and background.** Even upright number cards are only 53.8 % (35/65), against 73.2 % on DEV. The carpet background and new light cost more on top of the orientation.
+- **Wild Draw Two → Wild (5/6).** Both are black, four-colour cards; the "+2" and the two small cards are small.
+- The JPEGs were rotated upright from their EXIF tag before upload (`reports/unogo_batch2_rotation.json`). The photos therefore show the cards as they lay in front of the camera, which is the situation the Nano will see.
+
+**Consequences:**
+- U4 does not meet the 80 % target on new photos.
+- The DEV split did not predict this, because DEV comes from the same table, lighting and card orientation as training.
+- Next steps that the data points to (not done; for decision):
+  1. Train with 90°/180°/270° rotations of the UNO Go! photos, or fix the card orientation in front of the camera in the firmware set-up.
+  2. Add training photos taken on other surfaces and in other light.
+  3. Pick the next model on a DEV set that contains turned cards and a different background.
+- test_unogo_s2 has now been used once. Any later model should be reported against a new test set, or the re-use stated.
 

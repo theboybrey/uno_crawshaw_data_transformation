@@ -558,6 +558,17 @@ New clean Edge Impulse project **uno-go (1183917)**; the old project (1182926) i
   - enabled training 4,257 = UNO Go! 1,819 + std_own 203 + std_own_aug 812 + hof_university 789 + allal 377 + visual_interfaces 257;
   - disabled: go_synth 1,500, dev_unogo 313, test_v1_standard 68;
   - testing category: empty.
-- **Test set to come (test_unogo_s2):** the 103 photos in `photos/unogo_batch2/` (labels confirmed, `review/test_unogo_s2_labels.csv`) plus the cards still to be shot in a new room and light. It will be uploaded as category testing and never used for training.
+- **Test set test_unogo_s2 (243 photos, category testing in uno-go, never trained on):**
+  - Batch 1: 103 photos, iPhone 17, 2026-12-04 20:48-20:55, labels in `review/test_unogo_s2_labels.csv`.
+  - Batch 2: 140 photos, 2026-12-05 07:49-07:56.
+    - Inventory in `reports/photos_manifest_unogo_batch3.csv`: capture time, sha256; no placeholders, all ≥ 789 KB.
+    - Converted with sips (JPEG q88, long side 640, sRGB). The HEIC originals were moved to the macOS Trash.
+    - Labels in `review/test_unogo_s2_labels_batch3.csv`.
+  - The user confirmed all 243 labels.
+  - All 243 JPEGs were rotated upright from their EXIF orientation tag, losslessly with `jpegtran -perfect` (`reports/unogo_batch2_rotation.json`: before/after sha256).
+  - Coverage: every card of the deck, 15-20 photos per number and action symbol, 6 each for Wild and Wild Draw Two. Green zero has 3 (1 of the 2 extra was shot).
+  - **Distribution shift against training:**
+    - The cards lie mostly sideways (landscape, 174 of 243) on carpet, in a different room and light.
+    - All UNO Go! training and DEV photos show the card upright (portrait) on a wooden table.
 - Run results are in EXPERIMENTS.md (Campaign 5).
 
