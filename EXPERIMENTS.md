@@ -444,3 +444,20 @@ Per-symbol original DEV (int8), runs 20 / G / H (`reports/dev_confusion_campaign
 
 **Training accuracy** (97.0 % on the training split at the last epoch) is above DEV (74 %), as the course requires. Validation (86-90 %) is not a reliable middle point until the grouped split is in place.
 
+## Run 26: grouped validation split
+
+`val_group` was applied to 5,884 training-category samples (`tools/val_groups.py apply`; previous metadata in `reports/val_groups_manifest.json`; plan in GROUPED_VALIDATION_PLAN.md). The training block now splits train/validation on `customValidationMetadataKey: val_group`, and the training log confirms "Using custom validation split".
+
+| run | what changed | val f32 | val int8 | train acc (last epoch) | dev int8 | macro-F1 (DEV) | RAM int8 | flash int8 | latency | train time | notes |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 26 | run 25 config (128x128) + validation split on `val_group`, nothing else | 73.2% | **71.5%** (593 samples) | 92.9% | **72.4% (42/58)** | 0.750 | 179 KB | 349 KB | 1,291 ms (estimate) | 18 min | Edge Impulse version 8. |
+
+**Validation against DEV:**
+- With the random split, validation was 15-20 points above DEV: run 25 had 86.1 % against 74.1 %, run 20 80.5 % against 62.1 %.
+- With the grouped split, validation is 71.5 % against DEV's 72.4 %. Related images no longer leak into validation, and validation now agrees with the DEV photos of my deck.
+- Training accuracy (92.9 %) stays above both, as required.
+
+**128x128 DEV results so far:** 40, 43 and 42 of 58 (mean 41.7, 71.8 %), against 39 and 36 for 96x96.
+
+The latency estimate for the same network varies again (695-1,291 ms), so it still has to be measured on the Nano.
+

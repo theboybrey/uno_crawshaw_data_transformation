@@ -114,11 +114,13 @@ def generate_features():
 
 
 def train(model="transfer_mobilenetv1_a25_d100", neurons=128, dropout=0.2, cycles=60, lr=0.0005,
-          auto_weights=True, augmentation="all", script=None):
+          auto_weights=True, augmentation="all", script=None, val_key=None):
     body = {"mode": "visual", "visualLayers": [{"type": model, "neurons": neurons, "dropoutRate": dropout}],
             "trainingCycles": cycles, "learningRate": lr, "autoClassWeights": auto_weights,
             "augmentationPolicyImage": augmentation, "profileInt8": True, "selectedModelType": "int8",
             "trainTestSplit": 0.2}
+    if val_key:                                       # grouped validation split on a metadata key
+        body["customValidationMetadataKey"] = val_key
     if script:                                        # expert mode: train with this Keras script
         # Visual-mode fields in the job body make Edge Impulse regenerate the script, so send only
         # the expert script plus the core settings, and store the script in the project first.

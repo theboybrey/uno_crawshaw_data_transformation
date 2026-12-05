@@ -1,0 +1,431 @@
+{
+ "20": {
+  "acc": 0.6206896551724138,
+  "correct": 36,
+  "n": 58,
+  "macro_f1": 0.6525641025641026,
+  "per_class": {
+   "eight": {
+    "n": 4,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+   },
+   "five": {
+    "n": 4,
+    "precision": 0.2222222222222222,
+    "recall": 0.5,
+    "f1": 0.30769230769230765
+   },
+   "four": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+   },
+   "nine": {
+    "n": 4,
+    "precision": 0.3333333333333333,
+    "recall": 0.25,
+    "f1": 0.28571428571428575
+   },
+   "one": {
+    "n": 5,
+    "precision": 0.5555555555555556,
+    "recall": 1.0,
+    "f1": 0.7142857142857143
+   },
+   "plus_four": {
+    "n": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "plus_two": {
+    "n": 4,
+    "precision": 0.6666666666666666,
+    "recall": 1.0,
+    "f1": 0.8
+   },
+   "reverse": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "seven": {
+    "n": 4,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285715
+   },
+   "shuffle_hands": {
+    "n": 1,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "six": {
+    "n": 4,
+    "precision": 0.3333333333333333,
+    "recall": 0.25,
+    "f1": 0.28571428571428575
+   },
+   "skip": {
+    "n": 4,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285715
+   },
+   "three": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+   },
+   "two": {
+    "n": 4,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285715
+   },
+   "wild_pick": {
+    "n": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "zero": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   }
+  },
+  "confusion": {
+   "eight->five": 1,
+   "eight->six": 1,
+   "eight->skip": 1,
+   "eight->two": 1,
+   "five->eight": 1,
+   "five->five": 2,
+   "five->six": 1,
+   "four->four": 2,
+   "four->one": 2,
+   "nine->five": 2,
+   "nine->nine": 1,
+   "nine->plus_two": 1,
+   "one->one": 5,
+   "plus_four->plus_four": 2,
+   "plus_two->plus_two": 4,
+   "reverse->reverse": 4,
+   "seven->one": 2,
+   "seven->seven": 2,
+   "shuffle_hands->shuffle_hands": 1,
+   "six->nine": 2,
+   "six->plus_two": 1,
+   "six->six": 1,
+   "skip->five": 2,
+   "skip->skip": 2,
+   "three->eight": 1,
+   "three->five": 1,
+   "three->three": 2,
+   "two->five": 1,
+   "two->seven": 1,
+   "two->two": 2,
+   "wild_pick->wild_pick": 2,
+   "zero->zero": 4
+  },
+  "pairs": {
+   "two<->five": 1,
+   "three<->eight": 1,
+   "six<->nine": 2,
+   "four<->one": 2,
+   "seven<->one": 2
+  }
+ },
+ "25": {
+  "acc": 0.7413793103448276,
+  "correct": 43,
+  "n": 58,
+  "macro_f1": 0.7627705627705628,
+  "per_class": {
+   "eight": {
+    "n": 4,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285715
+   },
+   "five": {
+    "n": 4,
+    "precision": 0.3333333333333333,
+    "recall": 0.5,
+    "f1": 0.4
+   },
+   "four": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "nine": {
+    "n": 4,
+    "precision": 0.6666666666666666,
+    "recall": 1.0,
+    "f1": 0.8
+   },
+   "one": {
+    "n": 5,
+    "precision": 0.8333333333333334,
+    "recall": 1.0,
+    "f1": 0.9090909090909091
+   },
+   "plus_four": {
+    "n": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "plus_two": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "reverse": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571
+   },
+   "seven": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571
+   },
+   "shuffle_hands": {
+    "n": 1,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "six": {
+    "n": 4,
+    "precision": 0.3333333333333333,
+    "recall": 0.25,
+    "f1": 0.28571428571428575
+   },
+   "skip": {
+    "n": 4,
+    "precision": 0.8,
+    "recall": 1.0,
+    "f1": 0.888888888888889
+   },
+   "three": {
+    "n": 4,
+    "precision": 0.4,
+    "recall": 0.5,
+    "f1": 0.4444444444444445
+   },
+   "two": {
+    "n": 4,
+    "precision": 0.5,
+    "recall": 0.25,
+    "f1": 0.3333333333333333
+   },
+   "wild_pick": {
+    "n": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "zero": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571
+   }
+  },
+  "confusion": {
+   "eight->eight": 2,
+   "eight->six": 1,
+   "eight->three": 1,
+   "five->five": 2,
+   "five->three": 2,
+   "four->four": 4,
+   "nine->nine": 4,
+   "one->one": 5,
+   "plus_four->plus_four": 2,
+   "plus_two->plus_two": 4,
+   "reverse->reverse": 3,
+   "reverse->two": 1,
+   "seven->one": 1,
+   "seven->seven": 3,
+   "shuffle_hands->shuffle_hands": 1,
+   "six->five": 1,
+   "six->nine": 2,
+   "six->six": 1,
+   "skip->skip": 4,
+   "three->eight": 1,
+   "three->six": 1,
+   "three->three": 2,
+   "two->five": 2,
+   "two->skip": 1,
+   "two->two": 1,
+   "wild_pick->wild_pick": 2,
+   "zero->five": 1,
+   "zero->zero": 3
+  },
+  "pairs": {
+   "two<->five": 2,
+   "three<->eight": 2,
+   "six<->nine": 2,
+   "four<->one": 0,
+   "seven<->one": 1
+  }
+ },
+ "26": {
+  "acc": 0.7241379310344828,
+  "correct": 42,
+  "n": 58,
+  "macro_f1": 0.7495535714285715,
+  "per_class": {
+   "eight": {
+    "n": 4,
+    "precision": 0.4,
+    "recall": 0.5,
+    "f1": 0.4444444444444445
+   },
+   "five": {
+    "n": 4,
+    "precision": 0.5,
+    "recall": 0.5,
+    "f1": 0.5
+   },
+   "four": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571
+   },
+   "nine": {
+    "n": 4,
+    "precision": 0.6666666666666666,
+    "recall": 1.0,
+    "f1": 0.8
+   },
+   "one": {
+    "n": 5,
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8000000000000002
+   },
+   "plus_four": {
+    "n": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "plus_two": {
+    "n": 4,
+    "precision": 0.8,
+    "recall": 1.0,
+    "f1": 0.888888888888889
+   },
+   "reverse": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571
+   },
+   "seven": {
+    "n": 4,
+    "precision": 0.75,
+    "recall": 0.75,
+    "f1": 0.75
+   },
+   "shuffle_hands": {
+    "n": 1,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "six": {
+    "n": 4,
+    "precision": 0.4,
+    "recall": 0.5,
+    "f1": 0.4444444444444445
+   },
+   "skip": {
+    "n": 4,
+    "precision": 0.8,
+    "recall": 1.0,
+    "f1": 0.888888888888889
+   },
+   "three": {
+    "n": 4,
+    "precision": 0.5,
+    "recall": 0.25,
+    "f1": 0.3333333333333333
+   },
+   "two": {
+    "n": 4,
+    "precision": 0.6666666666666666,
+    "recall": 0.5,
+    "f1": 0.5714285714285715
+   },
+   "wild_pick": {
+    "n": 2,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "zero": {
+    "n": 4,
+    "precision": 1.0,
+    "recall": 0.75,
+    "f1": 0.8571428571428571
+   }
+  },
+  "confusion": {
+   "eight->eight": 2,
+   "eight->six": 1,
+   "eight->three": 1,
+   "five->eight": 1,
+   "five->five": 2,
+   "five->six": 1,
+   "four->four": 3,
+   "four->plus_two": 1,
+   "nine->nine": 4,
+   "one->one": 4,
+   "one->seven": 1,
+   "plus_four->plus_four": 2,
+   "plus_two->plus_two": 4,
+   "reverse->reverse": 3,
+   "reverse->two": 1,
+   "seven->one": 1,
+   "seven->seven": 3,
+   "shuffle_hands->shuffle_hands": 1,
+   "six->nine": 2,
+   "six->six": 2,
+   "skip->skip": 4,
+   "three->eight": 2,
+   "three->six": 1,
+   "three->three": 1,
+   "two->five": 1,
+   "two->skip": 1,
+   "two->two": 2,
+   "wild_pick->wild_pick": 2,
+   "zero->five": 1,
+   "zero->zero": 3
+  },
+  "pairs": {
+   "two<->five": 1,
+   "three<->eight": 3,
+   "six<->nine": 2,
+   "four<->one": 0,
+   "seven<->one": 1
+  }
+ }
+}
