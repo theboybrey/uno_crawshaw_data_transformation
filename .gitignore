@@ -39,3 +39,4 @@ env/
 .idea/crop/
 photos/
 photos_small/
+go/
