@@ -155,3 +155,11 @@ Every flagged sample is in `reports/audit_flags.csv`. **Nothing was relabelled.*
 - **Fixes that need your review first** (not made): the hof_university plus_two/2 mislabel, and a session-based validation key.
 
 No training run was started for this audit. All models (Edge Impulse versions 1-5), data and manifests are kept. No sample was deleted or relabelled.
+
+## 6. Update after testing the recommendation (run 24, 2026-12-05)
+
+The no-flip run (run 20 data and config, without `random_flip_left_right`) scored **53.4 % (31/58)** on original DEV, against 62.1 % (36/58) for run 20. The confusions did not change, so **the recommendation in section 5 is withdrawn**: the left-right flip is not the cause of the digit confusions.
+- The best result so far is a larger input (run H, 128x128: 69.0 %, 40/58; it fits in 179 KB RAM, at 1.1 s latency).
+- The structural limit stays the same: only 233 own-deck training photos, and a validation split that leaks.
+- The other findings in this audit (the mislabel, DEV/training session overlap, the 100 %/0 % warning) are unchanged.
+

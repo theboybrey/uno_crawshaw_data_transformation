@@ -114,12 +114,23 @@ def generate_features():
 
 
 def train(model="transfer_mobilenetv1_a25_d100", neurons=128, dropout=0.2, cycles=60, lr=0.0005,
-          auto_weights=True, augmentation="all"):
+          auto_weights=True, augmentation="all", script=None):
     body = {"mode": "visual", "visualLayers": [{"type": model, "neurons": neurons, "dropoutRate": dropout}],
             "trainingCycles": cycles, "learningRate": lr, "autoClassWeights": auto_weights,
             "augmentationPolicyImage": augmentation, "profileInt8": True, "selectedModelType": "int8",
             "trainTestSplit": 0.2}
+    if script:                                        # expert mode: train with this Keras script
+        # Visual-mode fields in the job body make Edge Impulse regenerate the script, so send only
+        # the expert script plus the core settings, and store the script in the project first.
+        body = {"mode": "expert", "script": Path(script).read_text(), "trainingCycles": cycles, "learningRate": lr,
+                "autoClassWeights": auto_weights, "profileInt8": True, "selectedModelType": "int8", "trainTestSplit": 0.2}
+        E.request("POST", f"/training/keras/{LEARN_ID}", body={"mode": "expert", "script": body["script"]})
     r = E.request("POST", f"/jobs/train/keras/{LEARN_ID}", body=body)
+    if script:                                        # refuse to continue if the flip came back
+        stored = E.request("GET", f"/training/keras/{LEARN_ID}")
+        if stored.get("mode") != "expert" or stored.get("script") != body["script"]:
+            E.request("POST", f"/jobs/{r['id']}/cancel")
+            raise SystemExit("expert script was not kept by Edge Impulse; training job cancelled")
     st = wait_job(r["id"], poll=30, timeout=3900, label="train")
     return r["id"], st, body
 

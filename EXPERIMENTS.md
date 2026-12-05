@@ -368,3 +368,47 @@ and at full size; `reports/dev_errors_run20.json` holds the data.
   - Cropping can add only about 10 % more scale, so a small effect is expected.
 
 A 1-cycle 128x128 build (MobileNetV1 0.25) was made only to read Edge Impulse's int8 estimate, which fits: RAM 183,280 B, flash 356,908 B (`reports/size_check_128.json`). It is not a run. Run H (128x128) was started next. A dataset and configuration audit was then requested; see DATASET_AUDIT.md.
+
+| run | what changed | val f32 | val int8 | dev int8 | RAM int8 | flash int8 | latency | train time | notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 22 (H) | 128x128 input (fit-long), MobileNetV1 0.25, run 20 data (uncropped) and config | 90.2% | 87.8% | **69.0% (40/58)** | 179 KB (183,280 B) | 349 KB | 1,122 ms | 18 min | +4 DEV photos over run 20 (meets the >= 39/58 bar), so run 20 is not restored. Fits RAM <= 200 KB; latency is 1.5x that of 96x96. Edge Impulse version 6. |
+
+Per-symbol original DEV (int8), runs 20 / G / H (`reports/dev_confusion_campaign4.txt`):
+
+| symbol | n | 20 | G (21) | H (22) |
+|---|---|---|---|---|
+| eight | 4 | 0/4 | 0/4 | 2/4 |
+| five | 4 | 2/4 | 2/4 | 1/4 |
+| four | 4 | 2/4 | 0/4 | 2/4 |
+| nine | 4 | 1/4 | 2/4 | 3/4 |
+| one | 5 | 5/5 | 5/5 | 5/5 |
+| plus_four | 2 | 2/2 | 2/2 | 2/2 |
+| plus_two | 4 | 4/4 | 4/4 | 4/4 |
+| reverse | 4 | 4/4 | 3/4 | 3/4 |
+| seven | 4 | 2/4 | 2/4 | 3/4 |
+| shuffle_hands | 1 | 1/1 | 1/1 | 1/1 |
+| six | 4 | 1/4 | 1/4 | 1/4 |
+| skip | 4 | 2/4 | 3/4 | 3/4 |
+| three | 4 | 2/4 | 4/4 | 4/4 |
+| two | 4 | 2/4 | 1/4 | 1/4 |
+| wild_pick | 2 | 2/2 | 2/2 | 2/2 |
+| zero | 4 | 4/4 | 3/4 | 3/4 |
+| **total** | 58 | **36** | 35 | **40** |
+
+**No-flip run (23), set-up notes:**
+- A second 1-cycle probe at 96x96 (not a run) was used to get the exact script Edge Impulse generates for run 20's settings (`reports/run20_visual_script.py`). It loads the 128 ImageNet weights into the 96x96 input. The no-flip script is the same file with only the `random_flip_left_right` line removed (`reports/noflip_script.py`).
+- Two launch attempts were cancelled during their first minute, before any training result. Edge Impulse rebuilt the default script (with the flip) from the visual-mode fields in the job request.
+- The working launch stores the expert script first and sends only expert fields. `tools/ei_train.py` now checks that the stored script is unchanged after the job starts, and cancels the job if it is not.
+
+| run | what changed | val f32 | val int8 | dev int8 | RAM int8 | flash int8 | latency | train time | notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 23 | no-flip, first try | - | - | - | - | - | - | - | **Invalid.** It trained 1 epoch (+10 fine-tune), because the script from the 1-cycle probe had `EPOCHS = args.epochs or 1` and expert mode does not pass the training cycles. The logged numbers (DEV 34.5 %) are not used; it is marked invalid in reports/experiments.jsonl. |
+| 24 | no-flip: run 20 data and config (96x96, 100 epochs), Edge Impulse augmentation without `random_flip_left_right` (crop/zoom and brightness kept) | 83.0% | 81.5% | 53.4% (31/58) | 123 KB | 349 KB | 880 ms | 14 min | **5 DEV photos below run 20 (36/58).** The confusions did not change (6 → 9, 2 → 5, 8 → 6, seven/four → one). Checked during training: 100 epochs, and the stored script had no flip. |
+
+**No-flip result:** the audit's hypothesis, that mirrored digits from the left-right flip cause the 2/5, 3/5/8 and 6/9 confusions, is **not supported**.
+- Without the flip, DEV fell from 36 to 31 of 58, and the same pairs are still confused.
+- Run 20 and run 24 differ by 5 DEV photos. That gap is about as large as the variation between runs seen so far (runs 14 and 20, with near-identical data and the same config, scored 39 and 36). So the flip most likely neither helps nor hurts much. It may also act as a useful regulariser with this little data.
+- The training block is back in visual mode with run 20's settings.
+
+**Campaign 4 so far (by original DEV):** run H (128x128) is best at 40/58 (69.0 %), against run 20 (36), run G (cropped, 35) and run 24 (no flip, 31). No test was run. The project's current model is run 24's. Run H is kept as Edge Impulse version 6, and run 20 as version 5.
+
