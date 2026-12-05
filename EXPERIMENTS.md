@@ -482,6 +482,7 @@ Only one physical deck is available (UNO Go!), so it is now the target. All work
 |---|---|---|---|---|---|---|---|---|---|---|
 | U1 | UNO Go! only (1,819), run 26 config: 128x128 RGB, MobileNetV1 0.25, 256 neurons, dropout 0.3, 100 cycles, lr 0.001, aug all, auto weights, grouped validation | 89.8% | 88.7% | **70.9% (222/313)** | 0.630 | 179 KB | 348 KB | 668 ms | 14 min | Best so far. |
 | U2 | U1 + 1,500 composites (100 per class, from 25 white-border cut-outs per class; val_group = parent photo's group) | 69.6% | 66.5% | 60.0% (188/313) | - | 179 KB | 348 KB | 610 ms | 21 min | **Worse by 34 photos.** Composites disabled again, as own_synth was in campaign 2. |
+| U3 | U1 data and config with the Image block set to **grayscale** | 93.5% | 80.4% | **24.3% (76/313)** (float32: 38.3 %) | 0.250 | 147 KB | 348 KB | 698 ms | 14 min | **Collapses on yellow cards.** Rejected. |
 
 **Per-card DEV, U1 / U2** (`python tools/dev_cards.py U1 U2`):
 
@@ -505,7 +506,6 @@ Only one physical deck is available (UNO Go!), so it is now the target. All work
 - For the green five and the yellow two, the held-out colour has no other training photo of that symbol (DATA_REPORT.md section 13). Both fail, mostly read as six or nine.
 - The model seems to use colour as a cue for the symbol.
 - Colour is read separately in firmware (`colour_classify.h`), so the next run trains the symbol model in grayscale.
-| U3 | U1 data and config with the Image block set to **grayscale** | 93.5% | 80.4% | **24.3% (76/313)** (float32: 38.3 %) | 0.250 | 147 KB | 348 KB | 698 ms | 14 min | **Collapses on yellow cards.** Rejected. |
 
 **Why grayscale fails:**
 - U3's DEV collapse is almost entirely on the yellow cards: eight 3/20, four 0/31, nine 1/10, plus_one 0/64 (→ one), skip 0/15, two 5/65.
@@ -519,4 +519,49 @@ Only one physical deck is available (UNO Go!), so it is now the target. All work
 - Validation looked fine (93.5 % float32) because its groups share cards and lighting with training. The int8 drop (93.5 → 80.4 %) is also unusually large.
 - Per-card DEV for the two watched cards: the green five is 0/21 (→ two) and the yellow two 5/65 (→ six), both worse than U1.
 - Conclusion: plain grayscale is not a usable way to remove the colour cue on this deck.
+
+## U4: U1 plus standard-deck and public photos (RGB)
+
+| run | what changed | val f32 | val int8 | dev int8 (UNO Go!) | macro-F1 | RAM int8 | flash int8 | latency | train time | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| U4 | Image block back to RGB; U1 + 2,438 standard-deck and public photos in the 15 classes (std_own 203, std_own_aug 812, hof 789, allal 377, visual_interfaces 257; their campaign-4 val_group prefixed `std:`); composites off; same config | 83.7% | 82.4% | **73.2% (229/313)** | 0.632 | 179 KB (183,280 B) | 348 KB (356,660 B) | 693 ms (Studio estimate) | 28 min | Best DEV of campaign 5. |
+
+Validation is lower than U1's because it now also holds standard-deck and public groups; it is not comparable across U1 and U4. DEV is.
+
+**Per-card DEV, U1 / U4** (`python tools/dev_cards.py U1 U4`; main wrong prediction in brackets):
+
+| card | n | U1 | U4 |
+|---|---|---|---|
+| eight yellow | 20 | 19 (nine) | 18 (nine) |
+| **five green** | 21 | **0** (six) | **5** (six) |
+| four yellow | 31 | 21 (reverse) | 20 (seven) |
+| nine yellow | 10 | 10 | 10 |
+| one yellow | 10 | 10 | 10 |
+| plus_one yellow | 64 | 64 | 64 |
+| reverse blue | 14 | 14 | 14 |
+| seven red | 15 | 15 | 14 (one) |
+| six red | 13 | 6 (nine) | 7 (nine) |
+| skip yellow | 15 | 6 (nine) | 1 (nine) |
+| **three red** | 15 | **0** (six) | **1** (eight) |
+| **two yellow** | 65 | **37** (nine) | **45** (nine) |
+| zero green | 20 | 20 | 20 |
+
+- **Watched cards:**
+  - The green five improves from 0 to 5 of 21.
+  - The yellow two improves from 37 to 45 of 65.
+  - The red three barely moves, from 0 to 1 of 15.
+  - The yellow skip gets worse, from 6 to 1 of 15.
+- **Paired comparison on the same 313 photos:**
+  - U4 fixes 22 photos that U1 got wrong.
+  - U4 breaks 15 photos that U1 got right.
+  - Exact McNemar test: p = 0.32.
+  - So the +7 is **not statistically significant**. U4 is chosen because the rule is "best DEV", not because it is clearly better.
+- **The six/nine family is still the main failure.** Most remaining errors are read as nine or six (two, skip, eight, six).
+
+**Final candidate:**
+- U4 was already the active model in uno-go when it won.
+- No retrain was done. A retrain would have replaced the evaluated model with an unevaluated one, from a different random seed.
+- The active model (trained 2026-12-05 14:28 UTC, val int8 82.4 %) was stored as Edge Impulse version 1, "uno-go final candidate" (id 101412).
+- The project state is RGB, 128x128, U1 data + extra data enabled (4,257 samples), composites, DEV and test_v1_standard disabled.
+- Test (test_unogo_s2): **not run yet**. It runs once, after the remaining photos are shot and labelled.
 

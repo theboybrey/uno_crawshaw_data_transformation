@@ -101,6 +101,11 @@ def request(method, path, params=None, body=None, raw=False, retries=3):
                 time.sleep(2 ** attempt)
                 continue
             raise RuntimeError(f"{method} {path}: HTTP {e.code} {e.read()[:300]!r}") from None
+        except (urllib.error.URLError, ConnectionError, TimeoutError) as e:
+            if attempt < retries - 1:                # dropped connection: retry
+                time.sleep(2 ** attempt)
+                continue
+            raise RuntimeError(f"{method} {path}: {e}") from None
 
 
 def list_samples(category, page=500):

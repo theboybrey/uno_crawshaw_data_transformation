@@ -541,3 +541,23 @@ nine 144, four 143, skip 143, one 135, five 130, three 124, wild_pick 61, wild_p
 ## 14. Audit (2026-12-05)
 
 The full dataset and training-configuration audit (per-class counts, label and duplicate checks, train/validation/test roles, the 100 %/0 % split warning, and classification against detection) is in DATASET_AUDIT.md. Flagged samples are in reports/audit_flags.csv; nothing was relabelled.
+
+## 15. Campaign 5: UNO Go! is the target deck (2026-12-05)
+
+New clean Edge Impulse project **uno-go (1183917)**; the old project (1182926) is no longer reachable and is protected in `ei_dataset.py` (the key's project is checked before every upload; there is no fallback).
+
+- **Local source:** `go/` (gitignored), built by `tools/go_prepare.py`:
+  - `unogo` 2,132 UNO Go! photos (1,819 training + 313 DEV);
+  - `composites` 1,500;
+  - `extra` 2,438 standard-deck and public photos in the 15 classes;
+  - `stdtest` the old 68 standard-deck test photos.
+- **Classes (15):** zero to nine, reverse, skip, plus_one, wild_pick, wild_plus_two.
+- **Grouped validation:** metadata `val_group`. UNO Go! photos use 10 consecutive shots of one card per group (`go_r<run>_c<k>`); extra photos keep their campaign-4 group, prefixed `std:`.
+- **Switching:** `tools/go_project.py enable|disable <source>` logs every change in `reports/go_switch_log.json`. DEV (`dev_unogo`), `test_v1_standard` and `test_unogo_s2` can never be enabled by it.
+- **State of the final candidate (U4):**
+  - enabled training 4,257 = UNO Go! 1,819 + std_own 203 + std_own_aug 812 + hof_university 789 + allal 377 + visual_interfaces 257;
+  - disabled: go_synth 1,500, dev_unogo 313, test_v1_standard 68;
+  - testing category: empty.
+- **Test set to come (test_unogo_s2):** the 103 photos in `photos/unogo_batch2/` (labels confirmed, `review/test_unogo_s2_labels.csv`) plus the cards still to be shot in a new room and light. It will be uploaded as category testing and never used for training.
+- Run results are in EXPERIMENTS.md (Campaign 5).
+
