@@ -27,7 +27,7 @@ import ei_dataset as E  # noqa: E402
 GO = ROOT / "go"
 LOG = ROOT / "reports" / "go_switch_log.json"
 OLD = 1182926
-NEVER = {"dev_unogo", "test_v1_standard", "test_unogo_s2"}
+NEVER = {"dev_unogo", "dev_v2", "test_v1_standard", "test_unogo_s2", "test_unogo_s3"}
 
 
 def md(s):

@@ -213,5 +213,33 @@ def cmd_stdtest(a):
     print(f"{len(info)} test_v1_standard files (to upload disabled, never enabled)")
 
 
+def cmd_rot(a):
+    """90/180/270 degree copies of the training photos in go/<folder> -> go/<folder>_rot (source aug_rot).
+
+    Same label and val_group as the original, so a photo and its rotations stay on one side of the
+    train/validation split. DEV and test photos (split set) are never copied.
+    """
+    folder = sys.argv[2]
+    src = json.loads((GO / folder / "info.labels").read_text())["files"]
+    tr = [f for f in src if not f["metadata"].get("split")]
+    out = GO / ("aug_rot" if folder == "unogo" else f"{folder}_rot")
+    out.mkdir(exist_ok=True)
+    rot = {90: cv2.ROTATE_90_CLOCKWISE, 180: cv2.ROTATE_180, 270: cv2.ROTATE_90_COUNTERCLOCKWISE}
+    info = []
+    for f in tr:
+        im = cv2.imread(str(GO / folder / f["path"]))
+        for ang, code in rot.items():
+            fn = f"{Path(f['path']).stem}_rot{ang}.jpg"
+            if not (out / fn).exists():
+                cv2.imwrite(str(out / fn), cv2.rotate(im, code), [cv2.IMWRITE_JPEG_QUALITY, 95])
+            info.append({"path": fn, "category": "training", "label": f["label"], "metadata": {
+                "source": "aug_rot", "rot": str(ang), "parent_source": f["metadata"].get("source", ""),
+                "parent_file": f["path"], "parent_id": f["metadata"].get("parent_id", ""),
+                "val_group": f["metadata"]["val_group"], "deck": f["metadata"].get("deck", "unogo")}})
+    write_info(out, info)
+    print(f"{len(info)} rotated copies of {len(tr)} photos -> {out}")
+
+
 if __name__ == "__main__":
-    {"base": cmd_base, "composites": cmd_composites, "extra": cmd_extra, "stdtest": cmd_stdtest}[sys.argv[1]](None)
+    {"base": cmd_base, "composites": cmd_composites, "extra": cmd_extra, "stdtest": cmd_stdtest,
+     "rot": cmd_rot}[sys.argv[1]](None)

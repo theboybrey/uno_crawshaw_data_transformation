@@ -651,3 +651,25 @@ Four of 15 symbols pass.
   3. Pick the next model on a DEV set that contains turned cards and a different background.
 - test_unogo_s2 has now been used once. Any later model should be reported against a new test set, or the re-use stated.
 
+# Campaign 6 (2026-12-05): rotation and new surfaces after the 42.4 % test
+
+## DEV v2 (disclosure)
+
+- test_unogo_s2 (243 photos) was run once on U4 (42.4 %). It is therefore no longer an unseen test set.
+- On the user's decision it is now **DEV v2** (`tools/dev_v2.py apply`):
+  - moved from testing to training;
+  - disabled before the move, so it was never enabled for training;
+  - metadata `split: dev_v2`, `former_split: test_unogo_s2`;
+  - labels unchanged.
+  - The previous state is in `reports/dev_v2_manifest.json` (undo: `tools/dev_v2.py undo`).
+  - `tools/go_project.py` can never enable it.
+- From now on, models are chosen by **DEV v2**.
+  - DEV v2 has sideways cards, carpet and a new room. The old dev_unogo has none of these.
+  - The old dev_unogo (313) is still reported.
+- U4's DEV v2 score is its test result: 42.4 % (103/243).
+- Because DEV v2 now guides model choice, its numbers will be optimistic. The new official test set is test_unogo_s3 (`photos/unogo_test3/`, still to be shot). It will be run once on the best model by DEV v2.
+
+| run | what changed | val f32 | val int8 | DEV v2 int8 (243) | dev_unogo int8 (313) | RAM int8 | flash int8 | latency | train time | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| U4 | baseline (campaign 5 final candidate) | 83.7% | 82.4% | 42.4% (103/243) | 73.2% (229/313) | 179 KB | 348 KB | 693 ms | 28 min | |
+
