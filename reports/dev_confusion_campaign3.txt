@@ -1,0 +1,59 @@
+original DEV: 58 photos
+
+symbol          n    run 14    run 15    run 17    run 18    run 19
+eight           4      1/4       0/4       0/4       0/4       1/4 
+five            4      2/4       1/4       2/4       1/4       2/4 
+four            4      3/4       3/4       3/4       3/4       2/4 
+nine            4      2/4       2/4       2/4       2/4       1/4 
+one             5      5/5       5/5       5/5       5/5       5/5 
+plus_four       2      2/2       2/2       2/2       2/2       2/2 
+plus_two        4      4/4       4/4       4/4       4/4       4/4 
+reverse         4      4/4       3/4       3/4       3/4       4/4 
+seven           4      1/4       1/4       1/4       1/4       1/4 
+shuffle_hands   1      1/1       1/1       1/1       1/1       1/1 
+six             4      2/4       1/4       1/4       1/4       1/4 
+skip            4      3/4       4/4       1/4       3/4       3/4 
+three           4      3/4       0/4       0/4       1/4       2/4 
+two             4      1/4       0/4       0/4       2/4       2/4 
+wild_pick       2      2/2       2/2       2/2       2/2       2/2 
+zero            4      3/4       3/4       3/4       2/4       2/4 
+total          58     39/58     32/58     30/58     33/58     35/58
+
+true -> predicted             run 14  run 15  run 17  run 18  run 19
+eight -> five                                                      1
+eight -> six                       1       2       1       2        
+eight -> skip                      1       1       1       1        
+eight -> three                                     1               1
+eight -> two                       1       1       1       1       1
+five -> eight                      1       1       1       1       1
+five -> six                        1       2               2       1
+five -> three                                      1                
+four -> one *                                                      2
+four -> six                        1               1       1        
+four -> zero                               1                        
+nine -> five                       1               1       1       2
+nine -> plus_two *                 1               1       1       1
+nine -> seven                              1                        
+nine -> six                                1                        
+reverse -> four                                    1                
+reverse -> seven                           1                        
+reverse -> skip                                            1        
+seven -> one *                     2       3       2       2       2
+seven -> plus_two *                1               1       1       1
+six -> nine                        2       3       2       2       1
+six -> plus_two *                                  1               1
+six -> three                                               1       1
+skip -> five                       1               2       1       1
+skip -> zero                                       1                
+three -> eight                     1       3       4       2       1
+three -> five                                              1       1
+three -> nine                              1                        
+two -> five                                        1               1
+two -> seven                       1       2       2       1       1
+two -> six                         1       1                        
+two -> three                       1       1       1       1        
+zero -> four                               1               1       1
+zero -> one *                                      1                
+zero -> plus_two *                                         1       1
+zero -> seven                      1                                
+(* involves one/plus_one, plus_two/wild_plus_two, wild_pick or plus_four)

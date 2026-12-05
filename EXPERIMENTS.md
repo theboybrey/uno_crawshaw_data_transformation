@@ -192,3 +192,143 @@ Data details: DATA_REPORT.md section 12.
 | 14 | run 13 settings, dropout 0.1 -> 0.3 | 85.3% | 81.4% | **67.2% (39/58)** | 123 KB | 349 KB | 742 ms | 15 min | Ties run 13 on DEV with better val (int8 +3.3 pts) and a smaller float/int8 gap. **Chosen as final model** (DEV tie broken by val). |
 
 Run 15: not used. Tuning changes moved DEV by at most 1 photo, and a worse last run would leave the project on a worse model.
+
+# Campaign 3 (2026-12-04): second deck (UNO Go!) and multi-deck evaluation
+
+New data: 2,132 UNO Go! photos (DATA_REPORT.md section 13). 1,819 are in training; 313 are held
+out in 13 groups (`split: dev_unogo`). The new classes are plus_one and wild_plus_two; **the
+original 68-photo test set has no samples of either**, so it cannot measure them.
+
+Selection is by **original DEV only**. The UNO Go! held-out groups were meant as a second DEV set,
+but they are a **test set** from the instruction given after run A. The training script also
+classified them automatically after runs 15 and 16, which had already started; those numbers are
+kept in reports/experiments.jsonl but were not used for any decision. The reported UNO Go!
+result is the single run on the final model.
+
+| run | what changed | val f32 | val int8 | dev int8 | RAM int8 | flash int8 | latency | train time | notes |
+|---|---|---|---|---|---|---|---|---|---|
+| 15 (A) | run 14 config + 1,819 UNO Go! training photos, 17 classes (+plus_one, +wild_plus_two) | 88.1% | 86.0% | 55.2% (32/58) | 123 KB | 349 KB | 387 ms* | 22 min | Original DEV down 7 photos from run 14 (67.2%). The new deck makes up about 40 % of training. *profiled separately. |
+| 16 (C) | run A with 60 cycles (run B skipped: Crawshaw/PDE3821 already fully disabled since run 13, so B = A) | 89.5% | 87.0% | 51.7% (30/58) | 123 KB | 349 KB | 735 ms | 15 min | Worse than A by 2 photos. |
+| 17 (D) | run 14 config + UNO Go! capped at 10 photos/group (556 kept by farthest-apart dHash, 1,263 disabled) | 82.2% | 79.8% | 51.7% (30/58) | 123 KB | 349 KB | 735 ms | 51 min | Below run 14 (67.2%), so run E follows. |
+| 18 (E) | run 14 data + only UNO Go! plus_one and wild_plus_two, 10 photos/group (40 kept, 1,779 UNO Go! disabled) | 81.3% | 77.4% | 56.9% (33/58) | 123 KB | 349 KB | 735 ms | 15 min | Final config (the fallback in the plan); run 14 is still higher on original DEV but has no plus_one / wild_plus_two class. |
+| 19 | external-test retrain: run 18 (E) config with the 40 testing_autolabeling crops disabled | 82.2% | 79.4% | **60.3% (35/58)** | 123 KB | 349 KB | 735 ms | 15 min | +2 DEV photos over run 18, so no drop beyond 2 points. **Tested and kept as the final model** (Edge Impulse version 4). |
+
+Run order followed the plan. Run D was the allowed extra run. Its original DEV (30/58) was below run 14's (39/58), so run E (the planned fallback) was trained. Run 19 is the planned external-test retrain of the final config. Run B was skipped because it was identical to A.
+
+**Choice of final config, stated plainly:** run 14 (67.2 %) is still the best on original DEV.
+The plan named run E as the config to use if run D did not match run 14. Run 14 has no plus_one or
+wild_plus_two class, so it cannot recognise the new deck's own cards. Choosing E costs 4-6
+original-DEV photos.
+
+## Original-DEV confusion: what the new deck changes (int8, 58 photos)
+
+Full table: `reports/dev_confusion_campaign3.txt` (`python tools/dev_confusion.py 14 15 17 18 19`).
+
+| symbol | n | 14 | 15 (A) | 17 (D) | 18 (E) | 19 (final) |
+|---|---|---|---|---|---|---|
+| one | 5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| plus_two | 4 | 4/4 | 4/4 | 4/4 | 4/4 | 4/4 |
+| three | 4 | 3/4 | 0/4 | 0/4 | 1/4 | 2/4 |
+| two | 4 | 1/4 | 0/4 | 0/4 | 2/4 | 2/4 |
+| eight | 4 | 1/4 | 0/4 | 0/4 | 0/4 | 1/4 |
+| six | 4 | 2/4 | 1/4 | 1/4 | 1/4 | 1/4 |
+| five | 4 | 2/4 | 1/4 | 2/4 | 1/4 | 2/4 |
+| skip | 4 | 3/4 | 4/4 | 1/4 | 3/4 | 3/4 |
+| reverse | 4 | 4/4 | 3/4 | 3/4 | 3/4 | 4/4 |
+| zero | 4 | 3/4 | 3/4 | 3/4 | 2/4 | 2/4 |
+| other 6 symbols (four, nine, seven, plus_four, wild_pick, shuffle_hands) | 17 | 11/17 | 11/17 | 11/17 | 11/17 | 9/17 |
+| **total** | 58 | **39** | 32 | 30 | 33 | 35 |
+
+- **one ↔ plus_one:** no original-DEV photo was predicted as plus_one in any run, and one stays 5/5.
+  The "→ one" errors are seven → one (2-3 in every run, already in run 14) and four → one (2, run 19 only).
+- **plus_two ↔ wild_plus_two:** no original-DEV photo was predicted as wild_plus_two, and plus_two
+  stays 4/4. The "→ plus_two" errors (nine, seven, six, zero; 1-3 per run) are the same kind as in
+  run 14.
+- **What did change:** the look-alike digits. With all 1,819 UNO Go! photos (run A), three fell
+  3/4 → 0/4 (three → eight 3) and two fell 1/4 → 0/4. Capping per group (run D) did not fix this.
+  Keeping only the two new classes (runs E/19) brought most of it back.
+  UNO Go! digits are drawn in a different font, which seems to blur the 3/5/8 and 2/7 boundaries
+  on the original deck.
+
+## Multi-deck evaluation (final model: run 19, int8, top-1, threshold 0)
+
+Each set was run once on the final model (`reports/final_test.json` campaign 3,
+`reports/extra_tests.json`).
+
+| test set | photos | correct | accuracy | notes |
+|---|---|---|---|---|
+| Original 68 (own deck) | 68 | 41 | **60.3 %** | Campaign 2 model (run 14): 66.2 % (45/68). No plus_one / wild_plus_two in this set. |
+| UNO Go! held-out test | 313 | 154 | **49.2 %** | 13 whole shot sequences, one per coloured symbol. |
+| External crops (testing_autolabeling, "wa_detection2") | 40 | 19 | **47.5 %** | Another public deck, not trained on in run 19. |
+| **Combined (pooled)** | 421 | 214 | **50.8 %** | Mean of the three set accuracies: 52.3 %. |
+
+| | final model (run 19) |
+|---|---|
+| Val accuracy (int8) | 79.4 % (float32 82.2 %) |
+| Original DEV (int8) | 60.3 % (35/58) |
+| Peak RAM (int8, EON, Nano 33 BLE Sense) | 125,936 B (123 KB) |
+| Flash (int8, EON) | 357,384 B (349 KB) |
+| Latency | 735 ms Studio estimate (387 ms when profiled separately for run 15, same network) |
+
+Per-symbol accuracy (int8):
+
+| symbol | original 68 | UNO Go! held-out | external | all |
+|---|---|---|---|---|
+| zero | 3/4 | 3/20 | - | 6/24 |
+| one | 6/6 | 2/10 | 4/6 | 12/22 |
+| two | 4/4 | 48/65 | 1/1 | 53/70 |
+| three | 3/5 | 1/15 | 2/7 | 6/27 |
+| four | 2/5 | 0/31 | 1/4 | 3/40 |
+| five | 2/5 | 17/21 | 3/4 | 22/30 |
+| six | 0/4 | 5/13 | 2/5 | 7/22 |
+| seven | 5/5 | 9/15 | 1/3 | 15/23 |
+| eight | 0/5 | 2/20 | 0/2 | 2/27 |
+| nine | 0/4 | 0/10 | 0/3 | 0/17 |
+| reverse | 4/5 | 3/14 | - | 7/19 |
+| skip | 2/5 | 0/15 | 1/1 | 3/21 |
+| plus_one | - | 64/64 | - | 64/64 |
+| plus_two | 4/5 | - | 3/3 | 7/8 |
+| plus_four | 2/2 | - | 1/1 | 3/3 |
+| wild_pick | 3/3 | - | - | 3/3 |
+| shuffle_hands | 1/1 | - | - | 1/1 |
+
+**The UNO Go! result is mostly a shortcut.** 106 of the 159 UNO Go! errors are predictions of
+plus_one: four → plus_one 31, zero 15, two 13, skip 13, one 8, eight 7, reverse 6, and 13 more. The only UNO
+Go! cards in training are plus_one (30 photos) and wild_plus_two (10). The model has therefore
+learnt "UNO Go! design → plus_one", which also explains plus_one's 64/64. The digits it does get
+right on UNO Go! (two 48/65, five 17/21) still say something, but the 49.2 % overstates real
+recognition of that deck.
+
+**External crops:** errors are spread out: three → five 3, four → plus_two 3, seven → plus_two 2,
+six → five 2, one → reverse 2. nine is 0/3 (this deck has no 6/9 underline, see campaign 2).
+
+**Original 68 test, run 14 → run 19:** 45 → 41. eight → three rose from 2 to 4 and six → nine
+from 2 to 3. No test photo was predicted as plus_one or wild_plus_two.
+
+## Campaign 3 summary
+
+- **New deck:** UNO Go! (2,132 own photos). Every photo was checked by eye, because automatic
+  grouping merged different cards in 4 places. 6 vs 9 was read from the upright corner index.
+  There are 2 new classes, plus_one and wild_plus_two (17 classes in total).
+- **Adding the deck hurt the original deck:**
+  - all 1,819 photos: 55.2 %;
+  - 60 cycles: 51.7 %;
+  - 10 per group: 51.7 %;
+  - only the 2 new classes: 56.9 % / 60.3 %;
+
+  all against run 14's 67.2 % on original DEV.
+- **Final model:** run 19, Edge Impulse version 4, and the project is left on it.
+  - Tests: original 68 test 60.3 %, UNO Go! held-out 49.2 % (mostly the plus_one shortcut),
+    external crops 47.5 %; pooled 50.8 %.
+  - Size is unchanged: 123 KB RAM / 349 KB flash.
+- **Honesty notes:**
+  - Each of the three test sets was run once.
+  - The UNO Go! held-out set was also classified automatically after runs 15 and 16 (63.9 % for
+    run 15, seen); no decision used it.
+  - The 40 external crops were in training for runs 11-18 and held out only in run 19, so they
+    are external to the final model but not to the selection history.
+  - The original 68 / 58 DEV photos were never trained on.
+- **What would help:** a balanced share of UNO Go! training data that does not cost the
+  original deck. That means more original-deck photos, so that UNO Go! is not about 40 % of
+  training. With only the 2 new classes from UNO Go!, the model learns the deck's design instead
+  of the symbol.

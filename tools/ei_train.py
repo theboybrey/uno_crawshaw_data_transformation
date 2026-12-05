@@ -72,8 +72,8 @@ def plan_dev(data, frac=0.2, seed=7):
     return dev
 
 
-def dev_samples(data):
-    return [s for s in data["training"] if (s.get("metadata") or {}).get("split") == "dev"]
+def dev_samples(data, split="dev"):
+    return [s for s in data["training"] if (s.get("metadata") or {}).get("split") == split]
 
 
 def classify(sample_id, variant="int8"):
@@ -86,10 +86,10 @@ def classify(sample_id, variant="int8"):
     return max(scores, key=scores.get), scores
 
 
-def eval_dev(variant="int8", workers=6):
+def eval_dev(variant="int8", workers=6, split="dev"):
     from concurrent.futures import ThreadPoolExecutor
     data = E.all_samples()
-    devs = dev_samples(data)
+    devs = dev_samples(data, split)
 
     def one(s):
         try:
@@ -151,7 +151,7 @@ def profile_int8():
             "int8_latency_ms": res.get("timePerInferenceMs"), "int8_profiled_separately": True}
 
 
-def run(run_no, change, features=True, **cfg):
+def run(run_no, change, features=True, eval_unogo=False, **cfg):
     rec = {"run": run_no, "change": change, "config": cfg, "started": time.strftime("%Y-%m-%d %H:%M:%S")}
     t0 = time.time()
     if features:
@@ -167,11 +167,16 @@ def run(run_no, change, features=True, **cfg):
         rec["dev_acc_int8"] = acc
         rec["dev_n"] = len(out)
         rec["dev_errors"] = [(i, t, p) for i, t, p in out if t != p]
+        acc2, out2 = eval_dev("int8", split="dev_unogo") if eval_unogo else (None, [])
+        if out2:
+            rec["dev_unogo_acc_int8"] = acc2
+            rec["dev_unogo_n"] = len(out2)
+            rec["dev_unogo_results"] = out2
     LOG.parent.mkdir(exist_ok=True)
     with open(LOG, "a") as f:
         f.write(json.dumps(rec) + "\n")
     short = {k: rec.get(k) for k in ("run", "change", "train_ok", "train_s", "val_acc_float32", "val_acc_int8",
-                                      "dev_acc_int8", "int8_ram", "int8_flash", "int8_latency_ms")}
+                                      "dev_acc_int8", "dev_unogo_acc_int8", "int8_ram", "int8_flash", "int8_latency_ms")}
     print(json.dumps(short), flush=True)
     return rec
 
@@ -211,3 +216,37 @@ def final_test(variant="int8", campaign="1"):
 
 if __name__ == "__main__" and sys.argv[1] == "final-test":
     final_test(campaign=sys.argv[2] if len(sys.argv) > 2 else "1")
+
+
+EXTRA = Path(__file__).resolve().parent.parent / "reports" / "extra_tests.json"
+EXTRA_SETS = {"unogo_heldout": ("split", "dev_unogo"), "external": ("source", "testing_autolabeling")}
+
+
+def extra_test(name, variant="int8", campaign="3"):
+    """One run of an extra test set (disabled samples, picked by metadata), per-sample classify. Refuses twice."""
+    key, val = EXTRA_SETS[name]
+    runs = json.loads(EXTRA.read_text()) if EXTRA.exists() else []
+    if any(x["name"] == name and x["campaign"] == campaign for x in runs):
+        raise SystemExit(f"extra test {name} already run for campaign {campaign}; see {EXTRA}")
+    from concurrent.futures import ThreadPoolExecutor
+    data = E.all_samples()
+    sel = [s for s in data["training"] if (s.get("metadata") or {}).get(key) == val]
+    if name == "external" and any(s.get("isDisabled") is False for s in sel):
+        raise SystemExit("external crops must be disabled (not trained on) before testing")
+
+    def one(s):
+        try:
+            return {"id": s["id"], "true": s["label"], "pred": classify(s["id"], variant)[0]}
+        except Exception as e:
+            return {"id": s["id"], "true": s["label"], "pred": f"ERROR {str(e)[:80]}"}
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        rows = list(ex.map(one, sel))
+    acc = sum(x["true"] == x["pred"] for x in rows) / max(len(rows), 1)
+    runs.append({"name": name, "campaign": campaign, "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+                 "variant": variant, "n": len(rows), "acc": acc, "rows": rows})
+    EXTRA.write_text(json.dumps(runs, indent=1))
+    print(json.dumps({"name": name, "n": len(rows), "acc": acc}))
+
+
+if __name__ == "__main__" and sys.argv[1] == "extra-test":
+    extra_test(sys.argv[2])

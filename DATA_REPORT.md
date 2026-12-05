@@ -427,3 +427,113 @@ python tools/rebalance.py keep --source allal --per-symbol 0      # disable a so
 - **Testing:** 68 own photos, untouched.
 
 To re-enable a source: `python tools/rebalance.py restore --source <source>`.
+
+## 13. Second deck: UNO Go! photos (2026-12-04)
+
+**Source:** 2,132 of my own photos of a second deck, UNO Go! (UNO Express design, 56 cards).
+- Uploaded to Edge Impulse with label `unknown`: 1,705 in training and 427 in testing.
+- The 427 were moved to training (IDs in `reports/unogo_moved_from_testing.json`). The official
+  test set stays the original 68 own photos, and the 58 DEV photos were not touched.
+- Copies are in `review/unogo/` (gitignored). Each photo is a single card on a wooden table,
+  shot in runs of 18-85 photos per card.
+
+**New classes:**
+- `plus_one`: coloured Draw One.
+- `wild_plus_two`: black Wild Draw Two.
+
+This deck has no coloured plus_two, no plus_four and no shuffle_hands. No other unknown symbols
+were found.
+
+**Labelling method** (`tools/label_unogo.py`):
+1. **Order:** Edge Impulse sample ID = upload order = shot order. The 512x512 uploads carry no
+   capture time.
+2. **Automatic grouping** (card cut-out + 48x64 patch + hue histogram + dHash between consecutive
+   photos) was **not reliable**. It merged same-colour cards in 4 places: green 4 + reverse,
+   red skip + red +1, red 6 + red 9, and yellow +1 + yellow 1.
+3. **Every photo was checked:** all 2,132 photos were viewed in order as zoomed card tiles
+   (`review/unogo_pages/`), and the card changes were written as exact index ranges, giving
+   54 runs (`review/unogo_ranges.json`).
+4. **6 vs 9:** decided on the upright corner index (underline below), zoomed for every 6/9 run.
+   This deck prints the centre digit in both orientations, and some cards were shot rotated 180°,
+   so the centre digit alone is misleading.
+5. **+1 vs 1 and black +2:** checked on the tiles.
+6. **Groups:** 70, made of the runs split where the shot changes a lot (distance > 5), at least
+   5 photos each (`review/unogo_groups_final.json`). Proposals were written to
+   `review/unogo_labels.csv` and checked before applying.
+7. **Low-confidence photos** (labels still certain):
+   - 484 (blue +1) and 1107 (red 8): partial card at the frame edge;
+   - 489-496: motion blur.
+
+**Applied through the API:**
+- Label = symbol.
+- Metadata: `source: unogo_photos, deck: uno_go, colour: <c>, group, run, label_conf`.
+
+**UNO Go! DEV set:** one group per coloured symbol (13 groups, 313 photos), with metadata
+`split: dev_unogo`, disabled. For each symbol the group was chosen so that its colour keeps the
+most photos in training; ties were broken at random (seed 7). Wild and Wild Draw Two were not
+held out (one group each). For two, five and plus_one, the held-out colour has no other photos
+in training.
+
+| symbol | held-out group | colour | photos |
+|---|---|---|---|
+| zero | g10 | green | 20 |
+| one | g58 | yellow | 10 |
+| two | g55 | yellow | 65 |
+| three | g48 | red | 15 |
+| four | g53 | yellow | 31 |
+| five | g3 | green | 21 |
+| six | g35 | red | 13 |
+| seven | g33 | red | 15 |
+| eight | g67 | yellow | 20 |
+| nine | g61 | yellow | 10 |
+| reverse | g14 | blue | 14 |
+| skip | g51 | yellow | 15 |
+| plus_one | g57 | yellow | 64 |
+
+**Leakage note:** DEV groups are whole shot sequences, but the same physical card may also
+appear in training in another sequence (for example the second green-zero group).
+
+Photos per symbol: plus_one 226, seven 177, six 173, zero 172, reverse 152, two 150, eight 144,
+nine 144, four 143, skip 143, one 135, five 130, three 124, wild_pick 61, wild_plus_two 58.
+
+### 13.1 How much UNO Go! went into training (campaign 3 runs)
+
+| run | UNO Go! photos enabled | original DEV (int8) |
+|---|---|---|
+| 14 (campaign 2) | 0 | 67.2 % (39/58) |
+| 15 (A), 16 (C) | 1,819 (all training groups) | 55.2 %, 51.7 % |
+| 17 (D) | 556: 10 per group, farthest-apart by dHash | 51.7 % (30/58) |
+| 18 (E), 19 | 40: plus_one 30 and wild_plus_two 10, 10 per group, farthest-apart | 56.9 %, 60.3 % |
+
+- **Cap** (`tools/cap_unogo.py`): within each training group, greedy farthest-point sampling on a
+  256-bit dHash of the card cut-out. DEV groups are never touched. Disabled photos are listed in
+  `reports/unogo_cap.json`; `python tools/cap_unogo.py restore` re-enables them.
+- **External test crops:** the "wa_detection2" crops are the 40 crops with source
+  `testing_autolabeling` (section 12.2). They were disabled for run 19
+  (`reports/rebalance_testing_autolabeling.json`) and used as an external test.
+
+### 13.2 Final training data state (run 19, Edge Impulse version 4)
+
+- **Enabled (2,982):** own 1,165 (233 photos + 932 copies), hof_university 958, allal 436,
+  visual_interfaces 383, UNO Go! 40 (plus_one 30, wild_plus_two 10).
+- **Disabled (not deleted):**
+  - Crawshaw 4,320, PDE3821 1,370, own_synth 2,400;
+  - UNO Go! 1,779 (cap) and 313 (UNO Go! held-out test);
+  - testing_autolabeling 40 (external test);
+  - DEV 58.
+- **Testing:** 68 own photos, untouched.
+
+### 13.3 Multi-deck evaluation (final model run 19, int8, top-1, threshold 0, each set run once)
+
+| test set | photos | accuracy |
+|---|---|---|
+| Original 68 (own deck) | 68 | 60.3 % (41/68) |
+| UNO Go! held-out test (13 groups) | 313 | 49.2 % (154/313) |
+| External crops (testing_autolabeling) | 40 | 47.5 % (19/40) |
+| Combined (pooled) | 421 | 50.8 % (214/421) |
+
+- Val accuracy (int8): 79.4 %.
+- Size: RAM 123 KB, flash 349 KB.
+- Per-symbol results and the error analysis are in EXPERIMENTS.md (campaign 3).
+- 106 of the 159 UNO Go! errors are predictions of plus_one, because plus_one is the main UNO Go!
+  class in training: the model partly learned the deck's design rather than the symbol.
