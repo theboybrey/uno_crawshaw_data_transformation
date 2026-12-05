@@ -461,3 +461,62 @@ Per-symbol original DEV (int8), runs 20 / G / H (`reports/dev_confusion_campaign
 
 The latency estimate for the same network varies again (695-1,291 ms), so it still has to be measured on the Nano.
 
+# Campaign 5 (2026-12-05): UNO Go! is the target deck (clean project uno-go, 1183917)
+
+Only one physical deck is available (UNO Go!), so it is now the target. All work is in a new, clean Edge Impulse project, **uno-go (1183917)**. Studio's numbers there are this campaign's data alone. The uno-symbol project (1182926) is no longer reachable and is protected in `ei_dataset.py`.
+
+**Data in uno-go** (uploaded from `go/`, built by `tools/go_prepare.py`, switched with `tools/go_project.py`; every switch is logged in `reports/go_switch_log.json`):
+- **Training:** 1,819 UNO Go! photos in 15 classes (zero-nine, reverse, skip, plus_one, wild_pick, wild_plus_two).
+  - Grouped validation on `val_group` = 10 consecutive shots of one card inside a shooting run: 205 groups, at least 6 per class.
+  - Whole runs were not used as groups, because Wild and Wild Draw Two are one run each and could vanish from training.
+- **DEV:** the 313 photos of the 13 held-out UNO Go! groups (`split: dev_unogo`, disabled). Each DEV group is one physical card in one colour, so per-class DEV is in fact per card.
+  - These groups were looked at in campaign 3 (disclosed there). From now on they are DEV only.
+- **Disabled and available:**
+  - 1,500 UNO Go! copy-paste composites (`go_synth`);
+  - 2,438 standard-deck and public photos in the 15 classes (plus_two, plus_four and shuffle_hands left out);
+  - the old 68 standard-deck test photos as `test_v1_standard`, never enabled.
+- **Test:** none yet. test_unogo_s2 will be the 103 photos in `photos/unogo_batch2/` plus the missing cards still to be shot. It will be run once, after the model is chosen.
+- **Set-up note:** the project was created with object-detection labelling, so the uploaded labels showed as "-". After switching to single-label they appeared unchanged (`reports/go_label_fix.json`). No sample was relabelled.
+
+| run | what changed | val f32 | val int8 | dev int8 (UNO Go!) | macro-F1 | RAM int8 | flash int8 | latency | train time | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| U1 | UNO Go! only (1,819), run 26 config: 128x128 RGB, MobileNetV1 0.25, 256 neurons, dropout 0.3, 100 cycles, lr 0.001, aug all, auto weights, grouped validation | 89.8% | 88.7% | **70.9% (222/313)** | 0.630 | 179 KB | 348 KB | 668 ms | 14 min | Best so far. |
+| U2 | U1 + 1,500 composites (100 per class, from 25 white-border cut-outs per class; val_group = parent photo's group) | 69.6% | 66.5% | 60.0% (188/313) | - | 179 KB | 348 KB | 610 ms | 21 min | **Worse by 34 photos.** Composites disabled again, as own_synth was in campaign 2. |
+
+**Per-card DEV, U1 / U2** (`python tools/dev_cards.py U1 U2`):
+
+| card | n | U1 | U2 |
+|---|---|---|---|
+| eight yellow | 20 | 19 | 17 |
+| **five green** | 21 | **0** (→ six) | 0 (→ nine) |
+| four yellow | 31 | 21 | 3 |
+| nine yellow | 10 | 10 | 9 |
+| one yellow | 10 | 10 | 10 |
+| plus_one yellow | 64 | 64 | 63 |
+| reverse blue | 14 | 14 | 14 |
+| seven red | 15 | 15 | 14 |
+| six red | 13 | 6 (→ nine) | 0 |
+| skip yellow | 15 | 6 (→ nine) | 1 |
+| three red | 15 | 0 (→ six) | 0 |
+| **two yellow** | 65 | **37** (→ nine) | 37 |
+| zero green | 20 | 20 | 20 |
+
+**Colour shortcut:**
+- For the green five and the yellow two, the held-out colour has no other training photo of that symbol (DATA_REPORT.md section 13). Both fail, mostly read as six or nine.
+- The model seems to use colour as a cue for the symbol.
+- Colour is read separately in firmware (`colour_classify.h`), so the next run trains the symbol model in grayscale.
+| U3 | U1 data and config with the Image block set to **grayscale** | 93.5% | 80.4% | **24.3% (76/313)** (float32: 38.3 %) | 0.250 | 147 KB | 348 KB | 698 ms | 14 min | **Collapses on yellow cards.** Rejected. |
+
+**Why grayscale fails:**
+- U3's DEV collapse is almost entirely on the yellow cards: eight 3/20, four 0/31, nine 1/10, plus_one 0/64 (→ one), skip 0/15, two 5/65.
+- Red, green and blue cards stay good: seven 15/15, six 10/13, reverse 12/14, zero 19/20.
+- Measured on the DEV photos, the grey-level gap between a card's white symbol and its card colour is:
+  - yellow 35;
+  - green 97;
+  - blue 137;
+  - red 157.
+- In grayscale, the symbol on a yellow card nearly vanishes. Only its thin black outline is left.
+- Validation looked fine (93.5 % float32) because its groups share cards and lighting with training. The int8 drop (93.5 → 80.4 %) is also unusually large.
+- Per-card DEV for the two watched cards: the green five is 0/21 (→ two) and the yellow two 5/65 (→ six), both worse than U1.
+- Conclusion: plain grayscale is not a usable way to remove the colour cue on this deck.
+

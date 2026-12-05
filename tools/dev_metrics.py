@@ -42,21 +42,21 @@ def metrics(truth, pred):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("runs", nargs="+", type=int)
+    ap.add_argument("runs", nargs="+")
     ap.add_argument("--out")
     a = ap.parse_args()
     recs = {}
     for line in open(ROOT / "reports" / "experiments.jsonl"):
         r = json.loads(line)
-        if r.get("run") in a.runs and r.get("dev_errors") is not None and not r.get("invalid"):
-            recs[r["run"]] = r
+        if str(r.get("run")) in a.runs and r.get("dev_errors") is not None and not r.get("invalid"):
+            recs[str(r["run"])] = r
     import ei_dataset as E
     import ei_train as T
     data = E.all_samples()
     out = {}
     for run in a.runs:
         r = recs[run]
-        dev = T.dev_samples(data, crop=r.get("dev_crop"))
+        dev = T.dev_samples(data, split=r.get("dev_split", "dev"), crop=r.get("dev_crop"))
         truth = {s["id"]: s["label"] for s in dev}
         pred = dict(truth)
         for i, _t, p in r["dev_errors"]:
