@@ -672,4 +672,42 @@ Four of 15 symbols pass.
 | run | what changed | val f32 | val int8 | DEV v2 int8 (243) | dev_unogo int8 (313) | RAM int8 | flash int8 | latency | train time | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | U4 | baseline (campaign 5 final candidate) | 83.7% | 82.4% | 42.4% (103/243) | 73.2% (229/313) | 179 KB | 348 KB | 693 ms | 28 min | |
+| V1 (100 cycles) | U4 + 90/180/270 rotated copies of the 1,819 UNO Go! training photos (`aug_rot`, 5,457, same val_group as the original); 9,714 enabled | - | - | - | - | - | - | - | cancelled at ~4 min | 27 s per epoch: 110 epochs (100 + 10 fine-tuning) + overhead ≈ 55 min, too close to the 60-min job limit. Cancelled, recorded in experiments.jsonl as train_ok false. |
+| V1 | same data, **45 cycles** (233 steps × 45 ≈ U4's 104 × 100 steps) | 85.2% | 82.0% | **58.4% (142/243)** | 72.5% (227/313) | 179 KB | 348 KB | 1,291 ms (Studio estimate) | 30 min | **+39 photos on DEV v2.** Stored as EI version 2 (id 101415). |
+
+The latency estimate for V1 differs from U4's (693 ms) although the model and input are identical. Studio's estimates vary from run to run; latency has to be measured on the Nano.
+
+**V1 against U4 on DEV v2 (243, int8):**
+
+| | U4 | V1 |
+|---|---|---|
+| all | 103 (42.4 %) | **142 (58.4 %)** |
+| card sideways (landscape, 174) | 64 (36.8 %) | **100 (57.5 %)** |
+| card upright (portrait, 69) | 39 (56.5 %) | 42 (60.9 %) |
+
+- **Paired comparison on the same 243 photos:** V1 fixes 46 photos that U4 got wrong and breaks 7. Exact McNemar test: p = 4e-8, so the gain is significant.
+- **Sideways cards** gain the most (+20.7 points). Upright cards gain little: the new surface and light are still a problem.
+- **Per symbol, U4 → V1** (pass ≥ 80 %):
+  - pass: seven 6 → 17/18, four 13 → 16/18, plus reverse, skip and Wild, which stay at 100 %;
+  - improved but below 80 %: eight 5 → 10/20, one 6 → 10/16, zero 4 → 9/15, two 6 → 10/20, six 4 → 8/19, three 1 → 5/20, Wild Draw Two 0 → 2/6;
+  - flat or worse: nine 2 → 3/18, five 5 → 4/19, plus_one 13 → 10/16.
+- **Per colour:**
+
+  | colour | U4 | V1 |
+  |---|---|---|
+  | black (Wild cards) | 50.0 % | 66.7 % |
+  | blue | 53.8 % | 64.6 % |
+  | green | 39.3 % | 57.4 % |
+  | red | 37.7 % | 50.9 % |
+  | yellow | 34.6 % | 57.7 % |
+
+- **Remaining confusions (V1):**
+  - nine → six 10;
+  - six → skip 7;
+  - five → six 7;
+  - zero → skip 6;
+  - three → six 5, three → skip 5;
+  - one → seven 5.
+  - "Skip" as an attractor has fallen from 56 to 28 errors.
+- **Old dev_unogo:** 72.5 % (227/313), against U4's 73.2 % (229/313): unchanged within noise.
 

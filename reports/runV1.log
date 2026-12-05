@@ -1,0 +1,3 @@
+features 57160190 finished ok=True after 123s
+train 57160248 finished ok=False after 244s
+{"run": "V1", "change": "U4 + rotated copies (90/180/270) of the 1,819 UNO Go! training photos (aug_rot 5,457, same val_group as the original); 9,714 enabled", "train_ok": false, "train_s": 371, "val_acc_float32": null, "val_acc_int8": null, "dev_acc_int8": null, "dev_uncropped_acc_int8": null, "int8_ram": null, "int8_flash": null, "int8_latency_ms": null}
