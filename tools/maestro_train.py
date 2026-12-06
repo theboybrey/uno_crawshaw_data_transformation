@@ -175,7 +175,7 @@ def cmd_train():
             M.api("POST", f"/jobs/{job}/cancel")
             print(f"training cancelled: log says {v.group(0)}", flush=True)
             return
-        m = re.search(r"Epoch 1/\d+\s*\n\s*(\d+)/(\d+)", log)
+        m = re.search(r"^(\d+)/(\d+) - ", log, re.M)      # first epoch summary line, e.g. "68/68 - 7s - loss"
         if m:
             state["steps"] = int(m.group(2))
             state["checked"] = True

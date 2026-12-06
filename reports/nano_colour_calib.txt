@@ -1,0 +1,4 @@
+leave-one-card-out accuracy: 86.1% (68/79)
+per held-out card: {'blue_five': '2/4', 'blue_nine': '4/4', 'blue_six': '4/4', 'blue_three': '3/5', 'green_five': '4/5', 'green_nine': '3/5', 'green_six': '1/4', 'green_three': '4/4', 'red_five': '5/6', 'red_nine': '4/4', 'red_six': '6/6', 'red_three': '8/8', 'yellow_five': '6/6', 'yellow_nine': '5/5', 'yellow_six': '4/4', 'yellow_three': '5/5'}
+best single setting on all 79 (optimistic, tuned on itself): 92.4% {'min_sat': 60, 'min_val': 30, 'min_col': 0.03, 'red_hi': 11, 'yel_hi': 35, 'min_win': 0.5, 'blue_v': 75, 'blue_s': 140, 'blue_h': 95}
+errors of that setting: [(('blue', 'green'), 3), (('green', 'yellow'), 2), (('red', 'black'), 1)]

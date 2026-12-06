@@ -1,0 +1,76 @@
+{
+ "loco_accuracy": 0.8607594936708861,
+ "per_card": {
+  "blue_five": 2,
+  "blue_nine": 4,
+  "blue_six": 4,
+  "blue_three": 3,
+  "green_five": 4,
+  "green_nine": 3,
+  "green_six": 1,
+  "green_three": 4,
+  "red_five": 5,
+  "red_nine": 4,
+  "red_six": 6,
+  "red_three": 8,
+  "yellow_five": 6,
+  "yellow_nine": 5,
+  "yellow_six": 4,
+  "yellow_three": 5
+ },
+ "best_all": {
+  "min_sat": 60,
+  "min_val": 30,
+  "min_col": 0.03,
+  "red_hi": 11,
+  "yel_hi": 35,
+  "min_win": 0.5,
+  "blue_v": 75,
+  "blue_s": 140,
+  "blue_h": 95
+ },
+ "best_all_accuracy": 0.9240506329113924,
+ "grid": {
+  "min_sat": [
+   60,
+   80,
+   100
+  ],
+  "min_val": [
+   30,
+   40
+  ],
+  "min_col": [
+   0.03,
+   0.06
+  ],
+  "red_hi": [
+   11,
+   14
+  ],
+  "yel_hi": [
+   35,
+   40
+  ],
+  "min_win": [
+   0.5,
+   0.6
+  ],
+  "blue_v": [
+   60,
+   65,
+   70,
+   75
+  ],
+  "blue_s": [
+   0,
+   140,
+   160
+  ],
+  "blue_h": [
+   95,
+   105,
+   180
+  ]
+ }
+}
