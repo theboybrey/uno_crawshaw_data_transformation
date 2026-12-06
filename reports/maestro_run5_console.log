@@ -1,0 +1,6 @@
+expert script stored and unchanged after launch
+training job 57175946 started; expecting 68 steps per epoch (batch 32, 2159 training samples)
+epoch 1: 68 steps per epoch -> OK
+train job 57175946 finished ok=True after 1455s
+{"job": 57175946, "status": {"finished": "2026-12-06T05:53:47.723Z", "finishedSuccessful": true, "created": "2026-12-06T05:29:52.080Z", "started": "2026-12-06T05:29:52.462Z"}, "steps_per_epoch": 68, "expected_steps": 68}
+exit 0

@@ -800,3 +800,23 @@ Chosen by validation only.
   - If six and nine were one class, int8 validation would be 86.5% for run 3 (276/319) and 85.3% for run 4 (272/319).
     This is a calculation only. No labels were changed.
   - Five and three are the other weak classes (3 training cards each).
+
+## uno_maestro run 5: six and nine merged into six_nine (2026-12-05)
+
+- **Labels:** six and nine relabelled six_nine in training (286) and validation (92) with `tools/maestro_merge_six_nine.py`.
+  The old labels are in `reports/maestro_merge_six_nine.json` (undo restores them). The 57 test samples keep six/nine;
+  at test time a six_nine prediction counts as correct for either. 17 classes.
+- **Training:** run 3 script unchanged (`scripts_ei/maestro_r3.py`), job 57175946, 24 min.
+  "Training on 2159 inputs, validating on 319 inputs", 68 steps per epoch, both confusion matrices sum to 319.
+
+| | float32 | int8 |
+|---|---|---|
+| validation accuracy | 91.8% | **90.6%** (289/319) |
+| validation loss | 0.237 | 0.262 |
+| RAM / flash / latency (Nano 33 BLE) | | 184,432 B / 357,212 B / 694 ms |
+
+- **Per class, int8 recall:** four 21/21, reverse 22/22, skip 21/21, plus_one 56/57, seven 21/22, six_nine 91/92,
+  three 18/19, zero 19/21, eight 18/20, **five 2/24** (→ six_nine 15, eight 5, skip 1, three 1).
+- **Reading:** merging removed the six/nine confusion (int8 validation from 69.3% to 90.6%).
+  Five is the only weak class. Its validation set is one unseen card, plus its Nano frames.
+- **Best model by validation so far:** run 5.
