@@ -820,3 +820,30 @@ Chosen by validation only.
 - **Reading:** merging removed the six/nine confusion (int8 validation from 69.3% to 90.6%).
   Five is the only weak class. Its validation set is one unseen card, plus its Nano frames.
 - **Best model by validation so far:** run 5.
+
+## Test: run 5 int8 on the 335 test samples (run once, 2026-12-06)
+
+`tools/maestro_test.py run`: live model checked to be run 5 (17 classes), each test sample classified once with the
+int8 model. The test samples were never enabled (classification works on disabled samples) and are still
+335 disabled; no labels changed. A six_nine prediction counts as correct for a test six or nine.
+Predictions: `reports/maestro_test_run5.json`.
+
+| subset | correct | accuracy |
+|---|---|---|
+| UNO Go! test batch (disclosed: earlier used as DEV v2) | 197/243 | 81.1% |
+| standard deck, held-out cards | 61/73 | 83.6% |
+| Nano camera frames (camera-domain subset, not unseen cards) | 15/19 | 78.9% |
+| **all** | **273/335** | **81.5%** |
+
+- **Per class:** plus_two 8/8, wild_pick 6/6, skip 23/23, one 20/21, reverse 20/21, zero 18/20, nine 26/29, seven 21/23,
+  three 25/29, six 24/28, four 20/25, eight 19/25, two 17/25, plus_one 10/16, five 16/30, **wild_plus_two 0/6**.
+- **Main errors:**
+  - five → six_nine 9;
+  - plus_one → plus_two 6;
+  - wild_plus_two → plus_four 6 (all of them);
+  - eight → three 5;
+  - two → plus_two 3 and → skip 3.
+- **Caveats:**
+  - The UNO Go! batch was used for model selection in the uno-go project (DEV v2) before this migration.
+  - shuffle_hands and plus_four have no test samples.
+  - Six and nine are scored as one class. The firmware must tell them apart (or the game treats them as one).
