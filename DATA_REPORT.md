@@ -671,4 +671,12 @@ New clean Edge Impulse project **uno-go (1183917)**; the old project (1182926) i
     - The 7 black photos with no burst also stay in training.
 - **Crossing check:** 0 split units, 0 capture groups and 0 standard-deck cards in more than one partition.
   - UNO Go! physical cards do cross by design: all 54 are in the test batch and also in phone training or validation.
-  - 3 validation cards (blue_five, green_six, red_nine) also have Nano frames (4-5 each) in training: a different camera and session, but the same physical card.
+  - 3 validation cards (blue_five, green_six, red_nine) also had Nano frames in training (a different camera and session, but the same physical card).
+    Those 12 Nano frames (4 per card) were then moved to validation (`maestro_apply_split.py adjust`; previous state in `reports/maestro_split_adjust_20261205_202626.json`).
+    Their metadata was kept, only `partition` changed.
+- **After the adjustment (live, 0 problems):**
+  - train 2,159 (UNO Go! 1,825, standard 286, Nano 48);
+  - validation 319 (UNO Go! 307, Nano 12);
+  - test 335, unchanged and disabled.
+  - No UNO Go! physical card is in both training and validation. 43 cards are in train+test and 11 in validation+test, with test being the test batch and Nano test cards.
+  - The first training log must show 319 validation samples.

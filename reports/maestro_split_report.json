@@ -1,5 +1,5 @@
 {
- "time": "2026-12-05 20:21:23",
+ "time": "2026-12-05 20:27:54",
  "project": 1184383,
  "explicitValidationEnabled": true,
  "samples": 2813,
@@ -7,18 +7,19 @@
  "n_problems": 0,
  "extra_samples": [],
  "live_category_state": {
-  "training/enabled": 2171,
+  "training/enabled": 2159,
   "testing/disabled": 335,
-  "validation/enabled": 307
+  "validation/enabled": 319
  },
  "by_partition": {
   "test": 335,
-  "train": 2171,
-  "validation": 307
+  "train": 2159,
+  "validation": 319
  },
  "by_source_partition": {
   "nano_cam": {
-   "train": 60,
+   "train": 48,
+   "validation": 12,
    "test": 19
   },
   "own_standard_photos": {
@@ -45,8 +46,8 @@
    "test": 25
   },
   "five": {
-   "train": 146,
-   "validation": 20,
+   "train": 142,
+   "validation": 24,
    "test": 30
   },
   "four": {
@@ -55,8 +56,8 @@
    "test": 25
   },
   "nine": {
-   "train": 138,
-   "validation": 36,
+   "train": 134,
+   "validation": 40,
    "test": 29
   },
   "one": {
@@ -95,8 +96,8 @@
    "test": 0
   },
   "six": {
-   "train": 156,
-   "validation": 48,
+   "train": 152,
+   "validation": 52,
    "test": 28
   },
   "skip": {
@@ -133,7 +134,7 @@
  "units_or_groups_crossing_partitions": [],
  "unogo_physical_cards_by_partition_set": {
   "test+train": 43,
-  "test+train+validation": 3,
-  "test+validation": 8
- }
+  "test+validation": 11
+ },
+ "unogo_physical_cards_in_train_and_validation": []
 }

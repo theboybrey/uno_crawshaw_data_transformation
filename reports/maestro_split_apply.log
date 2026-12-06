@@ -51,3 +51,53 @@ enabled 2478 (train + validation); 335 test samples stay disabled
   "test+validation": 8
  }
 }
+12 samples to adjust: [3262029095, 3262029096, 3262029097, 3262029469, 3262029508, 3262029544, 3262029545, 3262029553, 3262029786, 3262029793, 3262029802, 3262029812]
+adjusted; previous state in maestro_split_adjust_20261205_202626.json
+{
+ "time": "2026-12-05 20:27:54",
+ "project": 1184383,
+ "explicitValidationEnabled": true,
+ "samples": 2813,
+ "problems": [],
+ "n_problems": 0,
+ "extra_samples": [],
+ "live_category_state": {
+  "training/enabled": 2159,
+  "testing/disabled": 335,
+  "validation/enabled": 319
+ },
+ "by_partition": {
+  "test": 335,
+  "train": 2159,
+  "validation": 319
+ },
+ "by_source_partition": {
+  "nano_cam": {
+   "train": 48,
+   "validation": 12,
+   "test": 19
+  },
+  "own_standard_photos": {
+   "test": 73,
+   "train": 286
+  },
+  "unogo_photos": {
+   "validation": 307,
+   "train": 1825
+  },
+  "unogo_test_photos": {
+   "test": 243
+  }
+ },
+ "eval_subsets": {
+  "nano_camera": 19,
+  "unogo_test_batch": 243,
+  "standard_heldout": 73
+ },
+ "units_or_groups_crossing_partitions": [],
+ "unogo_physical_cards_by_partition_set": {
+  "test+train": 43,
+  "test+validation": 11
+ },
+ "unogo_physical_cards_in_train_and_validation": []
+}

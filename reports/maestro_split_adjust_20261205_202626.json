@@ -1,0 +1,257 @@
+{
+ "samples": {
+  "3262029469": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "green",
+    "card": "green_six",
+    "frame": "10",
+    "captured": "2026-12-05 23:04:57 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_green_six",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261895941",
+    "sha256": "1e44fc5574d79531e60af4157beea2a0c812773ef07d903a1b9c38e259b3f56a",
+    "partition": "train",
+    "split_unit": "nano_card:green_six"
+   }
+  },
+  "3262029095": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "green",
+    "card": "green_six",
+    "frame": "11",
+    "captured": "2026-12-05 23:05:07 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_green_six",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261895943",
+    "sha256": "dcaea724a4b928475619d6de0ad82f1c6ce7d5abb4bee64ab40cdf28f1eb0623",
+    "partition": "train",
+    "split_unit": "nano_card:green_six"
+   }
+  },
+  "3262029096": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "green",
+    "card": "green_six",
+    "frame": "12",
+    "captured": "2026-12-05 23:05:17 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_green_six",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261895944",
+    "sha256": "4e9c2288e135fe9d2b4af7da6c33829a431ff3457fe1c2b9abc260c785f39d6a",
+    "partition": "train",
+    "split_unit": "nano_card:green_six"
+   }
+  },
+  "3262029097": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "green",
+    "card": "green_six",
+    "frame": "13",
+    "captured": "2026-12-05 23:05:26 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_green_six",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261895945",
+    "note": "pen covers centre",
+    "sha256": "bfe21b95c097df9b4c9ac08779d4442d822a572fa5998746a1eb80cc05f2ae64",
+    "partition": "train",
+    "split_unit": "nano_card:green_six"
+   }
+  },
+  "3262029508": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "red",
+    "card": "red_nine",
+    "frame": "32",
+    "captured": "2026-12-05 23:19:40 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_red_nine",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261896456",
+    "sha256": "46b3bbc991672dfb842a10e98d4c29afe0d1ab75e55605acafcc3c21d9ebd08c",
+    "partition": "train",
+    "split_unit": "nano_card:red_nine"
+   }
+  },
+  "3262029545": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "red",
+    "card": "red_nine",
+    "frame": "33",
+    "captured": "2026-12-05 23:19:49 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_red_nine",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261896457",
+    "sha256": "c1348c8feae785a6b61c818d0dd8cfd2d72825f0b651023dc39680a0760ed08a",
+    "partition": "train",
+    "split_unit": "nano_card:red_nine"
+   }
+  },
+  "3262029544": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "red",
+    "card": "red_nine",
+    "frame": "34",
+    "captured": "2026-12-05 23:19:59 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_red_nine",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261896458",
+    "sha256": "416274e1a1927014b7150771ce57e8e2f89172fd3f0fd44eee6e631a0faba7db",
+    "partition": "train",
+    "split_unit": "nano_card:red_nine"
+   }
+  },
+  "3262029553": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "red",
+    "card": "red_nine",
+    "frame": "35",
+    "captured": "2026-12-05 23:20:08 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_red_nine",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261896459",
+    "sha256": "61152f51014d01725f90a661fc0732af1042fa01a2d1eaf14ba2bbe7bcc7a2f9",
+    "partition": "train",
+    "split_unit": "nano_card:red_nine"
+   }
+  },
+  "3262029786": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "blue",
+    "card": "blue_five",
+    "frame": "69",
+    "captured": "2026-12-05 23:45:22 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_blue_five",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261902967",
+    "sha256": "87b61fded9344b1f98d5c0653f6ac226f6d5f1328986ccb89f6dd99fee2dd5b7",
+    "partition": "train",
+    "split_unit": "nano_card:blue_five"
+   }
+  },
+  "3262029793": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "blue",
+    "card": "blue_five",
+    "frame": "70",
+    "captured": "2026-12-05 23:45:31 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_blue_five",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261903004",
+    "sha256": "3ffa9c62849f47a82cac73b0520a7f6556ad97c6fffa38f4020f34af59fb75fc",
+    "partition": "train",
+    "split_unit": "nano_card:blue_five"
+   }
+  },
+  "3262029802": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "blue",
+    "card": "blue_five",
+    "frame": "71",
+    "captured": "2026-12-05 23:45:41 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_blue_five",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261903056",
+    "sha256": "d2c58055c681d38c038a8373b0626d5c418799d0233ed04a3d85203d870bf0ee",
+    "partition": "train",
+    "split_unit": "nano_card:blue_five"
+   }
+  },
+  "3262029812": {
+   "category": "training",
+   "disabled": false,
+   "metadata": {
+    "source": "nano_cam",
+    "deck": "uno_go",
+    "device": "nano33ble_cam",
+    "colour": "blue",
+    "card": "blue_five",
+    "frame": "72",
+    "captured": "2026-12-05 23:45:50 UTC",
+    "previous_role": "train",
+    "capture_group": "nano_blue_five",
+    "capture_group_quality": "card",
+    "original_project": "1183917",
+    "original_id": "3261903108",
+    "sha256": "1f5c7c3fc1fc1a8abbb4f0b88b69c9548a27875b4dd4b0e47eb4c7029674206d",
+    "partition": "train",
+    "split_unit": "nano_card:blue_five"
+   }
+  }
+ }
+}

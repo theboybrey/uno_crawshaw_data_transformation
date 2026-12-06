@@ -4,6 +4,7 @@ Apply the approved split (reports/maestro_split_proposal.csv) to uno_maestro (11
 
   python tools/maestro_apply_split.py apply    # state manifest -> metadata -> explicit validation set -> moves -> enable
   python tools/maestro_apply_split.py verify   # live check: categories, enabled state, metadata, no unit crossing
+  python tools/maestro_apply_split.py adjust   # apply only samples whose live partition differs from the plan
   python tools/maestro_apply_split.py undo     # restore metadata, category and disabled state from the manifest
 
 Partitions -> Edge Impulse:
@@ -152,6 +153,7 @@ def cmd_verify():
         if md.get("deck") == "uno_go" and md.get("card"):
             cards[md["card"]].add((md["source"], md["partition"]))
     unogo_cross = Counter(tuple(sorted({p for _, p in v})) for v in cards.values())
+    train_val_cards = sorted(k for k, v in cards.items() if {"train", "validation"} <= {p for _, p in v})
     P3 = ("train", "validation", "test")
     pc = {c: {p: sum(1 for i, r in rows.items() if r["label"] == c and r["partition"] == p) for p in P3}
           for c in sorted({r["label"] for r in rows.values()})}
@@ -166,9 +168,46 @@ def cmd_verify():
            "eval_subsets": dict(Counter((s.get("metadata") or {}).get("eval_subset") for s in full.values()
                                         if (s.get("metadata") or {}).get("partition") == "test")),
            "by_class": pc, "units_or_groups_crossing_partitions": crossing,
-           "unogo_physical_cards_by_partition_set": {"+".join(k): v for k, v in unogo_cross.items()}}
+           "unogo_physical_cards_by_partition_set": {"+".join(k): v for k, v in unogo_cross.items()},
+           "unogo_physical_cards_in_train_and_validation": train_val_cards}
     REPORT.write_text(json.dumps(rep, indent=1))
     print(json.dumps({k: v for k, v in rep.items() if k != "by_class"}, indent=1))
+
+
+def live_all():
+    out = []
+    for c in ("training", "validation", "testing"):
+        off = 0
+        while True:
+            r = M.api("GET", "/raw-data", category=c, limit=500, offset=off, includeDisabled="both")
+            out += r["samples"]
+            off += len(r["samples"])
+            if not r["samples"] or off >= r["totalCount"]:
+                break
+    return {s["id"]: s for s in out}
+
+
+def cmd_adjust():
+    rows, man = plan()
+    M.verify_project()
+    live = live_all()
+    if set(live) != set(rows):
+        sys.exit("refusing: project samples differ from the plan")
+    diff = [i for i, r in rows.items() if (live[i].get("metadata") or {}).get("partition") != r["partition"]]
+    if any(rows[i]["partition"] == "test" or (live[i].get("metadata") or {}).get("partition") == "test" for i in diff):
+        sys.exit("refusing: the adjustment would touch test samples")
+    print(f"{len(diff)} samples to adjust:", sorted(diff))
+    if not diff:
+        return
+    st = ROOT / "reports" / f"maestro_split_adjust_{time.strftime('%Y%m%d_%H%M%S')}.json"
+    st.write_text(json.dumps({"samples": {str(i): {"category": live[i]["category"], "disabled": live[i]["isDisabled"],
+                                                   "metadata": live[i].get("metadata") or {}} for i in diff}}, indent=1))
+    pmap(lambda i: M.api("POST", f"/raw-data/{i}/metadata", {"metadata": {
+        **(live[i].get("metadata") or {}), "partition": rows[i]["partition"]}}), diff)
+    pmap(lambda i: M.api("POST", f"/raw-data/{i}/move", {"newCategory": CAT[rows[i]["partition"]]}), diff)
+    pmap(lambda i: M.api("POST", f"/raw-data/{i}/enable"), [i for i in diff if live[i]["isDisabled"]])
+    print("adjusted; previous state in", st.name)
+    cmd_verify()
 
 
 def cmd_undo():
@@ -183,4 +222,4 @@ def cmd_undo():
 
 
 if __name__ == "__main__":
-    {"apply": cmd_apply, "verify": cmd_verify, "undo": cmd_undo}[sys.argv[1]]()
+    {"apply": cmd_apply, "verify": cmd_verify, "adjust": cmd_adjust, "undo": cmd_undo}[sys.argv[1]]()

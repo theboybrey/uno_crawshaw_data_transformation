@@ -13,7 +13,8 @@ Split units (all frames of a unit go to one partition):
 Partitions:
   test        all unogo_test_photos units; 1 standard unit per class with >= 3 units; the 4 nano_test cards
   validation  UNO Go! runs only: per class one of its two smallest runs, classes in random order, until ~10%
-              of all images (standard and Nano units are small and stay in training)
+              of all images (standard and Nano units are small and stay in training), plus the Nano training
+              cards of the same physical cards as those runs
   train       everything else (every class keeps >= 2 units in training)
 """
 import csv
@@ -109,6 +110,12 @@ def main():
         u = rng.choice(sorted(runs[c], key=lambda x: (len(units[x]), x))[:2])
         part[u] = "validation"
         n += len(units[u])
+    # Nano cards of a physical card whose phone run is in validation go to validation too, so no UNO Go!
+    # physical card is shared between training and validation (approved 2026-12-05)
+    val_cards = {units[u][0]["meta"]["card"] for u, p in part.items() if p == "validation" and u.startswith("go_run:")}
+    for u in sorted(units):
+        if u.startswith("nano_card:") and u not in part and u[10:] in val_cards:
+            part[u] = "validation"
     out = []
     for r in rows:
         p = part.get(r["unit"], "train") if r["unit"] else "train"
