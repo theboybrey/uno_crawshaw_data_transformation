@@ -24,6 +24,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SEED = 11
+# colour determined by visual check (review/maestro_nocolour_all.jpg, 2026-12-05): the 22 standard photos without
+# colour metadata (bursts b034/b035/b039/b040/b042 and 4 without burst: green; b064/b067/b068: blue)
+VISUAL_COLOUR = {3262024144: "green", 3262024145: "green", 3262024149: "green", 3262024150: "green", 3262024151: "green", 3262024152: "green", 3262024153: "green", 3262024171: "green", 3262024174: "green", 3262024175: "green", 3262024179: "green", 3262024187: "green", 3262024188: "green", 3262024189: "green", 3262024332: "blue", 3262024345: "blue", 3262024347: "blue", 3262024352: "blue", 3262024382: "green", 3262024387: "green", 3262024389: "green", 3262024390: "green"}
+# classes kept wholly in training: shuffle_hands (7 photos, 2 bursts); plus_four (2 old-test photos with unknown
+# burst, 3262024354/55, could be frames of any plus_four burst, so no burst can be held out without leakage risk)
+NO_TEST = {"shuffle_hands", "plus_four"}
 
 
 def unit_of(r):
@@ -34,12 +40,23 @@ def unit_of(r):
         return "s2_card:" + m["card"]
     if src == "nano_cam":
         return "nano_card:" + m["card"]
-    col, g = m.get("colour"), m.get("capture_group")
+    col, g = m.get("colour") or VISUAL_COLOUR.get(r["sample_id"]), m.get("capture_group")
     if col and col != "black":
         return f"std_card:{col}_{r['label']}"
     if g:                                   # black card burst, or colour unknown but burst known
         return "std_burst:" + g
     return None                             # unplaceable -> train
+
+
+def note(r):
+    m = r["meta"]
+    if r["sample_id"] in VISUAL_COLOUR:
+        return f"colour {VISUAL_COLOUR[r['sample_id']]} from visual check (no colour in metadata)"
+    if not r["unit"]:
+        return "black card, burst unknown: cannot be placed, kept in train"
+    if m.get("capture_group_quality") == "inferred_from_id_order" and m.get("colour") == "black":
+        return "burst inferred from shot order, unverified; kept in train (cannot belong to any held-out unit)"
+    return ""
 
 
 def main():
@@ -74,7 +91,7 @@ def main():
     for c, us in sorted(std_by_class.items()):
         us = sorted(us)
         rng.shuffle(us)
-        if len(us) >= 3:
+        if len(us) >= 3 and c not in NO_TEST:
             part[us[0]] = "test"
     # validation: UNO Go! runs only (target deck); per class one of its two smallest runs, classes in random
     # order, until ~10% of all images. Standard and Nano units stay in training (they are small).
@@ -100,7 +117,7 @@ def main():
                     "colour": m.get("colour", ""), "capture_group": m.get("capture_group", ""),
                     "capture_group_quality": m.get("capture_group_quality", ""), "split_unit": r["unit"] or "",
                     "previous_role": m.get("previous_role", ""), "partition": p,
-                    "note": "" if r["unit"] else "no burst and no colour: cannot be placed safely, kept in train"})
+                    "note": note(r)})
     with open(ROOT / "reports" / "maestro_split_proposal.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(out[0]))
         w.writeheader()

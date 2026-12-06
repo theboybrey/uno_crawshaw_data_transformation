@@ -1,0 +1,139 @@
+{
+ "time": "2026-12-05 20:21:23",
+ "project": 1184383,
+ "explicitValidationEnabled": true,
+ "samples": 2813,
+ "problems": [],
+ "n_problems": 0,
+ "extra_samples": [],
+ "live_category_state": {
+  "training/enabled": 2171,
+  "testing/disabled": 335,
+  "validation/enabled": 307
+ },
+ "by_partition": {
+  "test": 335,
+  "train": 2171,
+  "validation": 307
+ },
+ "by_source_partition": {
+  "nano_cam": {
+   "train": 60,
+   "test": 19
+  },
+  "own_standard_photos": {
+   "test": 73,
+   "train": 286
+  },
+  "unogo_photos": {
+   "validation": 307,
+   "train": 1825
+  },
+  "unogo_test_photos": {
+   "test": 243
+  }
+ },
+ "eval_subsets": {
+  "nano_camera": 19,
+  "unogo_test_batch": 243,
+  "standard_heldout": 73
+ },
+ "by_class": {
+  "eight": {
+   "train": 145,
+   "validation": 20,
+   "test": 25
+  },
+  "five": {
+   "train": 146,
+   "validation": 20,
+   "test": 30
+  },
+  "four": {
+   "train": 141,
+   "validation": 21,
+   "test": 25
+  },
+  "nine": {
+   "train": 138,
+   "validation": 36,
+   "test": 29
+  },
+  "one": {
+   "train": 160,
+   "validation": 0,
+   "test": 21
+  },
+  "plus_four": {
+   "train": 12,
+   "validation": 0,
+   "test": 0
+  },
+  "plus_one": {
+   "train": 169,
+   "validation": 57,
+   "test": 16
+  },
+  "plus_two": {
+   "train": 18,
+   "validation": 0,
+   "test": 8
+  },
+  "reverse": {
+   "train": 150,
+   "validation": 22,
+   "test": 21
+  },
+  "seven": {
+   "train": 177,
+   "validation": 22,
+   "test": 23
+  },
+  "shuffle_hands": {
+   "train": 7,
+   "validation": 0,
+   "test": 0
+  },
+  "six": {
+   "train": 156,
+   "validation": 48,
+   "test": 28
+  },
+  "skip": {
+   "train": 142,
+   "validation": 21,
+   "test": 23
+  },
+  "three": {
+   "train": 142,
+   "validation": 19,
+   "test": 29
+  },
+  "two": {
+   "train": 167,
+   "validation": 0,
+   "test": 25
+  },
+  "wild_pick": {
+   "train": 75,
+   "validation": 0,
+   "test": 6
+  },
+  "wild_plus_two": {
+   "train": 58,
+   "validation": 0,
+   "test": 6
+  },
+  "zero": {
+   "train": 168,
+   "validation": 21,
+   "test": 20
+  }
+ },
+ "units_or_groups_crossing_partitions": [],
+ "unogo_physical_cards_by_partition_set": {
+  "test+train": 43,
+  "test+train+validation": 3,
+  "test+validation": 8
+ }
+}

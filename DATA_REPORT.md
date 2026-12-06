@@ -630,3 +630,45 @@ New clean Edge Impulse project **uno-go (1183917)**; the old project (1182926) i
   - 0 failed, 0 skipped, 0 extra samples, 0 duplicate hashes.
 - **Leakage note for the split:** in the old standard-deck split, 56 of 67 bursts contained old test photos (60 contained DEV or test photos).
   The old 68 test photos are therefore near-duplicates of training photos, and are not an independent test.
+
+## 18. Train/validation/test split applied in uno_maestro (2026-12-05)
+
+- **Plan:** `tools/maestro_split_plan.py` (seed 11) produced `reports/maestro_split_proposal.csv`.
+  `tools/maestro_apply_split.py` applied it. The pre-change state of every sample is saved in `reports/maestro_split_applied.json` (`undo`).
+  Live verification is in `reports/maestro_split_report.json`.
+- **Split units** (all frames of a unit go to one partition):
+  - UNO Go! run (= one physical card);
+  - test-batch card (its bursts merged);
+  - standard-deck card (label + colour);
+  - standard black-card burst;
+  - Nano card.
+- **Edge Impulse mechanism:**
+  - Project setting `explicitValidationEnabled` turned on (documented as a first-class validation set, "fixed ... instead of drawn automatically").
+  - Validation samples moved to the `validation` category; test to `testing`; train stays in `training`.
+  - The random metadata split was not used.
+  - The docs do not say whether the classifier's "validation set size" is ignored once an explicit set exists. The first training log must show exactly 307 validation samples, otherwise the run is stopped.
+- **Result (live, 0 problems):**
+
+  | partition | category / state | images | sources |
+  |---|---|---|---|
+  | train | training, enabled | 2,171 (77%) | UNO Go! 1,825, standard 286, Nano 60 |
+  | validation | validation, enabled | 307 (11%) | 11 whole UNO Go! runs |
+  | test | testing, **disabled until the test is run** | 335 (12%) | UNO Go! test batch 243, standard held-out cards 73, Nano 19 |
+
+- **Test subsets (metadata `eval_subset`):**
+  - `unogo_test_batch` (243): previously run once as the test on U4 and then used as DEV v2 for model selection, so it is not untouched.
+  - `standard_heldout` (73): 14 whole cards, unseen physical cards.
+  - `nano_camera` (19): a camera-domain subset. The same physical cards appear in the phone training data, so it is not an unseen-card test.
+- **No independent test:** shuffle_hands (7, all in training) and plus_four (12, all in training).
+  - For plus_four, two old-test photos (3262024354/55) have no burst and could be frames of any plus_four burst, so holding one out would risk leakage.
+- **Adjustments found during the review:**
+  - 22 standard photos had no colour metadata. A visual check (`review/maestro_nocolour_all.jpg`) gave green (18) and blue (4).
+    They now join their card (`colour_source: visual_check`).
+    Without this, the green two 3262024389 (no colour, no burst) would have sat in training while its card was in test.
+  - The 4 black-card photos with an inferred burst (3639 shuffle_hands, 3647/3649 wild_pick, 3655 plus_four):
+    - shot order places each next to its inferred burst, and none can belong to a held-out unit;
+    - they stay in training with `split_note`.
+    - The 7 black photos with no burst also stay in training.
+- **Crossing check:** 0 split units, 0 capture groups and 0 standard-deck cards in more than one partition.
+  - UNO Go! physical cards do cross by design: all 54 are in the test batch and also in phone training or validation.
+  - 3 validation cards (blue_five, green_six, red_nine) also have Nano frames (4-5 each) in training: a different camera and session, but the same physical card.

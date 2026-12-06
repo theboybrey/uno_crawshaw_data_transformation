@@ -2,9 +2,9 @@
  "seed": 11,
  "total": 2813,
  "by_partition": {
-  "train": 2165,
+  "train": 2171,
   "validation": 307,
-  "test": 341
+  "test": 335
  },
  "by_source": {
   "nano_cam": {
@@ -13,9 +13,9 @@
    "test": 19
   },
   "own_standard_photos": {
-   "train": 280,
+   "train": 286,
    "validation": 0,
-   "test": 79
+   "test": 73
   },
   "unogo_photos": {
    "train": 1825,
@@ -55,9 +55,9 @@
    "test": 21
   },
   "plus_four": {
-   "train": 9,
+   "train": 12,
    "validation": 0,
-   "test": 3
+   "test": 0
   },
   "plus_one": {
    "train": 169,
@@ -75,9 +75,9 @@
    "test": 21
   },
   "seven": {
-   "train": 173,
+   "train": 177,
    "validation": 22,
-   "test": 27
+   "test": 23
   },
   "shuffle_hands": {
    "train": 7,
@@ -100,9 +100,9 @@
    "test": 29
   },
   "two": {
-   "train": 168,
+   "train": 167,
    "validation": 0,
-   "test": 24
+   "test": 25
   },
   "wild_pick": {
    "train": 75,
@@ -147,9 +147,9 @@
    "test": 5
   },
   "plus_four": {
-   "train": 4,
+   "train": 5,
    "validation": 0,
-   "test": 1
+   "test": 0
   },
   "plus_one": {
    "train": 3,
@@ -230,15 +230,14 @@
   "nano_card:yellow_five",
   "nano_card:yellow_nine",
   "nano_card:yellow_six",
-  "std_burst:own_b008",
   "std_card:blue_eight",
   "std_card:blue_four",
-  "std_card:blue_seven",
   "std_card:blue_three",
   "std_card:green_five",
   "std_card:green_one",
   "std_card:green_plus_two",
   "std_card:green_reverse",
+  "std_card:green_seven",
   "std_card:green_skip",
   "std_card:green_two",
   "std_card:red_nine",

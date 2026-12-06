@@ -2,7 +2,7 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024008,four,own_standard_photos,standard,blue,own_b001,capture_time_burst,std_card:blue_four,train,test,
 3262024014,two,own_standard_photos,standard,red,own_b002,capture_time_burst,std_card:red_two,train,train,
 3262024013,plus_four,own_standard_photos,standard,black,own_b003,capture_time_burst,std_burst:own_b003,train,train,
-3262024012,plus_four,own_standard_photos,standard,black,,unknown,,dev,train,"no burst and no colour: cannot be placed safely, kept in train"
+3262024012,plus_four,own_standard_photos,standard,black,,unknown,,dev,train,"black card, burst unknown: cannot be placed, kept in train"
 3262024015,plus_four,own_standard_photos,standard,black,own_b004,capture_time_burst,std_burst:own_b004,train,train,
 3262024010,plus_four,own_standard_photos,standard,black,own_b005,capture_time_burst,std_burst:own_b005,train,train,
 3262024011,plus_four,own_standard_photos,standard,black,own_b005,capture_time_burst,std_burst:own_b005,train,train,
@@ -11,23 +11,23 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024020,wild_pick,own_standard_photos,standard,black,own_b006,capture_time_burst,std_burst:own_b006,train,train,
 3262024018,wild_pick,own_standard_photos,standard,black,own_b006,capture_time_burst,std_burst:own_b006,train,train,
 3262024019,wild_pick,own_standard_photos,standard,black,own_b006,capture_time_burst,std_burst:own_b006,train,train,
-3262024021,shuffle_hands,own_standard_photos,standard,black,own_b007,inferred_from_id_order,std_burst:own_b007,dev,train,
+3262024021,shuffle_hands,own_standard_photos,standard,black,own_b007,inferred_from_id_order,std_burst:own_b007,dev,train,"burst inferred from shot order, unverified; kept in train (cannot belong to any held-out unit)"
 3262024023,shuffle_hands,own_standard_photos,standard,black,own_b007,capture_time_burst,std_burst:own_b007,train,train,
 3262024026,shuffle_hands,own_standard_photos,standard,black,own_b007,capture_time_burst,std_burst:own_b007,train,train,
 3262024025,shuffle_hands,own_standard_photos,standard,black,own_b007,capture_time_burst,std_burst:own_b007,train,train,
 3262024024,shuffle_hands,own_standard_photos,standard,black,own_b007,capture_time_burst,std_burst:own_b007,train,train,
-3262024028,plus_four,own_standard_photos,standard,black,own_b008,capture_time_burst,std_burst:own_b008,train,test,
-3262024027,plus_four,own_standard_photos,standard,black,own_b008,capture_time_burst,std_burst:own_b008,train,test,
-3262024029,plus_four,own_standard_photos,standard,black,own_b008,capture_time_burst,std_burst:own_b008,train,test,
-3262024032,wild_pick,own_standard_photos,standard,black,own_b009,inferred_from_id_order,std_burst:own_b009,dev,train,
+3262024028,plus_four,own_standard_photos,standard,black,own_b008,capture_time_burst,std_burst:own_b008,train,train,
+3262024027,plus_four,own_standard_photos,standard,black,own_b008,capture_time_burst,std_burst:own_b008,train,train,
+3262024029,plus_four,own_standard_photos,standard,black,own_b008,capture_time_burst,std_burst:own_b008,train,train,
+3262024032,wild_pick,own_standard_photos,standard,black,own_b009,inferred_from_id_order,std_burst:own_b009,dev,train,"burst inferred from shot order, unverified; kept in train (cannot belong to any held-out unit)"
 3262024034,wild_pick,own_standard_photos,standard,black,own_b009,capture_time_burst,std_burst:own_b009,train,train,
-3262024031,wild_pick,own_standard_photos,standard,black,own_b009,inferred_from_id_order,std_burst:own_b009,dev,train,
+3262024031,wild_pick,own_standard_photos,standard,black,own_b009,inferred_from_id_order,std_burst:own_b009,dev,train,"burst inferred from shot order, unverified; kept in train (cannot belong to any held-out unit)"
 3262024035,wild_pick,own_standard_photos,standard,black,own_b009,capture_time_burst,std_burst:own_b009,train,train,
 3262024033,wild_pick,own_standard_photos,standard,black,own_b009,capture_time_burst,std_burst:own_b009,train,train,
 3262024037,wild_pick,own_standard_photos,standard,black,own_b009,capture_time_burst,std_burst:own_b009,train,train,
 3262024038,shuffle_hands,own_standard_photos,standard,black,own_b010,capture_time_burst,std_burst:own_b010,train,train,
 3262024040,plus_four,own_standard_photos,standard,black,own_b011,capture_time_burst,std_burst:own_b011,train,train,
-3262024039,plus_four,own_standard_photos,standard,black,own_b011,inferred_from_id_order,std_burst:own_b011,dev,train,
+3262024039,plus_four,own_standard_photos,standard,black,own_b011,inferred_from_id_order,std_burst:own_b011,dev,train,"burst inferred from shot order, unverified; kept in train (cannot belong to any held-out unit)"
 3262024041,plus_two,own_standard_photos,standard,red,own_b012,capture_time_burst,std_card:red_plus_two,train,train,
 3262024042,plus_two,own_standard_photos,standard,red,,unknown,std_card:red_plus_two,dev,train,
 3262024044,plus_two,own_standard_photos,standard,red,own_b013,capture_time_burst,std_card:red_plus_two,train,train,
@@ -123,13 +123,13 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024146,nine,own_standard_photos,standard,green,own_b033,capture_time_burst,std_card:green_nine,train,train,
 3262024147,eight,own_standard_photos,standard,green,own_b034,capture_time_burst,std_card:green_eight,train,train,
 3262024148,eight,own_standard_photos,standard,green,own_b034,capture_time_burst,std_card:green_eight,train,train,
-3262024145,eight,own_standard_photos,standard,,own_b034,capture_time_burst,std_card:green_eight,train,train,
-3262024149,eight,own_standard_photos,standard,,own_b034,inferred_from_id_order,std_card:green_eight,dev,train,
-3262024144,eight,own_standard_photos,standard,,own_b034,capture_time_burst,std_card:green_eight,train,train,
-3262024153,seven,own_standard_photos,standard,,own_b035,capture_time_burst,std_burst:own_b035,train,train,
-3262024150,seven,own_standard_photos,standard,,own_b035,capture_time_burst,std_burst:own_b035,train,train,
-3262024151,seven,own_standard_photos,standard,,own_b035,capture_time_burst,std_burst:own_b035,train,train,
-3262024152,seven,own_standard_photos,standard,,own_b035,capture_time_burst,std_burst:own_b035,train,train,
+3262024145,eight,own_standard_photos,standard,,own_b034,capture_time_burst,std_card:green_eight,train,train,colour green from visual check (no colour in metadata)
+3262024149,eight,own_standard_photos,standard,,own_b034,inferred_from_id_order,std_card:green_eight,dev,train,colour green from visual check (no colour in metadata)
+3262024144,eight,own_standard_photos,standard,,own_b034,capture_time_burst,std_card:green_eight,train,train,colour green from visual check (no colour in metadata)
+3262024153,seven,own_standard_photos,standard,,own_b035,capture_time_burst,std_card:green_seven,train,test,colour green from visual check (no colour in metadata)
+3262024150,seven,own_standard_photos,standard,,own_b035,capture_time_burst,std_card:green_seven,train,test,colour green from visual check (no colour in metadata)
+3262024151,seven,own_standard_photos,standard,,own_b035,capture_time_burst,std_card:green_seven,train,test,colour green from visual check (no colour in metadata)
+3262024152,seven,own_standard_photos,standard,,own_b035,capture_time_burst,std_card:green_seven,train,test,colour green from visual check (no colour in metadata)
 3262024154,six,own_standard_photos,standard,green,own_b036,inferred_from_id_order,std_card:green_six,dev,train,
 3262024155,six,own_standard_photos,standard,green,own_b036,capture_time_burst,std_card:green_six,train,train,
 3262024160,six,own_standard_photos,standard,green,own_b036,capture_time_burst,std_card:green_six,train,train,
@@ -146,12 +146,12 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024168,four,own_standard_photos,standard,green,own_b038,capture_time_burst,std_card:green_four,train,train,
 3262024173,four,own_standard_photos,standard,green,own_b038,capture_time_burst,std_card:green_four,train,train,
 3262024172,three,own_standard_photos,standard,green,own_b039,capture_time_burst,std_card:green_three,train,train,
-3262024171,three,own_standard_photos,standard,,own_b039,capture_time_burst,std_card:green_three,train,train,
-3262024174,three,own_standard_photos,standard,,own_b039,capture_time_burst,std_card:green_three,train,train,
-3262024175,three,own_standard_photos,standard,,own_b039,capture_time_burst,std_card:green_three,train,train,
+3262024171,three,own_standard_photos,standard,,own_b039,capture_time_burst,std_card:green_three,train,train,colour green from visual check (no colour in metadata)
+3262024174,three,own_standard_photos,standard,,own_b039,capture_time_burst,std_card:green_three,train,train,colour green from visual check (no colour in metadata)
+3262024175,three,own_standard_photos,standard,,own_b039,capture_time_burst,std_card:green_three,train,train,colour green from visual check (no colour in metadata)
 3262024176,three,own_standard_photos,standard,green,own_b039,capture_time_burst,std_card:green_three,train,train,
 3262024177,two,own_standard_photos,standard,green,own_b040,capture_time_burst,std_card:green_two,train,test,
-3262024179,two,own_standard_photos,standard,,own_b040,inferred_from_id_order,std_card:green_two,dev,test,
+3262024179,two,own_standard_photos,standard,,own_b040,inferred_from_id_order,std_card:green_two,dev,test,colour green from visual check (no colour in metadata)
 3262024178,two,own_standard_photos,standard,green,own_b040,capture_time_burst,std_card:green_two,train,test,
 3262024180,two,own_standard_photos,standard,green,own_b040,capture_time_burst,std_card:green_two,train,test,
 3262024181,one,own_standard_photos,standard,green,own_b041,capture_time_burst,std_card:green_one,train,test,
@@ -159,9 +159,9 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024184,one,own_standard_photos,standard,green,own_b041,capture_time_burst,std_card:green_one,train,test,
 3262024186,one,own_standard_photos,standard,green,own_b041,capture_time_burst,std_card:green_one,train,test,
 3262024185,zero,own_standard_photos,standard,green,own_b042,capture_time_burst,std_card:green_zero,train,train,
-3262024188,zero,own_standard_photos,standard,,own_b042,capture_time_burst,std_card:green_zero,train,train,
-3262024187,zero,own_standard_photos,standard,,own_b042,capture_time_burst,std_card:green_zero,train,train,
-3262024189,zero,own_standard_photos,standard,,own_b042,capture_time_burst,std_card:green_zero,train,train,
+3262024188,zero,own_standard_photos,standard,,own_b042,capture_time_burst,std_card:green_zero,train,train,colour green from visual check (no colour in metadata)
+3262024187,zero,own_standard_photos,standard,,own_b042,capture_time_burst,std_card:green_zero,train,train,colour green from visual check (no colour in metadata)
+3262024189,zero,own_standard_photos,standard,,own_b042,capture_time_burst,std_card:green_zero,train,train,colour green from visual check (no colour in metadata)
 3262024191,plus_two,own_standard_photos,standard,yellow,own_b043,inferred_from_id_order,std_card:yellow_plus_two,dev,train,
 3262024194,plus_two,own_standard_photos,standard,yellow,own_b043,capture_time_burst,std_card:yellow_plus_two,train,train,
 3262024193,plus_two,own_standard_photos,standard,yellow,own_b043,capture_time_burst,std_card:yellow_plus_two,train,train,
@@ -250,13 +250,13 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024308,eight,own_standard_photos,standard,blue,own_b060,capture_time_burst,std_card:blue_eight,train,test,
 3262024309,eight,own_standard_photos,standard,blue,own_b060,capture_time_burst,std_card:blue_eight,train,test,
 3262024311,eight,own_standard_photos,standard,blue,own_b060,capture_time_burst,std_card:blue_eight,train,test,
-3262024312,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,test,
-3262024310,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,test,
-3262024314,seven,own_standard_photos,standard,blue,own_b061,inferred_from_id_order,std_card:blue_seven,dev,test,
-3262024316,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,test,
-3262024315,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,test,
-3262024318,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,test,
-3262024317,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,test,
+3262024312,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,train,
+3262024310,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,train,
+3262024314,seven,own_standard_photos,standard,blue,own_b061,inferred_from_id_order,std_card:blue_seven,dev,train,
+3262024316,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,train,
+3262024315,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,train,
+3262024318,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,train,
+3262024317,seven,own_standard_photos,standard,blue,own_b061,capture_time_burst,std_card:blue_seven,train,train,
 3262024320,six,own_standard_photos,standard,blue,own_b062,capture_time_burst,std_card:blue_six,train,train,
 3262024322,six,own_standard_photos,standard,blue,own_b062,capture_time_burst,std_card:blue_six,train,train,
 3262024321,six,own_standard_photos,standard,blue,own_b062,capture_time_burst,std_card:blue_six,train,train,
@@ -269,7 +269,7 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024329,four,own_standard_photos,standard,blue,own_b064,inferred_from_id_order,std_card:blue_four,dev,test,
 3262024330,four,own_standard_photos,standard,blue,own_b064,capture_time_burst,std_card:blue_four,train,test,
 3262024331,four,own_standard_photos,standard,blue,own_b064,inferred_from_id_order,std_card:blue_four,dev,test,
-3262024332,four,own_standard_photos,standard,,own_b064,capture_time_burst,std_card:blue_four,train,test,
+3262024332,four,own_standard_photos,standard,,own_b064,capture_time_burst,std_card:blue_four,train,test,colour blue from visual check (no colour in metadata)
 3262024333,four,own_standard_photos,standard,blue,own_b064,capture_time_burst,std_card:blue_four,train,test,
 3262024336,three,own_standard_photos,standard,blue,own_b065,capture_time_burst,std_card:blue_three,train,test,
 3262024337,three,own_standard_photos,standard,blue,own_b065,capture_time_burst,std_card:blue_three,train,test,
@@ -280,22 +280,22 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024342,two,own_standard_photos,standard,blue,own_b066,capture_time_burst,std_card:blue_two,train,train,
 3262024341,two,own_standard_photos,standard,blue,own_b066,capture_time_burst,std_card:blue_two,train,train,
 3262024343,one,own_standard_photos,standard,blue,own_b067,capture_time_burst,std_card:blue_one,train,train,
-3262024345,one,own_standard_photos,standard,,own_b067,capture_time_burst,std_card:blue_one,train,train,
+3262024345,one,own_standard_photos,standard,,own_b067,capture_time_burst,std_card:blue_one,train,train,colour blue from visual check (no colour in metadata)
 3262024344,one,own_standard_photos,standard,blue,own_b067,capture_time_burst,std_card:blue_one,train,train,
 3262024346,one,own_standard_photos,standard,blue,own_b067,capture_time_burst,std_card:blue_one,train,train,
-3262024347,one,own_standard_photos,standard,,own_b067,capture_time_burst,std_card:blue_one,train,train,
+3262024347,one,own_standard_photos,standard,,own_b067,capture_time_burst,std_card:blue_one,train,train,colour blue from visual check (no colour in metadata)
 3262024348,one,own_standard_photos,standard,blue,own_b067,capture_time_burst,std_card:blue_one,train,train,
 3262024349,zero,own_standard_photos,standard,blue,own_b068,capture_time_burst,std_card:blue_zero,train,train,
 3262024350,zero,own_standard_photos,standard,blue,own_b068,inferred_from_id_order,std_card:blue_zero,dev,train,
 3262024351,zero,own_standard_photos,standard,blue,own_b068,capture_time_burst,std_card:blue_zero,train,train,
-3262024352,zero,own_standard_photos,standard,,own_b068,capture_time_burst,std_card:blue_zero,train,train,
+3262024352,zero,own_standard_photos,standard,,own_b068,capture_time_burst,std_card:blue_zero,train,train,colour blue from visual check (no colour in metadata)
 3262024353,zero,own_standard_photos,standard,blue,own_b068,capture_time_burst,std_card:blue_zero,train,train,
-3262024354,plus_four,own_standard_photos,standard,black,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
-3262024355,plus_four,own_standard_photos,standard,black,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
-3262024356,wild_pick,own_standard_photos,standard,black,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
-3262024357,wild_pick,own_standard_photos,standard,black,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
-3262024358,shuffle_hands,own_standard_photos,standard,black,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
-3262024361,wild_pick,own_standard_photos,standard,black,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
+3262024354,plus_four,own_standard_photos,standard,black,,unknown,,test,train,"black card, burst unknown: cannot be placed, kept in train"
+3262024355,plus_four,own_standard_photos,standard,black,,unknown,,test,train,"black card, burst unknown: cannot be placed, kept in train"
+3262024356,wild_pick,own_standard_photos,standard,black,,unknown,,test,train,"black card, burst unknown: cannot be placed, kept in train"
+3262024357,wild_pick,own_standard_photos,standard,black,,unknown,,test,train,"black card, burst unknown: cannot be placed, kept in train"
+3262024358,shuffle_hands,own_standard_photos,standard,black,,unknown,,test,train,"black card, burst unknown: cannot be placed, kept in train"
+3262024361,wild_pick,own_standard_photos,standard,black,,unknown,,test,train,"black card, burst unknown: cannot be placed, kept in train"
 3262024359,plus_two,own_standard_photos,standard,red,,unknown,std_card:red_plus_two,test,train,
 3262024363,skip,own_standard_photos,standard,red,,unknown,std_card:red_skip,test,train,
 3262024362,reverse,own_standard_photos,standard,red,,unknown,std_card:red_reverse,test,train,
@@ -319,15 +319,15 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024380,reverse,own_standard_photos,standard,green,,unknown,std_card:green_reverse,test,test,
 3262024381,nine,own_standard_photos,standard,green,,unknown,std_card:green_nine,test,train,
 3262024435,eight,own_standard_photos,standard,green,,unknown,std_card:green_eight,test,train,
-3262024382,seven,own_standard_photos,standard,,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
+3262024382,seven,own_standard_photos,standard,,,unknown,std_card:green_seven,test,test,colour green from visual check (no colour in metadata)
 3262024385,six,own_standard_photos,standard,green,,unknown,std_card:green_six,test,train,
 3262024384,five,own_standard_photos,standard,green,,unknown,std_card:green_five,test,test,
 3262024383,four,own_standard_photos,standard,green,,unknown,std_card:green_four,test,train,
 3262024386,four,own_standard_photos,standard,green,,unknown,std_card:green_four,test,train,
-3262024387,three,own_standard_photos,standard,,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
-3262024389,two,own_standard_photos,standard,,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
+3262024387,three,own_standard_photos,standard,,,unknown,std_card:green_three,test,train,colour green from visual check (no colour in metadata)
+3262024389,two,own_standard_photos,standard,,,unknown,std_card:green_two,test,test,colour green from visual check (no colour in metadata)
 3262024388,one,own_standard_photos,standard,green,,unknown,std_card:green_one,test,test,
-3262024390,zero,own_standard_photos,standard,,,unknown,,test,train,"no burst and no colour: cannot be placed safely, kept in train"
+3262024390,zero,own_standard_photos,standard,,,unknown,std_card:green_zero,test,train,colour green from visual check (no colour in metadata)
 3262024391,plus_two,own_standard_photos,standard,yellow,,unknown,std_card:yellow_plus_two,test,train,
 3262024442,skip,own_standard_photos,standard,yellow,,unknown,std_card:yellow_skip,test,train,
 3262024392,reverse,own_standard_photos,standard,yellow,,unknown,std_card:yellow_reverse,test,train,
@@ -349,8 +349,8 @@ sample_id,label,source,deck,colour,capture_group,capture_group_quality,split_uni
 3262024410,reverse,own_standard_photos,standard,blue,,unknown,std_card:blue_reverse,test,train,
 3262024412,nine,own_standard_photos,standard,blue,,unknown,std_card:blue_nine,test,train,
 3262024413,eight,own_standard_photos,standard,blue,,unknown,std_card:blue_eight,test,test,
-3262024415,seven,own_standard_photos,standard,blue,,unknown,std_card:blue_seven,test,test,
-3262024417,seven,own_standard_photos,standard,blue,,unknown,std_card:blue_seven,test,test,
+3262024415,seven,own_standard_photos,standard,blue,,unknown,std_card:blue_seven,test,train,
+3262024417,seven,own_standard_photos,standard,blue,,unknown,std_card:blue_seven,test,train,
 3262024418,six,own_standard_photos,standard,blue,,unknown,std_card:blue_six,test,train,
 3262024419,five,own_standard_photos,standard,blue,,unknown,std_card:blue_five,test,train,
 3262024420,four,own_standard_photos,standard,blue,,unknown,std_card:blue_four,test,test,
