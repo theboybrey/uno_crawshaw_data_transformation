@@ -763,3 +763,40 @@ Training 2,159; explicit validation set 319 (11 unseen UNO Go! cards + their Nan
 - **Reading:** on unseen physical cards the model does not generalise. It falls back to "nine" for many digit-like cards.
   The validation set measures unseen cards of the same deck, which is harder than the deployment case (the same cards in a new session).
 - **Not changed automatically.** The next experiment is the user's decision.
+
+## uno_maestro runs 2-4: expert-mode scripts (2026-12-05)
+
+Same project, data, split and impulse as run 1 (training 2,159, validation 319, test 335 disabled and not run).
+Every run was checked: "Training on 2159 inputs, validating on 319 inputs", 68 steps per epoch, both confusion matrices sum to 319.
+Chosen by validation only.
+
+- **Run 2** (`scripts_ei/maestro_r2.py`, job in `reports/maestro_run2.json`): colour invariance and rotation.
+  - Random channel permutation, hue shift ±0.5, saturation 0.6-1.4, 90-degree rotations, no flip, crop, brightness, contrast.
+  - 30 epochs + 25 fine-tuning epochs (65% of layers). Original flatten head.
+- **Run 3** (`scripts_ei/maestro_r3.py`, job 57174812): run 2 plus a GlobalAveragePooling2D head (Dense 256, dropout 0.3),
+  15 epochs + 40 fine-tuning epochs over 100% of layers at lr 1e-4.
+- **Run 4** (`scripts_ei/maestro_r4.py`, job 57175178): run 3 plus ReLU6 head, label smoothing 0.1, ±15-degree rotation,
+  60 fine-tuning epochs with ReduceLROnPlateau (val_loss, x0.5, patience 6) and EarlyStopping (patience 20, best weights).
+
+| run | val float32 | val int8 | int8 RAM / flash / latency |
+|---|---|---|---|
+| 1 | 45.8% | 40.4% | 183,280 B / 357,456 B / 622 ms |
+| 2 | 54.9% | 48.0% | |
+| 3 | 69.3% | **69.3%** | 184,432 B / 357,468 B / 682 ms |
+| 4 | **71.8%** | 66.8% | 184,432 B / 357,448 B / 710 ms |
+
+- **Best by int8 validation: run 3.** Run 4 is better in float32 but loses 5 points in int8.
+  The Edge Impulse project now holds the run 4 weights, so run 3 must be retrained to deploy it (training is not deterministic).
+- **Per class, int8 recall (run 3 → run 4):**
+  - eight 17/20 → 20/20, four 21/21 → 21/21, plus_one 57/57 → 57/57, reverse 22/22 → 22/22, skip 21/21 → 21/21;
+  - seven 19/22 → 22/22, zero 18/21 → 14/21;
+  - five 3/24 → 2/24 (mostly → eight and nine);
+  - three 9/19 → 2/19 (run 3: → nine; run 4: → four, eight, nine);
+  - six 5/52 → 14/52 and nine 29/40 → 18/40. Six and nine are confused both ways: run 3 six → nine 47; run 4 six → nine 38, nine → six 21.
+- **Reading:**
+  - Six and nine make up 92 of the 319 validation samples.
+    In UNO Go! they are the same glyph rotated 180 degrees, told apart only by the underline.
+    The model cannot separate them on unseen cards: about 34 of the 92 are right in either run.
+  - If six and nine were one class, int8 validation would be 86.5% for run 3 (276/319) and 85.3% for run 4 (272/319).
+    This is a calculation only. No labels were changed.
+  - Five and three are the other weak classes (3 training cards each).
