@@ -1,0 +1,32 @@
+{
+ "frames": 79,
+ "python_best_setting": {
+  "min_sat": 60,
+  "min_val": 30,
+  "min_col": 0.03,
+  "red_hi": 11,
+  "yel_hi": 35,
+  "min_win": 0.5,
+  "blue_v": 75,
+  "blue_s": 140,
+  "blue_h": 95
+ },
+ "c_8bit": {
+  "accuracy_vs_truth": 0.9240506329113924,
+  "agreement_with_python": 1.0,
+  "errors": {
+   "green->yellow": 2,
+   "blue->green": 3,
+   "red->black": 1
+  }
+ },
+ "c_rgb565": {
+  "accuracy_vs_truth": 0.9620253164556962,
+  "agreement_with_python": 0.9367088607594937,
+  "errors": {
+   "red->black": 2,
+   "green->yellow": 1
+  }
+ },
+ "python_accuracy_vs_truth": 0.9240506329113924
+}

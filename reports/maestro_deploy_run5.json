@@ -1,0 +1,31 @@
+{
+ "run": "run5",
+ "model_created": "2026-12-06T05:53:02.372Z",
+ "classes": [
+  "eight",
+  "five",
+  "four",
+  "one",
+  "plus_four",
+  "plus_one",
+  "plus_two",
+  "reverse",
+  "seven",
+  "shuffle_hands",
+  "six_nine",
+  "skip",
+  "three",
+  "two",
+  "wild_pick",
+  "wild_plus_two",
+  "zero"
+ ],
+ "build_job": 57194495,
+ "built": "2026-12-06 20:45:03 UTC",
+ "type": "arduino",
+ "engine": "tflite-eon",
+ "modelType": "int8",
+ "zip": "firmware/lib/uno_maestro_inferencing.zip",
+ "bytes": 5625154,
+ "sha256": "968656a3a585aba64c4f6c5ac84795988e0ec93a0a21dc1d6c2836fafe67949c"
+}

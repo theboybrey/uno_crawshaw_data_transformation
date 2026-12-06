@@ -40,3 +40,6 @@ env/
 photos/
 photos_small/
 go/
+
+# Edge Impulse Arduino library export (re-create with tools/maestro_deploy.py build, then unzip here)
+firmware/lib/
