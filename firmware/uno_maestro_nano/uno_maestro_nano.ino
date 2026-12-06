@@ -1,8 +1,13 @@
 // uno_maestro_nano.ino - UNO card reader for the Arduino Nano 33 BLE Sense + OV7675 camera.
 //
-// The neural network (Edge Impulse project uno_maestro, run 5, int8, 17 symbol classes) says WHICH symbol;
-// nano_colour.h says WHICH colour. Black cards (plus_four, shuffle_hands, wild_pick, wild_plus_two) are
-// reported as "wild". six_nine is reported as "6/9" (the model does not separate them).
+// The neural network (Edge Impulse project uno_maestro, int8; run and class count in model_info.h) says WHICH
+// symbol; nano_colour.h says WHICH colour and whether a card is present at all. Black cards (plus_four,
+// shuffle_hands, wild_pick, wild_plus_two) are reported as "wild". six_nine is reported as "6/9" (the model
+// does not separate them).
+//
+// Output: "CARD: none" when the presence gate finds no card in the centre (white border next to card colour;
+// the network is then skipped) or when the network says no_card; "CARD: uncertain" below 60% confidence;
+// otherwise "CARD: <colour> <symbol>".
 //
 // Pipeline per frame:
 //   camera 128x96 RGB565 (the driver downsamples the full VGA sensor; the training frames were 160x120,
@@ -27,6 +32,7 @@
 #include <Arduino_OV767X.h>
 #include "ov7675_camera.h"
 #include "nano_colour.h"
+#include "model_info.h"                   // MODEL_RUN, ARENA_BYTES (tools/maestro_deploy.py)
 
 #define CAM_W 128
 #define CAM_H 96
@@ -42,8 +48,6 @@ uint32_t resize_row_sz = CAM_H;
 static OV7675 Cam;
 static bool running = true;
 
-// Tensor arena of the run 5 EON model (kTensorArenaSize with CMSIS-NN in tflite_learn_1184383_3_compiled.cpp).
-#define ARENA_BYTES 179968
 #define FRAME_OFFSET 24576                  // inside the input tensor, see the header comment
 // ei_aligned_calloc asks for ARENA_BYTES + 17 and aligns (block + 2) up to 16: the arena starts at block + 16.
 alignas(16) static uint8_t arena_block[ARENA_BYTES + 32];
@@ -124,15 +128,15 @@ void setup() {
     Serial.begin(115200);
     uint32_t t0 = millis();
     while (!Serial && millis() - t0 < 5000) {}
-    ei_printf("uno_maestro_nano: %d classes, input %dx%d, model run 5 (int8)\r\n",
-              EI_CLASSIFIER_LABEL_COUNT, IN_W, IN_H);
+    ei_printf("uno_maestro_nano: model %s (int8), %d classes, input %dx%d\r\n",
+              MODEL_RUN, EI_CLASSIFIER_LABEL_COUNT, IN_W, IN_H);
     if (!Cam.begin(QQVGA, RGB565, CAM_FPS)) {
         ei_printf("ERR: camera init failed\r\n");
         while (true) delay(1000);
     }
     ei_printf("camera ready (%dx%d RGB565)\r\n", CAM_W, CAM_H);
-    ei_printf("largest free heap block: %lu bytes (model arena needs %d)\r\n",
-              (unsigned long)largest_free_block(), 179968);
+    ei_printf("largest free heap block: %lu bytes (arena %d is static)\r\n",
+              (unsigned long)largest_free_block(), ARENA_BYTES);
 }
 
 void loop() {
@@ -144,16 +148,26 @@ void loop() {
     }
     if (!running) { delay(100); return; }
 
+    uint32_t t_start = millis();
     uint32_t t_cap = millis();
     Cam.readFrame(frame);
     t_cap = millis() - t_cap;
     if (dump) print_frame_hex();
 
-    // Colour first: run_classifier overwrites the frame (it lives inside the tensor arena).
+    // Colour and presence first: run_classifier overwrites the frame (it lives inside the tensor arena).
     uint32_t t_col = millis();
     nano_colour::Debug dbg;
     nano_colour::Colour colour = nano_colour::classify(px565, CAM_W, CAM_H, nano_colour::Params(), &dbg);
+    uint32_t gate_adj = 0, gate_edges = 0;
+    bool present = nano_colour::card_present(px565, CAM_W, CAM_H, nano_colour::PresenceParams(), &gate_adj, &gate_edges);
     t_col = millis() - t_col;
+
+    if (!present) {   // no card in the centre: skip the network (saves ~1.2 s)
+        ei_printf("CARD: none | gate adj %lu/100 edges %lu/260 | ms cap %lu col+gate %lu total %lu\r\n",
+                  (unsigned long)gate_adj, (unsigned long)gate_edges, (unsigned long)t_cap, (unsigned long)t_col,
+                  (unsigned long)(millis() - t_start));
+        return;
+    }
 
     ei::signal_t signal;
     signal.total_length = IN_W * IN_H;
@@ -183,7 +197,9 @@ void loop() {
 
     const char *colour_name = is_black_card(symbol) ? "wild" : nano_colour::NAMES[colour];
     const char *shown = strcmp(symbol, "six_nine") ? symbol : "6/9";
-    if (conf < MIN_CONFIDENCE) {
+    if (!strcmp(symbol, "no_card")) {
+        ei_printf("CARD: none (model)");
+    } else if (conf < MIN_CONFIDENCE) {
         ei_printf("CARD: uncertain");
     } else if (!is_black_card(symbol) && colour == nano_colour::BLACK) {
         ei_printf("CARD: %s (colour unclear)", shown);
@@ -192,12 +208,13 @@ void loop() {
     }
     ei_printf(" | symbol %s ", symbol);
     ei_printf_float(conf);
-    ei_printf(" | colour %s", nano_colour::NAMES[colour]);
+    ei_printf(" | colour %s | gate adj %lu edges %lu", nano_colour::NAMES[colour], (unsigned long)gate_adj,
+              (unsigned long)gate_edges);
     ei_printf(" | top3");
     for (int k = 0; k < 3; k++) {
         ei_printf(" %s ", result.classification[top[k]].label);
         ei_printf_float(result.classification[top[k]].value);
     }
-    ei_printf(" | ms cap %lu dsp %d nn %d col %lu\r\n", (unsigned long)t_cap, result.timing.dsp,
-              result.timing.classification, (unsigned long)t_col);
+    ei_printf(" | ms cap %lu col+gate %lu dsp %d nn %d total %lu\r\n", (unsigned long)t_cap, (unsigned long)t_col,
+              result.timing.dsp, result.timing.classification, (unsigned long)(millis() - t_start));
 }

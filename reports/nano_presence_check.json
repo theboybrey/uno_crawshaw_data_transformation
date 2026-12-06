@@ -1,0 +1,88 @@
+{
+ "thresholds_1e4": {
+  "adjacency": 100,
+  "edges": 260
+ },
+ "groups": {
+  "nano_card_frames": {
+   "n": 79,
+   "pass_rate": 1.0,
+   "adjacency_min_max": [
+    136,
+    1767
+   ],
+   "edges_min_max": [
+    309,
+    3085
+   ]
+  },
+  "nocard_photo_crop": {
+   "n": 146,
+   "pass_rate": 0.0,
+   "adjacency_min_max": [
+    0,
+    6
+   ],
+   "edges_min_max": [
+    0,
+    214
+   ]
+  },
+  "nocard_dtd": {
+   "n": 112,
+   "pass_rate": 0.268,
+   "adjacency_min_max": [
+    0,
+    3636
+   ],
+   "edges_min_max": [
+    0,
+    7561
+   ]
+  },
+  "nocard_board": {
+   "n": 6,
+   "pass_rate": 0.0,
+   "adjacency_min_max": [
+    35,
+    78
+   ],
+   "edges_min_max": [
+    172,
+    218
+   ]
+  },
+  "board_gate_frames": {
+   "n": 20,
+   "pass_rate": 0.0,
+   "adjacency_min_max": [
+    198,
+    628
+   ],
+   "edges_min_max": [
+    172,
+    201
+   ]
+  }
+ },
+ "phone_photos_pass_rate_per_class": {
+  "eight": 1.0,
+  "five": 1.0,
+  "four": 0.95,
+  "nine": 0.95,
+  "one": 0.95,
+  "plus_four": 1.0,
+  "plus_one": 1.0,
+  "plus_two": 0.7,
+  "reverse": 1.0,
+  "seven": 1.0,
+  "shuffle_hands": 0.857,
+  "six": 0.95,
+  "skip": 0.85,
+  "three": 0.95,
+  "two": 0.95,
+  "wild_pick": 1.0,
+  "wild_plus_two": 1.0,
+  "zero": 0.95
+ }
+}

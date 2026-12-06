@@ -43,3 +43,6 @@ go/
 
 # Edge Impulse Arduino library export (re-create with tools/maestro_deploy.py build, then unzip here)
 firmware/lib/
+
+# no_card images (re-create with tools/maestro_nocard.py build; board frames come from the Nano)
+nocard/

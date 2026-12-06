@@ -70,12 +70,11 @@ struct Debug {
     uint8_t med_v, med_s, med_h;
 };
 
+// White-balance gains (256 = 1.0) from the brightest 20% of low-saturation pixels (step 1 above).
 // get(x, y, &r, &g, &b) returns the pixel at column x, row y.
 template <typename Get>
-Colour classify(Get get, int width, int height, const Params &p = Params(), Debug *dbg = nullptr) {
-    // Scratch histograms (2 KB) on the stack: on the Nano static RAM is needed for the model's heap arena.
-    uint16_t hv[256], gbv[256], gbs[256], gbh[256];
-
+void wb_gains(Get get, int width, int height, uint32_t gain[3]) {
+    uint16_t hv[256];
     // --- 1. white balance reference -------------------------------------------------------------
     memset(hv, 0, sizeof(hv));
     uint32_t n_neutral = 0;
@@ -108,11 +107,20 @@ Colour classify(Get get, int width, int height, const Params &p = Params(), Debu
                 sum[0] += r; sum[1] += g; sum[2] += b; nref++;
             }
         }
-    uint32_t gain[3] = {256, 256, 256};
+    gain[0] = gain[1] = gain[2] = 256;
     if (nref > 0 && sum[0] && sum[1] && sum[2]) {
         uint32_t mean_all = (sum[0] + sum[1] + sum[2]) / 3;            // all scaled by nref, cancels out
         for (int c = 0; c < 3; c++) gain[c] = (mean_all * 256 + sum[c] / 2) / sum[c];
     }
+
+}
+
+template <typename Get>
+Colour classify(Get get, int width, int height, const Params &p = Params(), Debug *dbg = nullptr) {
+    // Scratch histograms (1.5 KB) on the stack: on the Nano static RAM is needed for the model's arena.
+    uint16_t gbv[256], gbs[256], gbh[256];
+    uint32_t gain[3];
+    wb_gains(get, width, height, gain);
 
     // --- 2-4. HSV votes over the central 50% ----------------------------------------------------
     int y0 = height / 4, x0 = width / 4;
@@ -151,6 +159,83 @@ Colour classify(Get get, int width, int height, const Params &p = Params(), Debu
         dbg->coloured = coloured; dbg->sampled = sampled;
     }
     return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------
+// Card-presence gate. A card is present only if BOTH cues hold in the central 50% of the frame:
+//  (a) colour next to white: after white balance a pixel is COLOUR if S >= 120 and V >= 40, WHITE if S < 45 and
+//      V >= 0.6 * (95th percentile of V over the frame); score_a = COLOUR/WHITE pairs 2 pixels apart
+//      (horizontal or vertical) / central pixels; needs >= 0.010 (body against border and oval);
+//  (b) sharp edges: brightness V = max(R,G,B) scaled so its 95th percentile over the frame is 255;
+//      score_b = pairs 2 pixels apart differing by >= 80 / central pixels; needs >= 0.026 (printed outlines;
+//      walls and ceilings shade smoothly, and the camera's changing exposure gives them colour bands that pass
+//      cue (a) alone).
+// Tuned on 128x96 RGB565 frames (tools/nano_presence_tune.py, reports/nano_presence_check.json): all 79 Nano
+// card frames pass; all 26 board background frames and all 146 photo background crops fail; about a quarter of
+// DTD textures (colourful patterns with white) pass, which the model's no_card class covers.
+struct PresenceParams {
+    uint8_t col_s = 120, col_v = 40, white_s = 45, white_v_pct = 60, dist = 2;
+    uint16_t min_adjacency_1e4 = 100;     // cue (a): 0.010 in units of 1e-4
+    uint8_t edge_step = 80;
+    uint16_t min_edges_1e4 = 260;         // cue (b): 0.026
+};
+
+template <typename Get>
+bool card_present(Get get, int width, int height, const PresenceParams &p = PresenceParams(),
+                  uint32_t *adjacency_1e4 = nullptr, uint32_t *edges_1e4 = nullptr) {
+    uint32_t gain[3];
+    wb_gains(get, width, height, gain);
+    auto hsv_at = [&](int x, int y, uint8_t *s, uint8_t *v) {
+        uint8_t r, g, b, h; get(x, y, &r, &g, &b);
+        uint32_t rr = (r * gain[0]) >> 8, gg = (g * gain[1]) >> 8, bb = (b * gain[2]) >> 8;
+        rgb_to_hsv(rr > 255 ? 255 : rr, gg > 255 ? 255 : gg, bb > 255 ? 255 : bb, &h, s, v);
+    };
+    uint16_t hv[256];
+    memset(hv, 0, sizeof(hv));
+    for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++) { uint8_t s, v; hsv_at(x, y, &s, &v); hv[v]++; }
+    uint32_t vref = hist_percentile(hv, (uint32_t)width * height, 95);
+    uint32_t white_v = (vref * p.white_v_pct + 99) / 100;
+    // 0 = other, 1 = colour, 2 = white
+    auto cls = [&](int x, int y) -> uint8_t {
+        uint8_t s, v; hsv_at(x, y, &s, &v);
+        if (s >= p.col_s && v >= p.col_v) return 1;
+        if (s < p.white_s && v >= white_v) return 2;
+        return 0;
+    };
+    int y0 = height / 4, x0 = width / 4, d = p.dist;
+    uint32_t pairs = 0, n = 0;
+    for (int y = y0; y < height - y0; y++)
+        for (int x = x0; x < width - x0; x++) {
+            n++;
+            uint8_t a = cls(x, y);
+            if (!a) continue;
+            if (x + d < width) { uint8_t b = cls(x + d, y); if (b && b != a) pairs++; }
+            if (y + d < height) { uint8_t b = cls(x, y + d); if (b && b != a) pairs++; }
+        }
+    uint32_t score_a = n ? pairs * 10000 / n : 0;
+
+    // cue (b): sharp brightness edges, brightness normalised to the frame's 95th percentile
+    memset(hv, 0, sizeof(hv));
+    auto bright = [&](int x, int y) -> uint8_t {
+        uint8_t r, g, b; get(x, y, &r, &g, &b); return r > g ? (r > b ? r : b) : (g > b ? g : b); };
+    for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++) hv[bright(x, y)]++;
+    uint32_t bref = hist_percentile(hv, (uint32_t)width * height, 95);
+    if (bref == 0) bref = 1;
+    auto norm = [&](int x, int y) -> int32_t { uint32_t v = bright(x, y) * 255u / bref; return v > 255 ? 255 : v; };
+    uint32_t edges = 0;
+    for (int y = y0; y < height - y0; y++)
+        for (int x = x0; x < width - x0; x++) {
+            int32_t a = norm(x, y);
+            // both pixels of a pair inside the central region
+            if (x + d < width - x0) { int32_t b = norm(x + d, y); if ((a > b ? a - b : b - a) >= p.edge_step) edges++; }
+            if (y + d < height - y0) { int32_t b = norm(x, y + d); if ((a > b ? a - b : b - a) >= p.edge_step) edges++; }
+        }
+    uint32_t score_b = n ? edges * 10000 / n : 0;
+    if (adjacency_1e4) *adjacency_1e4 = score_a;
+    if (edges_1e4) *edges_1e4 = score_b;
+    return score_a >= p.min_adjacency_1e4 && score_b >= p.min_edges_1e4;
 }
 
 }  // namespace nano_colour

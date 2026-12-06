@@ -6,7 +6,7 @@ First controlled training run in uno_maestro (1184383): Run H configuration, exp
   python tools/maestro_train.py features    # generate features, then check the included samples = train + validation
   python tools/maestro_train.py train [run] [script]   # ONE training job (expert mode if a script is given);
                                                       # watch steps/epoch, stop on a validation mismatch
-  python tools/maestro_train.py results [run]          # metrics, confusion (must sum to 319), per-class, RAM/flash
+  python tools/maestro_train.py results [run]          # metrics, confusion (must sum to N_VAL), per-class, RAM/flash
 
 Endpoints are the ones in Edge Impulse's API (SDK edgeimpulse_api 1.98.9): POST /impulse (createImpulse),
 POST /dsp/{dspId} (setDspConfig), POST /jobs/generate-features, GET /dsp/{dspId}/metadata,
@@ -32,7 +32,8 @@ SCRIPT = Path(sys.argv[3]) if len(sys.argv) > 3 else None
 OUT = ROOT / "reports" / f"maestro_{RUN}.json"
 LOG = ROOT / "reports" / f"maestro_{RUN}_train.log"
 TARGET_MCU = "arduino-nano-33-ble"
-N_TRAIN, N_VAL, N_TEST = 2159, 319, 335
+# runs 1-5: 2159 / 319; from run 6: + 264 no_card samples (229 training, 35 validation, tools/maestro_nocard.py)
+N_TRAIN, N_VAL, N_TEST = 2388, 354, 335
 
 # Run H (run 22): 128x128 fit-long RGB, MobileNetV1 0.25 transfer learning, 256 neurons, dropout 0.3,
 # 100 cycles, lr 0.001, augmentation "all", auto class weights, int8. Validation: the explicit validation set.
@@ -183,7 +184,7 @@ def cmd_train():
             print(f"epoch 1: {state['steps']} steps per epoch -> {'OK' if ok else 'MISMATCH'}", flush=True)
             if not ok:
                 M.api("POST", f"/jobs/{job}/cancel")
-                print("training cancelled: the step count does not match the explicit 2,159/319 split", flush=True)
+                print("training cancelled: the step count does not match the explicit training/validation split", flush=True)
 
     st = wait(job, "train", poll=30, watch=watch)
     LOG.write_text(stdout(job, limit=5000))
