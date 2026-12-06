@@ -572,3 +572,26 @@ New clean Edge Impulse project **uno-go (1183917)**; the old project (1182926) i
     - All UNO Go! training and DEV photos show the card upright (portrait) on a wooden table.
 - Run results are in EXPERIMENTS.md (Campaign 5).
 
+
+## 16. Nano 33 BLE Sense camera captures (2026-12-05)
+
+- **What arrived:** 79 captures added through Edge Impulse Studio to uno-go, 2026-12-05 22:58-23:47 UTC.
+  - 160x120 RGB, device type EDGE_IMPULSE_CLI, no metadata, all in training and enabled.
+  - Labels were symbol-only, two with a leading space (" three" 22, " five" 21, nine 18, six 18).
+  - No new photo folders (photos/unogo_train3/, photos/unogo_test3/ absent).
+- **Labelling (`tools/nano_cam.py`, `reports/nano_cam_cards.csv`, manifest `reports/nano_cam_manifest.json`):**
+  - Labels stripped of spaces; the symbol labels were already correct.
+  - Upside-down cards were read by the upright corner digit and its underline, not the centre.
+  - Colour from the card's edge marker (UNO Go!: circle red, star yellow, triangle green, square blue).
+    The Nano's colour cast makes blue and green look alike, so hue alone is not reliable.
+  - Metadata: source nano_cam, device nano33ble_cam, colour, card = colour_symbol, frame, captured.
+  - 16 cards: four symbols (three, five, six, nine) x four colours.
+    Frame 68 has no visible marker and was kept as green five, as the user decided.
+  - Flagged frames (double exposure, rolling-shutter warp, pen over the centre, blur) are kept.
+  - The user checked and confirmed the labels and cards.
+- **Provisional nano_test split (seed 11, whole cards, 1 of 4 per symbol):**
+  - Held out (split nano_test, disabled): green_three, yellow_five, yellow_nine, yellow_six = 19 frames.
+  - Training: 60 frames, enabled, val_group = nano_<card>. Enabled training is now 9,774 (V1 data + 60).
+  - nano_test is in the never-enable list of `tools/go_project.py`. History in `reports/nano_split.json`.
+  - This split will be redone over all 15 symbols once the other 11 symbols are captured.
+    nano_test has not been run on any model, so redoing it does not use the test.

@@ -15,6 +15,7 @@ import csv
 import json
 import random
 import sys
+import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -61,21 +62,23 @@ def meta_for(r, extra=None):
 
 
 def cmd_prepare():
+    """First run: all nano samples. Later runs: only samples not yet in the manifest (new captures)."""
     G.check()
-    ss = nano_samples()
-    if MANIFEST.exists():
-        raise SystemExit(f"{MANIFEST} exists; refusing to overwrite")
+    old = json.loads(MANIFEST.read_text())["samples"] if MANIFEST.exists() else {}
+    ss = [s for s in nano_samples() if str(s["id"]) not in old]
+    if not ss:
+        raise SystemExit("no new nano samples")
     cards = read_cards()
     missing = [s["id"] for s in ss if s["id"] not in cards]
-    if missing or len(ss) != len(cards):
-        raise SystemExit(f"cards csv does not match the samples: {len(ss)} samples, {len(cards)} rows, "
-                         f"missing {missing[:5]}")
-    MANIFEST.write_text(json.dumps({"samples": {str(s["id"]): {
-        "category": s["category"], "disabled": s["isDisabled"], "label": s["label"], "metadata": md(s),
-        "added": s["added"], "filename": s["filename"], "size": s.get("imageDimensions")} for s in ss}}, indent=1))
+    if missing:
+        raise SystemExit(f"{len(missing)} new samples have no row in {CARDS.name}, e.g. {missing[:5]}")
     for s in ss:
         if cards[s["id"]]["symbol"] != s["label"].strip():
             raise SystemExit(f"{s['id']}: label {s['label']!r} vs card symbol {cards[s['id']]['symbol']}")
+    old.update({str(s["id"]): {
+        "category": s["category"], "disabled": s["isDisabled"], "label": s["label"], "metadata": md(s),
+        "added": s["added"], "filename": s["filename"], "size": s.get("imageDimensions")} for s in ss})
+    MANIFEST.write_text(json.dumps({"samples": old}, indent=1))
     pmap(lambda s: E.request("POST", f"/raw-data/{s['id']}/disable"), ss)
     G.log("disable", [s["id"] for s in ss], "nano_cam: disabled until label check and nano_test split")
     test = [s for s in ss if s["category"] != "training"]
@@ -84,7 +87,7 @@ def cmd_prepare():
          [s for s in ss if s["label"] != s["label"].strip()])
     pmap(lambda s: E.request("POST", f"/raw-data/{s['id']}/metadata",
                              body={"metadata": meta_for(cards[s["id"]])}), ss)
-    print(f"prepared {len(ss)} (moved {len(test)} from testing)")
+    print(f"prepared {len(ss)} new (moved {len(test)} from testing)")
     cmd_state()
 
 
@@ -112,17 +115,26 @@ def cmd_split():
         cs = sorted(by_sym[sym])
         held |= set(rng.sample(cs, max(1, round(0.25 * len(cs)))))
     ss = nano_samples()
+    if any(md(s).get("label_check") != "ok" for s in ss):
+        raise SystemExit("some nano_cam samples are not label_check ok; run cards first")
     test = [s for s in ss if md(s)["card"] in held]
     train = [s for s in ss if md(s)["card"] not in held]
+    base = lambda s: {k: str(v) for k, v in md(s).items() if k not in ("split", "val_group")}  # noqa: E731
+    # redoable: earlier split/val_group are dropped; held-out cards are disabled, the rest enabled
     pmap(lambda s: E.request("POST", f"/raw-data/{s['id']}/metadata", body={"metadata": {
-        **{k: str(v) for k, v in md(s).items()}, "split": "nano_test"}}), test)
+        **base(s), "split": "nano_test"}}), test)
     pmap(lambda s: E.request("POST", f"/raw-data/{s['id']}/metadata", body={"metadata": {
-        **{k: str(v) for k, v in md(s).items()}, "val_group": "nano_" + md(s)["card"]}}), train)
-    pmap(lambda s: E.request("POST", f"/raw-data/{s['id']}/enable"), train)
-    G.log("enable", [s["id"] for s in train], "nano_cam training cards (val_group = card)")
-    (ROOT / "reports" / "nano_split.json").write_text(json.dumps(
-        {"seed": 11, "held_cards": sorted(held), "nano_test_ids": sorted(s["id"] for s in test),
-         "train_ids": sorted(s["id"] for s in train)}, indent=1))
+        **base(s), "val_group": "nano_" + md(s)["card"]}}), train)
+    pmap(lambda s: E.request("POST", f"/raw-data/{s['id']}/disable"), [s for s in test if not s["isDisabled"]])
+    pmap(lambda s: E.request("POST", f"/raw-data/{s['id']}/enable"), [s for s in train if s["isDisabled"]])
+    G.log("nano_split", [s["id"] for s in ss], f"nano_cam split seed 11: held {sorted(held)} -> nano_test "
+          f"(disabled), {len(train)} training frames enabled (val_group = card)")
+    out = ROOT / "reports" / "nano_split.json"
+    hist = json.loads(out.read_text()) if out.exists() else []
+    hist.append({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "seed": 11, "symbols": sorted(by_sym),
+                 "cards": sum(len(v) for v in by_sym.values()), "held_cards": sorted(held),
+                 "nano_test_ids": sorted(s["id"] for s in test), "train_ids": sorted(s["id"] for s in train)})
+    out.write_text(json.dumps(hist, indent=1))
     print("held out:", sorted(held), f"| nano_test {len(test)} frames, training {len(train)} frames")
     cmd_state()
 
