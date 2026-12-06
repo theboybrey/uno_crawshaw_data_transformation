@@ -1,7 +1,7 @@
 // ov7675_camera.h - OV7675 driver for the Nano 33 BLE Sense (Tiny Machine Learning Kit).
 // Copied from Edge Impulse's nano_ble33_sense_camera example (Apache License 2.0, Copyright (c) 2022
 // EdgeImpulse Inc.): the OV7675 class reads the full VGA sensor a few rows at a time and downsamples to
-// resize_col_sz x resize_row_sz (here 160x120) RGB565, big-endian, with resizeImage().
+// resize_col_sz x resize_row_sz RGB565, big-endian, with resizeImage().
 // Include after <uno_maestro_inferencing.h> and <Arduino_OV767X.h>; the sketch defines resize_col_sz and
 // resize_row_sz.
 #pragma once

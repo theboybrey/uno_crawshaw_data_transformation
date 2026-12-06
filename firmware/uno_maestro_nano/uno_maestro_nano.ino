@@ -5,11 +5,21 @@
 // reported as "wild". six_nine is reported as "6/9" (the model does not separate them).
 //
 // Pipeline per frame:
-//   camera 160x120 RGB565  ->  model input: resized to 128x96, centred in a black 128x128 frame
-//                              (Edge Impulse "fit-long", the resize mode the model was trained with)
-//                          ->  colour: white balance + HSV votes on the same 160x120 frame
-// The model input is computed on the fly from the camera buffer (no extra image copy), so RAM use is the
-// 38,400-byte frame plus the model's tensor arena.
+//   camera 128x96 RGB565 (the driver downsamples the full VGA sensor; the training frames were 160x120,
+//   which Edge Impulse's "fit-long" resize also turns into 128x96)
+//     -> model input: the frame centred in a black 128x128 image (fit-long padding), read on the fly
+//     -> colour: white balance + HSV votes on the same frame
+//
+// RAM: the model's tensor arena (179,968 bytes) did not fit in the heap next to a separate frame buffer
+// (largest free block 176,064 bytes, and the SDK also allocates a 4 KB page buffer during inference).
+// So the arena is one static block (ei_calloc / ei_free below hand it to the SDK, not zeroed) and the camera
+// frame lives INSIDE it, in the second half of the model's input tensor (arena offsets 24,576-49,152):
+//   - EON places the input tensor at arena offset 0 (49,152 bytes); all other planned tensors end at 131,072
+//     and persistent/scratch buffers are taken from the arena's end, so init does not touch the frame;
+//   - the SDK fills the input tensor front to back in pages of 1,024 pixels (3 bytes each), reading each page
+//     from the frame (2 bytes per pixel, image rows start at pixel 2,048) before writing it; the write
+//     position never reaches frame bytes not yet read (needs frame offset >= 17,408);
+//   - the colour detector and the 'p' dump run before run_classifier, while the frame is intact.
 //
 // Serial (115200): one "CARD:" line per frame. Send 'p' to print the next frame as hex (debugging),
 // 's' to stop / start.
@@ -18,20 +28,41 @@
 #include "ov7675_camera.h"
 #include "nano_colour.h"
 
-#define CAM_W 160
-#define CAM_H 120
+#define CAM_W 128
+#define CAM_H 96
 #define IN_W EI_CLASSIFIER_INPUT_WIDTH     // 128
 #define IN_H EI_CLASSIFIER_INPUT_HEIGHT    // 128
-#define FIT_H (CAM_H * IN_W / CAM_W)       // 96: 160x120 scaled to width 128
-#define PAD_Y ((IN_H - FIT_H) / 2)         // 16 black rows above and below
+#define PAD_Y ((IN_H - CAM_H) / 2)         // 16 black rows above and below
 #define MIN_CONFIDENCE 0.60f
+#define CAM_FPS 1                          // the driver reads pixels in a busy loop; faster rates corrupt the frame
 
 uint32_t resize_col_sz = CAM_W;            // used by OV7675::readFrame
 uint32_t resize_row_sz = CAM_H;
 
 static OV7675 Cam;
-static uint8_t frame[CAM_W * CAM_H * 2] __attribute__((aligned(4)));
 static bool running = true;
+
+// Tensor arena of the run 5 EON model (kTensorArenaSize with CMSIS-NN in tflite_learn_1184383_3_compiled.cpp).
+#define ARENA_BYTES 179968
+#define FRAME_OFFSET 24576                  // inside the input tensor, see the header comment
+// ei_aligned_calloc asks for ARENA_BYTES + 17 and aligns (block + 2) up to 16: the arena starts at block + 16.
+alignas(16) static uint8_t arena_block[ARENA_BYTES + 32];
+static uint8_t *const arena = arena_block + 16;
+static uint8_t *const frame = arena + FRAME_OFFSET;
+static_assert(FRAME_OFFSET + CAM_W * CAM_H * 2 <= IN_W * IN_H * 3, "frame must lie inside the input tensor");
+static_assert(FRAME_OFFSET >= 17408, "input fill would overwrite unread frame bytes");
+
+void *ei_calloc(size_t nitems, size_t size) {
+    size_t bytes = nitems * size;
+    if (bytes >= ARENA_BYTES && bytes <= sizeof(arena_block)) return arena_block;   // the tensor arena
+    if (bytes >= 100000) ei_printf("ERR: unexpected %u-byte allocation\r\n", (unsigned)bytes);
+    return calloc(nitems, size);
+}
+
+void ei_free(void *ptr) {
+    if (ptr == arena_block) return;
+    free(ptr);
+}
 
 static inline void px565(int x, int y, uint8_t *r, uint8_t *g, uint8_t *b) {
     const uint8_t *p = &frame[(y * CAM_W + x) * 2];
@@ -41,29 +72,12 @@ static inline void px565(int x, int y, uint8_t *r, uint8_t *g, uint8_t *b) {
     *b = (v & 0x1f) << 3;
 }
 
-// Model input pixel (ox, oy) of the 128x128 letterboxed image, bilinear sample of the camera frame.
+// Model input pixel (ox, oy) of the 128x128 letterboxed image: black padding rows, else the camera pixel.
 static uint32_t model_pixel(int ox, int oy) {
-    if (oy < PAD_Y || oy >= PAD_Y + FIT_H) return 0;
-    // source coordinate in 1/256 pixel: (o + 0.5) * scale - 0.5, scale = 160/128 = 1.25
-    int32_t sx = ((2 * ox + 1) * 256 * CAM_W / IN_W - 256) / 2;
-    int32_t sy = ((2 * (oy - PAD_Y) + 1) * 256 * CAM_H / FIT_H - 256) / 2;
-    if (sx < 0) sx = 0;
-    if (sy < 0) sy = 0;
-    int x0 = sx >> 8, y0 = sy >> 8, fx = sx & 255, fy = sy & 255;
-    int x1 = x0 + 1 < CAM_W ? x0 + 1 : x0, y1 = y0 + 1 < CAM_H ? y0 + 1 : y0;
-    uint8_t c[4][3];
-    px565(x0, y0, &c[0][0], &c[0][1], &c[0][2]);
-    px565(x1, y0, &c[1][0], &c[1][1], &c[1][2]);
-    px565(x0, y1, &c[2][0], &c[2][1], &c[2][2]);
-    px565(x1, y1, &c[3][0], &c[3][1], &c[3][2]);
-    uint32_t out = 0;
-    for (int k = 0; k < 3; k++) {
-        uint32_t top = c[0][k] * (256 - fx) + c[1][k] * fx;
-        uint32_t bot = c[2][k] * (256 - fx) + c[3][k] * fx;
-        uint32_t v = (top * (256 - fy) + bot * fy + 32768) >> 16;
-        out = (out << 8) | (v > 255 ? 255 : v);
-    }
-    return out;  // 0xRRGGBB, the packed format Edge Impulse image models expect
+    if (oy < PAD_Y || oy >= PAD_Y + CAM_H) return 0;
+    uint8_t r, g, b;
+    px565(ox, oy - PAD_Y, &r, &g, &b);
+    return ((uint32_t)r << 16) | ((uint32_t)g << 8) | b;  // 0xRRGGBB, as Edge Impulse image models expect
 }
 
 static int get_model_data(size_t offset, size_t length, float *out) {
@@ -72,6 +86,17 @@ static int get_model_data(size_t offset, size_t length, float *out) {
         out[i] = (float)model_pixel(ix % IN_W, ix / IN_W);
     }
     return 0;
+}
+
+// Largest block malloc can give right now (binary search), for checking the model arena fits.
+static size_t largest_free_block() {
+    size_t lo = 0, hi = 256 * 1024;
+    while (hi - lo > 64) {
+        size_t mid = (lo + hi) / 2;
+        void *p = malloc(mid);
+        if (p) { free(p); lo = mid; } else { hi = mid; }
+    }
+    return lo;
 }
 
 static bool is_black_card(const char *label) {
@@ -101,11 +126,13 @@ void setup() {
     while (!Serial && millis() - t0 < 5000) {}
     ei_printf("uno_maestro_nano: %d classes, input %dx%d, model run 5 (int8)\r\n",
               EI_CLASSIFIER_LABEL_COUNT, IN_W, IN_H);
-    if (!Cam.begin(QQVGA, RGB565, 1)) {
+    if (!Cam.begin(QQVGA, RGB565, CAM_FPS)) {
         ei_printf("ERR: camera init failed\r\n");
         while (true) delay(1000);
     }
-    ei_printf("camera ready (160x120 RGB565)\r\n");
+    ei_printf("camera ready (%dx%d RGB565)\r\n", CAM_W, CAM_H);
+    ei_printf("largest free heap block: %lu bytes (model arena needs %d)\r\n",
+              (unsigned long)largest_free_block(), 179968);
 }
 
 void loop() {
@@ -121,6 +148,12 @@ void loop() {
     Cam.readFrame(frame);
     t_cap = millis() - t_cap;
     if (dump) print_frame_hex();
+
+    // Colour first: run_classifier overwrites the frame (it lives inside the tensor arena).
+    uint32_t t_col = millis();
+    nano_colour::Debug dbg;
+    nano_colour::Colour colour = nano_colour::classify(px565, CAM_W, CAM_H, nano_colour::Params(), &dbg);
+    t_col = millis() - t_col;
 
     ei::signal_t signal;
     signal.total_length = IN_W * IN_H;
@@ -147,11 +180,6 @@ void loop() {
     }
     const char *symbol = result.classification[top[0]].label;
     float conf = result.classification[top[0]].value;
-
-    uint32_t t_col = millis();
-    nano_colour::Debug dbg;
-    nano_colour::Colour colour = nano_colour::classify(px565, CAM_W, CAM_H, nano_colour::Params(), &dbg);
-    t_col = millis() - t_col;
 
     const char *colour_name = is_black_card(symbol) ? "wild" : nano_colour::NAMES[colour];
     const char *shown = strcmp(symbol, "six_nine") ? symbol : "6/9";

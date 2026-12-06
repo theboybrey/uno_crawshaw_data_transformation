@@ -73,8 +73,8 @@ struct Debug {
 // get(x, y, &r, &g, &b) returns the pixel at column x, row y.
 template <typename Get>
 Colour classify(Get get, int width, int height, const Params &p = Params(), Debug *dbg = nullptr) {
-    // Scratch histograms are static (about 2.5 KB) so they do not use the stack.
-    static uint16_t hv[256], gbv[256], gbs[256], gbh[256];
+    // Scratch histograms (2 KB) on the stack: on the Nano static RAM is needed for the model's heap arena.
+    uint16_t hv[256], gbv[256], gbs[256], gbh[256];
 
     // --- 1. white balance reference -------------------------------------------------------------
     memset(hv, 0, sizeof(hv));
