@@ -4,8 +4,9 @@ First controlled training run in uno_maestro (1184383): Run H configuration, exp
 
   python tools/maestro_train.py configure   # create the image-classification impulse (Run H blocks), set DSP to RGB
   python tools/maestro_train.py features    # generate features, then check the included samples = train + validation
-  python tools/maestro_train.py train       # launch ONE training job, watch steps/epoch, stop on a validation mismatch
-  python tools/maestro_train.py results     # metrics, confusion matrix (must sum to 319), per-class report, RAM/flash
+  python tools/maestro_train.py train [run] [script]   # ONE training job (expert mode if a script is given);
+                                                      # watch steps/epoch, stop on a validation mismatch
+  python tools/maestro_train.py results [run]          # metrics, confusion (must sum to 319), per-class, RAM/flash
 
 Endpoints are the ones in Edge Impulse's API (SDK edgeimpulse_api 1.98.9): POST /impulse (createImpulse),
 POST /dsp/{dspId} (setDspConfig), POST /jobs/generate-features, GET /dsp/{dspId}/metadata,
@@ -26,8 +27,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import maestro_upload as M  # noqa: E402
 import maestro_apply_split as A  # noqa: E402
 
-OUT = ROOT / "reports" / "maestro_run1.json"
-LOG = ROOT / "reports" / "maestro_run1_train.log"
+RUN = sys.argv[2] if len(sys.argv) > 2 else "run1"
+SCRIPT = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+OUT = ROOT / "reports" / f"maestro_{RUN}.json"
+LOG = ROOT / "reports" / f"maestro_{RUN}_train.log"
 TARGET_MCU = "arduino-nano-33-ble"
 N_TRAIN, N_VAL, N_TEST = 2159, 319, 335
 
@@ -142,8 +145,22 @@ def cmd_train():
     jobs = M.api("GET", "/jobs").get("jobs", [])
     if any(not j.get("finished") for j in jobs):
         sys.exit("refusing: a job is already running")
-    r = M.api("POST", f"/jobs/train/keras/{learn}", TRAIN)
+    body = TRAIN
+    if SCRIPT:
+        # expert mode: store the script first, send only expert fields (visual fields make Edge Impulse
+        # regenerate the default script); EPOCHS is fixed inside the script.
+        script = SCRIPT.read_text()
+        M.api("POST", f"/training/keras/{learn}", {"mode": "expert", "script": script})
+        body = {"mode": "expert", "script": script, "autoClassWeights": True, "profileInt8": True,
+                "selectedModelType": "int8", "trainTestSplit": 0.2}
+    r = M.api("POST", f"/jobs/train/keras/{learn}", body)
     job = r["id"]
+    if SCRIPT:
+        stored = M.api("GET", f"/training/keras/{learn}")
+        if stored.get("mode") != "expert" or stored.get("script") != body["script"]:
+            M.api("POST", f"/jobs/{job}/cancel")
+            sys.exit("expert script was not kept by Edge Impulse; training job cancelled")
+        print("expert script stored and unchanged after launch", flush=True)
     print(f"training job {job} started; expecting {STEPS} steps per epoch (batch {TRAIN['batchSize']}, "
           f"{N_TRAIN} training samples)", flush=True)
     state = {"checked": False, "steps": None}
@@ -152,6 +169,12 @@ def cmd_train():
         if state["checked"]:
             return
         log = stdout(job)
+        v = re.search(r"Training on (\d+) inputs, validating on (\d+) inputs", log)
+        if v and (int(v.group(1)), int(v.group(2))) != (N_TRAIN, N_VAL):
+            state["checked"] = True
+            M.api("POST", f"/jobs/{job}/cancel")
+            print(f"training cancelled: log says {v.group(0)}", flush=True)
+            return
         m = re.search(r"Epoch 1/\d+\s*\n\s*(\d+)/(\d+)", log)
         if m:
             state["steps"] = int(m.group(2))
@@ -164,8 +187,11 @@ def cmd_train():
 
     st = wait(job, "train", poll=30, watch=watch)
     LOG.write_text(stdout(job, limit=5000))
+    v = re.search(r"Training on (\d+) inputs, validating on (\d+) inputs", LOG.read_text())
+    state["log_counts"] = v.group(0) if v else None
     rec = {"job": job, "status": {k: st.get(k) for k in ("finished", "finishedSuccessful", "created", "started")},
-           "steps_per_epoch": state["steps"], "expected_steps": STEPS, "train_body": TRAIN, "impulse": imp,
+           "steps_per_epoch": state["steps"], "expected_steps": STEPS, "log_counts": state.get("log_counts"),
+           "train_body": {k: v for k, v in body.items() if k != "script"}, "script": str(SCRIPT) if SCRIPT else None, "impulse": imp,
            "dsp_config": DSP_CONFIG}
     OUT.write_text(json.dumps(rec, indent=1))
     print(json.dumps({k: rec[k] for k in ("job", "status", "steps_per_epoch", "expected_steps")}))
