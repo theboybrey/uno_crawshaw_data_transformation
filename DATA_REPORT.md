@@ -628,5 +628,5 @@ New clean Edge Impulse project **uno-go (1183917)**; the old project (1182926) i
 - **Verification (`reports/maestro_upload_report.json`):**
   - 2,813 of 2,813 match on SHA-256, label, metadata, category and disabled state.
   - 0 failed, 0 skipped, 0 extra samples, 0 duplicate hashes.
-- **Leakage note for the split:** in the old standard-deck split, 56 of 67 training bursts also contained DEV or test photos.
+- **Leakage note for the split:** in the old standard-deck split, 56 of 67 bursts contained old test photos (60 contained DEV or test photos).
   The old 68 test photos are therefore near-duplicates of training photos, and are not an independent test.
