@@ -595,3 +595,38 @@ New clean Edge Impulse project **uno-go (1183917)**; the old project (1182926) i
   - nano_test is in the never-enable list of `tools/go_project.py`. History in `reports/nano_split.json`.
   - This split will be redone over all 15 symbols once the other 11 symbols are captured.
     nano_test has not been run on any model, so redoing it does not use the test.
+
+## 17. Migration of the personally collected originals to uno_maestro (2026-12-05)
+
+- **Target:** Edge Impulse project uno_maestro (1184383), key `EDG_UNO_MAESTRO_KEY` (sent only as a request header).
+  The project ID and name were re-checked right before the upload. It was empty (0 samples, no impulse).
+- **Uploaded: 2,813 original images, 18 classes** (`tools/maestro_upload.py`, manifest `reports/maestro_manifest.json`):
+
+  | source | images | from |
+  |---|---|---|
+  | own_standard_photos | 359 | `crop/orig/`: 233 training + 58 old DEV + 68 old test (standard deck) |
+  | unogo_photos | 2,132 | `go/unogo/`: 1,819 training + 313 dev_unogo |
+  | unogo_test_photos | 243 | `go/test_s2/`: test_unogo_s2, later DEV v2 |
+  | nano_cam | 79 | `go/nano_cam/`: Nano 33 BLE Sense captures |
+
+- **Excluded:** the 932 augmented copies, the synthetic composites and own_synth, and all public data
+  (Crawshaw, PDE3821, Hof University, Allal, Visual Interfaces, testing_autolabeling). The unusable SKIP photo was also left out.
+- **Labels:** kept as they were. plus_two (26), plus_four (12) and shuffle_hands (7) exist only in the standard deck,
+  and plus_one and wild_plus_two only in UNO Go!.
+- **Metadata on every sample:**
+  - `source`, `deck`, `previous_role`, `sha256`, original project and sample ID;
+  - `colour` and `card` where known;
+  - `capture_group` with `capture_group_quality`:
+    - card run (UNO Go!), burst (test photos, standard training photos), card (Nano);
+    - `inferred_from_id_order` for 56 old DEV photos;
+    - `unknown` for the 68 old test photos and 2 DEV photos, whose capture times were only in the unreachable project 1182926.
+  - Standard-deck colour comes from the checked colour labels of the byte-identical photos in the first project (337 of 359).
+    The 22 photos that already had labels there have no local colour record and were left without colour.
+- **Out of training until the split:** every sample is in the training category and **disabled**.
+  - Edge Impulse has no unassigned category.
+  - Its API documents disable as "excluded from the dataset". In uno-go, V1 trained on 233 steps per epoch, which matches its enabled samples only, not the thousands of disabled ones.
+- **Verification (`reports/maestro_upload_report.json`):**
+  - 2,813 of 2,813 match on SHA-256, label, metadata, category and disabled state.
+  - 0 failed, 0 skipped, 0 extra samples, 0 duplicate hashes.
+- **Leakage note for the split:** in the old standard-deck split, 56 of 67 training bursts also contained DEV or test photos.
+  The old 68 test photos are therefore near-duplicates of training photos, and are not an independent test.

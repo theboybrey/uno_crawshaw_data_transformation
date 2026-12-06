@@ -1,0 +1,100 @@
+{
+ "time": "2026-12-05 19:52:07",
+ "project": 1184383,
+ "name": "uno_maestro",
+ "manifest_rows": 2813,
+ "samples_in_project": 2813,
+ "verified_ok": 2813,
+ "problems": [],
+ "extra_samples": [],
+ "duplicate_hashes_in_project": [],
+ "category_disabled": {
+  "training/disabled": 2813
+ },
+ "by_source": {
+  "own_standard_photos": 359,
+  "unogo_photos": 2132,
+  "unogo_test_photos": 243,
+  "nano_cam": 79
+ },
+ "by_class": {
+  "eight": 190,
+  "five": 196,
+  "four": 187,
+  "nine": 203,
+  "one": 181,
+  "plus_four": 12,
+  "plus_one": 242,
+  "plus_two": 26,
+  "reverse": 193,
+  "seven": 222,
+  "shuffle_hands": 7,
+  "six": 232,
+  "skip": 186,
+  "three": 190,
+  "two": 192,
+  "wild_pick": 81,
+  "wild_plus_two": 64,
+  "zero": 209
+ },
+ "by_source_class": {
+  "nano_cam": {
+   "five": 21,
+   "nine": 18,
+   "six": 18,
+   "three": 22
+  },
+  "own_standard_photos": {
+   "eight": 26,
+   "five": 26,
+   "four": 26,
+   "nine": 23,
+   "one": 30,
+   "plus_four": 12,
+   "plus_two": 26,
+   "reverse": 25,
+   "seven": 27,
+   "shuffle_hands": 7,
+   "six": 22,
+   "skip": 27,
+   "three": 24,
+   "two": 22,
+   "wild_pick": 14,
+   "zero": 22
+  },
+  "unogo_photos": {
+   "eight": 144,
+   "five": 130,
+   "four": 143,
+   "nine": 144,
+   "one": 135,
+   "plus_one": 226,
+   "reverse": 152,
+   "seven": 177,
+   "six": 173,
+   "skip": 143,
+   "three": 124,
+   "two": 150,
+   "wild_pick": 61,
+   "wild_plus_two": 58,
+   "zero": 172
+  },
+  "unogo_test_photos": {
+   "eight": 20,
+   "five": 19,
+   "four": 18,
+   "nine": 18,
+   "one": 16,
+   "plus_one": 16,
+   "reverse": 16,
+   "seven": 18,
+   "six": 19,
+   "skip": 16,
+   "three": 20,
+   "two": 20,
+   "wild_pick": 6,
+   "wild_plus_two": 6,
+   "zero": 15
+  }
+ }
+}
