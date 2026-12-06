@@ -727,3 +727,39 @@ The latency estimate for V1 differs from U4's (693 ms) although the model and in
 - The 7,111 standard/public rotations are disabled again (`go_project.py disable aug_rot 'parent_source!=unogo_photos'`, logged), so the project data is V1's (9,714 enabled).
 - The trained model in Studio is still V2. V1 is Edge Impulse version 2.
 
+
+## uno_maestro run 1: Run H configuration on the personally collected data (2026-12-05)
+
+Project uno_maestro (1184383). Data: 2,813 personally collected originals, grouped split (DATA_REPORT section 18).
+Training 2,159; explicit validation set 319 (11 unseen UNO Go! cards + their Nano frames); test 335 disabled, not run.
+
+- **Impulse** (`tools/maestro_train.py`):
+  - input 128x128, fit-long, lanczos3;
+  - Image DSP, RGB (49,152 features);
+  - Transfer Learning (Images), 18 classes.
+- **Training (Run H):** MobileNetV1 0.25 (`transfer_mobilenetv1_a25_d100`), 256 neurons, dropout 0.3, 100 cycles + 10 fine-tuning epochs,
+  lr 0.001, batch 32, augmentation "all", auto class weights, int8 profiling. Edge Impulse fine-tunes "best model" at the end.
+- **Validation check:**
+  - the log says "Using explicit validation split OK" and "Training on 2159 inputs, validating on 319 inputs";
+  - 68 steps per epoch;
+  - both confusion matrices sum to 319.
+- **Job:** 57173999, finished successfully in 16 min. Log: `reports/maestro_run1_train.log`. Results: `reports/maestro_run1.json`.
+
+| | value |
+|---|---|
+| training accuracy | 97.6% at epoch 97 of 100; 85.1% at the last fine-tuning epoch |
+| validation accuracy float32 / int8 | **45.8% / 40.4%** |
+| validation loss float32 / int8 | 1.406 / 1.530 |
+| macro F1 (float32) | 0.386 |
+| int8 RAM / flash / latency (Nano 33 BLE, profiled separately) | 183,280 B / 357,456 B / 622 ms |
+
+- **Overfitting:**
+  - validation accuracy peaked at 50.2% at epoch 18;
+  - training accuracy rose to 97%;
+  - validation loss climbed from about 1.7 to about 2.9 before fine-tuning.
+- **Per class (int8 recall on validation):**
+  - reverse 95%, plus_one 96%, four 52%, seven 45%, zero 38%, nine 30%, eight 20%, five 12%, six 8%, skip 5%, three 0%.
+  - Most errors are predictions of **nine**: six → nine 46/52, skip → nine 19/21, three → nine 16/19, five → nine 14/24, eight → nine 12/20.
+- **Reading:** on unseen physical cards the model does not generalise. It falls back to "nine" for many digit-like cards.
+  The validation set measures unseen cards of the same deck, which is harder than the deployment case (the same cards in a new session).
+- **Not changed automatically.** The next experiment is the user's decision.

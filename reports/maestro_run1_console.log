@@ -1,0 +1,5 @@
+training job 57173999 started; expecting 68 steps per epoch (batch 32, 2159 training samples)
+epoch 1: 68 steps per epoch -> OK
+train job 57173999 finished ok=True after 970s
+{"job": 57173999, "status": {"finished": "2026-12-06T03:50:10.618Z", "finishedSuccessful": true, "created": "2026-12-06T03:34:15.707Z", "started": "2026-12-06T03:34:15.948Z"}, "steps_per_epoch": 68, "expected_steps": 68}
+exit 0
