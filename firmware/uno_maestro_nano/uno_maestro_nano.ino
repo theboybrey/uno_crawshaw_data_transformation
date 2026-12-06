@@ -27,6 +27,7 @@
 //   - the colour detector and the 'p' dump run before run_classifier, while the frame is intact.
 //
 // Serial (115200): one "CARD:" line per frame. Send 'p' to print the next frame as hex (debugging),
+// 'f' to run the network on the next frame even if the presence gate says no card (timing / debugging),
 // 's' to stop / start.
 #include <uno_maestro_inferencing.h>
 #include <Arduino_OV767X.h>
@@ -40,7 +41,7 @@
 #define IN_H EI_CLASSIFIER_INPUT_HEIGHT    // 128
 #define PAD_Y ((IN_H - CAM_H) / 2)         // 16 black rows above and below
 #define MIN_CONFIDENCE 0.60f
-#define CAM_FPS 1                          // the driver reads pixels in a busy loop; faster rates corrupt the frame
+#define CAM_FPS 1                          // the driver reads pixels in a busy loop: 5 fps corrupted the frame, 2 fps hung the board
 
 uint32_t resize_col_sz = CAM_W;            // used by OV7675::readFrame
 uint32_t resize_row_sz = CAM_H;
@@ -140,11 +141,12 @@ void setup() {
 }
 
 void loop() {
-    bool dump = false;
+    bool dump = false, force = false;
     while (Serial.available() > 0) {
         char c = Serial.read();
         if (c == 's') { running = !running; ei_printf(running ? "started\r\n" : "stopped\r\n"); }
         if (c == 'p') dump = true;
+        if (c == 'f') force = true;
     }
     if (!running) { delay(100); return; }
 
@@ -162,7 +164,7 @@ void loop() {
     bool present = nano_colour::card_present(px565, CAM_W, CAM_H, nano_colour::PresenceParams(), &gate_adj, &gate_edges);
     t_col = millis() - t_col;
 
-    if (!present) {   // no card in the centre: skip the network (saves ~1.2 s)
+    if (!present && !force) {   // no card in the centre: skip the network (saves ~1.2 s)
         ei_printf("CARD: none | gate adj %lu/100 edges %lu/260 | ms cap %lu col+gate %lu total %lu\r\n",
                   (unsigned long)gate_adj, (unsigned long)gate_edges, (unsigned long)t_cap, (unsigned long)t_col,
                   (unsigned long)(millis() - t_start));

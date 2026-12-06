@@ -847,3 +847,64 @@ Predictions: `reports/maestro_test_run5.json`.
   - The UNO Go! batch was used for model selection in the uno-go project (DEV v2) before this migration.
   - shuffle_hands and plus_four have no test samples.
   - Six and nine are scored as one class. The firmware must tell them apart (or the game treats them as one).
+
+## uno_maestro runs 6-7: no_card class (2026-12-06)
+
+- **Data:** 264 no_card images added with `tools/maestro_nocard.py` (list: `reports/maestro_nocard.csv`; uploaded ids:
+  `reports/maestro_nocard_uploaded.json`; `undo` disables them):
+  - 146 corner crops of personal training/validation photos (wood tables, dark cloth), filtered by card-pixel fraction
+    and checked by eye (24 crops showing card edges rejected);
+  - 112 DTD textures (local `textures/dtd`; 3 images with faces rejected). These are not personally collected,
+    so uno_maestro is no longer "own photos only"; they are tagged `source: nocard_dtd`;
+  - 6 frames of a wall from the Nano camera (training only).
+  - Split: 229 training, 35 validation, none in test. Training 2,388, validation 354 (log and confusion totals checked).
+- **Run 6** (`scripts_ei/maestro_r3.py`, the run 5 configuration, job 57195139):
+  - no_card 35/35;
+  - card classes 266/319 = 83.4% int8 (run 5: 289/319 = 90.6%), with more digit confusions (five <-> six_nine).
+    Validation accuracy was still rising at the last epoch. Not deployed.
+- **Run 7** (`scripts_ei/maestro_r7.py` = r3 with 60 fine-tuning epochs, job 57195567):
+
+| validation | float32 | int8 |
+|---|---|---|
+| all 354 | 94.6% | **94.1%** |
+| card classes (the 319 of runs 1-5) | 300/319 = 94.0% | **298/319 = 93.4%** |
+| no_card | 35/35 | 35/35 |
+| cards predicted no_card | 1 | 2 |
+
+- **Run 7 per class (int8):**
+  - perfect: three 19/19, four 21/21, plus_one 57/57, reverse 22/22, seven 22/22, skip 21/21;
+  - eight 19/20, zero 19/21, six_nine 89/92;
+  - **five 9/24** (→ six_nine 14).
+- **DEV v2 check (243 UNO Go! test-batch images, `tools/maestro_devv2.py`, `reports/maestro_devv2_run7.json`):**
+  - run 7: 199/243 = 81.9%; run 5 on the same images: 197/243. No drop. 3 cards predicted no_card.
+  - **Disclosure:** these images are part of the test set already run once on run 5. This is a second use of them,
+    run as the requested regression check. It is not a fresh held-out estimate.
+- **Deployed: run 7.** Arduino library, EON, int8, build job 57196416 (`reports/maestro_deploy_run7.json`).
+
+## Hardware metrics (official): run 7 on the Arduino Nano 33 BLE Sense + OV7675 (2026-12-06)
+
+Firmware: `firmware/uno_maestro_nano` (arduino:mbed_nano 4.6.0, `arduino-cli compile --fqbn arduino:mbed_nano:nano33ble`).
+
+| | value |
+|---|---|
+| Flash (whole sketch, from the build) | 483,136 B of 983,040 (49%) |
+| Static RAM (from the build) | 232,776 B of 262,144 (88%), including the model's 179,968 B tensor arena (static) |
+| Largest free heap block at run time | 20,736 B |
+| Edge Impulse estimate for the model alone (int8, EON) | 184,432 B RAM, 357,448 B flash, 1,121 ms |
+| **Measured: inference (neural network)** | **1,242 ms** (every frame) |
+| Measured: image DSP | 32 ms |
+| Measured: colour detector + presence gate | 163-178 ms |
+| Measured: camera capture (128x96, 1 fps) | 1,601-3,012 ms (1.6-1.7 s or 3.0 s, depending on where the frame period falls) |
+| **Measured: total per reading, card present (capture + gate + model)** | **3,156-4,502 ms** |
+| Measured: total per reading, no card (gate skips the model) | 1,774-3,186 ms |
+
+- **Source of the measurements:** the firmware's serial output (`ms cap … col+gate … dsp … nn … total …`), 40-60 s of
+  frames, network forced with the `f` command.
+- **Latency is above the 1 s target.** Measured inference (1.24 s) is slower than the Edge Impulse estimate. The camera
+  driver captures the full VGA sensor at 1 fps: 2 fps hung the board and 5 fps corrupted the frame.
+- **Memory layout:** the arena did not fit in the heap next to a frame buffer. The arena is now one static block, and the
+  camera frame sits inside the model's input tensor. `tools/maestro_deploy.py` re-checks that layout on every export.
+- **Behaviour on an empty view (a wall):**
+  - run 5 reported "three" at 0.92;
+  - with run 7 and the presence gate, every frame prints "CARD: none";
+  - when the network is forced on the same view, it reports no_card at 0.996.

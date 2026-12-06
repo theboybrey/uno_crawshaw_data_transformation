@@ -1,0 +1,1019 @@
+{
+ "run": "run7",
+ "model_created": "2026-12-06T22:37:06.130Z",
+ "classified": "2026-12-06 22:41:22 UTC",
+ "errors": 0,
+ "correct": 199,
+ "total": 243,
+ "accuracy": 0.8189300411522634,
+ "run5_same_images": {
+  "correct": 197,
+  "total": 243
+ },
+ "per_class": {
+  "eight": "10/20",
+  "five": "9/19",
+  "four": "15/18",
+  "nine": "17/18",
+  "one": "16/16",
+  "plus_one": "13/16",
+  "reverse": "15/16",
+  "seven": "16/18",
+  "six": "14/19",
+  "skip": "16/16",
+  "three": "19/20",
+  "two": "14/20",
+  "wild_pick": "6/6",
+  "wild_plus_two": "4/6",
+  "zero": "15/15"
+ },
+ "top_errors": [
+  "five -> six_nine: 9",
+  "eight -> three: 9",
+  "two -> three: 5",
+  "plus_one -> plus_two: 3",
+  "six -> five: 3",
+  "six -> skip: 2",
+  "wild_plus_two -> plus_four: 2",
+  "seven -> two: 2",
+  "four -> no_card: 2",
+  "four -> reverse: 1",
+  "two -> six_nine: 1",
+  "reverse -> no_card: 1"
+ ],
+ "predicted_no_card": 3,
+ "predictions": {
+  "3262029087": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262029086": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262029084": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262029081": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262029080": {
+   "label": "plus_one",
+   "pred": "plus_two"
+  },
+  "3262029079": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262029078": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262029077": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262029076": {
+   "label": "six",
+   "pred": "five"
+  },
+  "3262029075": {
+   "label": "six",
+   "pred": "five"
+  },
+  "3262029074": {
+   "label": "six",
+   "pred": "five"
+  },
+  "3262029073": {
+   "label": "six",
+   "pred": "skip"
+  },
+  "3262029072": {
+   "label": "two",
+   "pred": "three"
+  },
+  "3262029071": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262029070": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262029069": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262029068": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262029067": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262029066": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262029065": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262029064": {
+   "label": "five",
+   "pred": "six_nine"
+  },
+  "3262029063": {
+   "label": "five",
+   "pred": "five"
+  },
+  "3262029062": {
+   "label": "five",
+   "pred": "five"
+  },
+  "3262029061": {
+   "label": "five",
+   "pred": "six_nine"
+  },
+  "3262029060": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262029059": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262029058": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262029057": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262029056": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262029055": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262029054": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262029053": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262029052": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262029051": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262029050": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262029049": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262029048": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262029047": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262029046": {
+   "label": "four",
+   "pred": "reverse"
+  },
+  "3262029045": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262029044": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262029043": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262029042": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262029041": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262029040": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262029039": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262029038": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262029037": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262029036": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262029035": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262029034": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262029033": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262029032": {
+   "label": "eight",
+   "pred": "three"
+  },
+  "3262029031": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262029030": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262029029": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262029028": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262029027": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262029026": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262029025": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262029024": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262029023": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262029022": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262029021": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262029020": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262029019": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262029018": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262029017": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262029016": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262029015": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262029014": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262029013": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262029012": {
+   "label": "five",
+   "pred": "five"
+  },
+  "3262029011": {
+   "label": "five",
+   "pred": "five"
+  },
+  "3262029010": {
+   "label": "five",
+   "pred": "five"
+  },
+  "3262029009": {
+   "label": "five",
+   "pred": "six_nine"
+  },
+  "3262029008": {
+   "label": "eight",
+   "pred": "three"
+  },
+  "3262029007": {
+   "label": "eight",
+   "pred": "three"
+  },
+  "3262029006": {
+   "label": "eight",
+   "pred": "three"
+  },
+  "3262029005": {
+   "label": "eight",
+   "pred": "three"
+  },
+  "3262029004": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262029003": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262029002": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262029001": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262029000": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028999": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028998": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262028997": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028996": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028995": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028994": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262028993": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028992": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262028991": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028990": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028989": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028988": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028987": {
+   "label": "two",
+   "pred": "three"
+  },
+  "3262028986": {
+   "label": "two",
+   "pred": "three"
+  },
+  "3262028985": {
+   "label": "two",
+   "pred": "six_nine"
+  },
+  "3262028984": {
+   "label": "two",
+   "pred": "three"
+  },
+  "3262028983": {
+   "label": "plus_one",
+   "pred": "plus_two"
+  },
+  "3262028982": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028981": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028980": {
+   "label": "plus_one",
+   "pred": "plus_two"
+  },
+  "3262028979": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028978": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028977": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028976": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028975": {
+   "label": "wild_plus_two",
+   "pred": "plus_four"
+  },
+  "3262028974": {
+   "label": "wild_plus_two",
+   "pred": "wild_plus_two"
+  },
+  "3262028973": {
+   "label": "wild_plus_two",
+   "pred": "wild_plus_two"
+  },
+  "3262028972": {
+   "label": "wild_plus_two",
+   "pred": "wild_plus_two"
+  },
+  "3262028971": {
+   "label": "wild_plus_two",
+   "pred": "wild_plus_two"
+  },
+  "3262028970": {
+   "label": "wild_plus_two",
+   "pred": "plus_four"
+  },
+  "3262028969": {
+   "label": "wild_pick",
+   "pred": "wild_pick"
+  },
+  "3262028968": {
+   "label": "wild_pick",
+   "pred": "wild_pick"
+  },
+  "3262028967": {
+   "label": "wild_pick",
+   "pred": "wild_pick"
+  },
+  "3262028966": {
+   "label": "wild_pick",
+   "pred": "wild_pick"
+  },
+  "3262028965": {
+   "label": "wild_pick",
+   "pred": "wild_pick"
+  },
+  "3262028964": {
+   "label": "wild_pick",
+   "pred": "wild_pick"
+  },
+  "3262028963": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028962": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028961": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028960": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028959": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028958": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028957": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262028956": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262028955": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262028954": {
+   "label": "reverse",
+   "pred": "no_card"
+  },
+  "3262028953": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028952": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028951": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028950": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262028949": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262028948": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262028947": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262028946": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028945": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028944": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028943": {
+   "label": "nine",
+   "pred": "skip"
+  },
+  "3262028942": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028941": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028940": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028939": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028938": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028937": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028936": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028935": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028934": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028933": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028932": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028931": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262028930": {
+   "label": "eight",
+   "pred": "six_nine"
+  },
+  "3262028929": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262028928": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262028927": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262028926": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262028925": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262028924": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262028923": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262028922": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262028921": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262028920": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262028919": {
+   "label": "six",
+   "pred": "skip"
+  },
+  "3262028918": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262028917": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262028916": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262028915": {
+   "label": "six",
+   "pred": "six_nine"
+  },
+  "3262028914": {
+   "label": "seven",
+   "pred": "two"
+  },
+  "3262028913": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028912": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028911": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028910": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028909": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028908": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028907": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028906": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028905": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028904": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028903": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028902": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028901": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028900": {
+   "label": "three",
+   "pred": "skip"
+  },
+  "3262028899": {
+   "label": "five",
+   "pred": "three"
+  },
+  "3262028898": {
+   "label": "five",
+   "pred": "five"
+  },
+  "3262028897": {
+   "label": "five",
+   "pred": "six_nine"
+  },
+  "3262028896": {
+   "label": "five",
+   "pred": "six_nine"
+  },
+  "3262028895": {
+   "label": "five",
+   "pred": "five"
+  },
+  "3262028894": {
+   "label": "five",
+   "pred": "five"
+  },
+  "3262028893": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262028892": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262028891": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262028890": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262028889": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028888": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028887": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028886": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028885": {
+   "label": "nine",
+   "pred": "six_nine"
+  },
+  "3262028884": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028883": {
+   "label": "zero",
+   "pred": "zero"
+  },
+  "3262028882": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028881": {
+   "label": "plus_one",
+   "pred": "plus_one"
+  },
+  "3262028880": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028879": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028878": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028877": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262028876": {
+   "label": "one",
+   "pred": "one"
+  },
+  "3262028875": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262028874": {
+   "label": "seven",
+   "pred": "seven"
+  },
+  "3262028873": {
+   "label": "seven",
+   "pred": "two"
+  },
+  "3262028872": {
+   "label": "reverse",
+   "pred": "reverse"
+  },
+  "3262028871": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028199": {
+   "label": "skip",
+   "pred": "skip"
+  },
+  "3262028198": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262028197": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262028196": {
+   "label": "four",
+   "pred": "four"
+  },
+  "3262028195": {
+   "label": "four",
+   "pred": "no_card"
+  },
+  "3262028194": {
+   "label": "four",
+   "pred": "no_card"
+  },
+  "3262028193": {
+   "label": "two",
+   "pred": "three"
+  },
+  "3262028192": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028191": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028190": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028189": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028188": {
+   "label": "two",
+   "pred": "two"
+  },
+  "3262028187": {
+   "label": "five",
+   "pred": "six_nine"
+  },
+  "3262028186": {
+   "label": "five",
+   "pred": "six_nine"
+  },
+  "3262028185": {
+   "label": "five",
+   "pred": "five"
+  },
+  "3262028184": {
+   "label": "five",
+   "pred": "six_nine"
+  },
+  "3262028183": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028182": {
+   "label": "five",
+   "pred": "six_nine"
+  },
+  "3262028181": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028180": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028179": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028178": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028177": {
+   "label": "three",
+   "pred": "three"
+  },
+  "3262028176": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262028175": {
+   "label": "eight",
+   "pred": "three"
+  },
+  "3262028174": {
+   "label": "eight",
+   "pred": "eight"
+  },
+  "3262028173": {
+   "label": "eight",
+   "pred": "three"
+  },
+  "3262028172": {
+   "label": "eight",
+   "pred": "three"
+  },
+  "3262028171": {
+   "label": "eight",
+   "pred": "three"
+  }
+ }
+}
