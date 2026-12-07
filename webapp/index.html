@@ -7,60 +7,58 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a friendly table-side helper, quick to read mid-game.
-   IDEA: the game table itself: the discard pile on the left, the card from your hand on the right.
-   PICTURE: two big card slots that become your photos, with the answer stamped underneath.
-   COLOUR and TYPE: UNO red as the table, white cards, the four card colours as accents only; Rubik.
-   LAYOUT: one column, phone first: title, the two slots, the verdict, then fixes and details. */
+/* VOICE: a friendly table-side helper, read at a glance mid-game.
+   IDEA: the camera is the table: show the pile card, lock it, then hold up cards from your hand.
+   PICTURE: the live camera view with a card outline, the reading stamped on it.
+   COLOUR and TYPE: UNO red table, white cards, the four card colours as accents; Rubik.
+   LAYOUT: one column, phone first: camera, then the pile and what you can play, then the verdict. */
 :root{color-scheme:light dark;--bg:light-dark(#d7261e,#3a0c0a);--ink:#fff;--card:#fff;--cink:#1b1b1b;--muted:light-dark(#ffe2df,#e9b8b4);
   --red:#e3261e;--yellow:#f7c600;--green:#1f9a4a;--blue:#1e64c8;--black:#1b1b1b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-main{max-width:640px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 48px}
-h1{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0 0 4px;font-weight:800;text-wrap:balance}
-#status{color:var(--muted);margin:0 0 18px;font-size:15px}
-.table{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-.slot{display:flex;flex-direction:column;gap:8px}
-.slot h2{font-size:16px;font-weight:700;margin:0}
-.pick{position:relative;display:block;aspect-ratio:2/3;border-radius:16px;background:rgba(0,0,0,.18);border:3px dashed rgba(255,255,255,.6);
-  cursor:pointer;overflow:hidden;transition:transform .15s}
-.pick:active{transform:scale(.98)}
-.pick:focus-within{outline:3px solid #fff;outline-offset:3px}
-.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.pick img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.pick .hint{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:12px;font-weight:500;pointer-events:none}
-.pick.has{border:6px solid var(--card);box-shadow:0 10px 24px rgba(0,0,0,.35)}
-.pick.has .hint{display:none}
-.read{background:var(--card);color:var(--cink);border-radius:12px;padding:8px 10px;min-height:64px}
-.read b{display:flex;align-items:center;gap:8px;font-size:18px}
-.read small{display:block;color:#555;font-size:13px}
+main{max-width:560px;margin:0 auto;padding:clamp(14px,4vw,32px) max(4vw,12px) 40px}
+h1{font-size:clamp(28px,7vw,40px);line-height:1.05;margin:0 0 2px;font-weight:800}
+#status{color:var(--muted);margin:0 0 12px;font-size:14px}
+.view{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#000;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.guide{position:absolute;left:50%;top:50%;width:62%;aspect-ratio:2/3;transform:translate(-50%,-52%);border:3px dashed rgba(255,255,255,.75);border-radius:18px;pointer-events:none}
+.guide.steady{border-style:solid;border-color:#fff}
+.chip{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,255,255,.95);color:var(--cink);border-radius:14px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.chip b{font-size:19px}.chip small{margin-left:auto;color:#555;font-size:13px;white-space:nowrap}
+.step{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);border-radius:10px;padding:4px 10px;font-weight:500;font-size:14px}
+.nocam{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;gap:12px}
 .dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid #0002}
-.fix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
-select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;padding:0 8px;background:var(--card);color:var(--cink);width:100%}
-#named{margin-top:16px;display:none}
-#named p{margin:0 0 8px;font-weight:500}
-.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.cols button{min-height:48px;border-radius:12px;border:3px solid transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.panel{margin-top:14px;background:rgba(0,0,0,.2);border-radius:18px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.mini{width:76px;aspect-ratio:2/3;border-radius:10px;border:5px solid #fff;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;text-align:center;line-height:1.05;padding:4px;box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.mini.yellow{color:#1b1b1b}
+.panel h2{font-size:17px;margin:0 0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;padding:0;list-style:none}
+.opts li{background:#fff;color:var(--cink);border-radius:999px;padding:5px 12px;font-weight:500;display:flex;align-items:center;gap:6px}
+.draw{margin:0;font-size:15px;color:var(--muted)}
+.fix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-top:8px}
+select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;padding:0 8px;background:#fff;color:var(--cink);width:100%}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.cols button{min-height:44px;border-radius:10px;border:3px solid transparent;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .cols button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #0005}
-.cols button:focus-visible,.acts button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#verdict{margin-top:18px;border-radius:18px;padding:18px;background:rgba(0,0,0,.22);min-height:96px}
-#verdict .big{font-size:clamp(34px,9vw,48px);font-weight:800;line-height:1.05}
+#verdict{margin-top:14px;border-radius:18px;padding:16px;background:rgba(0,0,0,.22)}
+#verdict .big{font-size:clamp(30px,8vw,44px);font-weight:800;line-height:1.05}
 #verdict .why{font-size:17px;margin-top:4px}
-#verdict.yes{background:var(--card);color:var(--green)}#verdict.yes .why{color:var(--cink)}
+#verdict.yes{background:#fff;color:var(--green)}#verdict.yes .why{color:var(--cink)}
 #verdict.no{background:var(--black);color:#fff}
 #verdict.maybe{background:var(--yellow);color:var(--cink)}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.acts button{min-height:46px;padding:0 16px;border-radius:12px;border:0;font:inherit;font-weight:700;cursor:pointer;background:var(--card);color:var(--cink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts button,.nocam label{min-height:48px;padding:0 18px;border-radius:12px;border:0;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--cink);display:inline-grid;place-items:center}
 .acts button.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7)}
-.acts button:disabled{opacity:.45;cursor:default}
-details{margin-top:22px;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 14px}
-summary{cursor:pointer;font-weight:700;min-height:32px}
-details table{width:100%;border-collapse:collapse;font-size:14px}
+.acts button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+details{margin-top:18px;background:rgba(0,0,0,.18);border-radius:14px;padding:10px 14px;font-size:14px}
+summary{cursor:pointer;font-weight:700;min-height:32px;font-size:16px}
+details table{width:100%;border-collapse:collapse}
 details td{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.15)}
 details td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.note{color:var(--muted);font-size:14px;margin-top:18px}
-@media(prefers-reduced-motion:reduce){.pick{transition:none}}
+.note{color:var(--muted);font-size:14px;margin-top:16px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -68,200 +66,193 @@ details td:last-child{text-align:right;font-variant-numeric:tabular-nums}
   <h1>What can I play?</h1>
   <p id="status">Loading the card model…</p>
 
-  <div class="table">
-    <section class="slot" id="s-pile">
-      <h2>Pile card</h2>
-      <label class="pick"><input type="file" accept="image/*" capture="environment" aria-label="Photo of the pile card" disabled><span class="hint">Tap to photograph the top card of the pile</span></label>
-      <div class="read">—</div>
-      <div class="fix"></div>
-    </section>
-    <section class="slot" id="s-hand">
-      <h2>Your card</h2>
-      <label class="pick"><input type="file" accept="image/*" capture="environment" aria-label="Photo of the card from your hand" disabled><span class="hint">Tap to photograph a card from your hand</span></label>
-      <div class="read">—</div>
-      <div class="fix"></div>
-    </section>
+  <div class="view">
+    <video id="video" playsinline muted autoplay></video>
+    <div class="guide" id="guide"></div>
+    <div class="step" id="step">1 · Show the pile card</div>
+    <div class="chip"><span class="dot" id="chipdot"></span><b id="chiptext">Starting camera…</b><small id="chipnote"></small></div>
+    <div class="nocam" id="nocam"><p id="nocamtext">The camera isn't available here.</p><label>Take a photo instead<input type="file" accept="image/*" capture="environment" id="photo" hidden></label></div>
   </div>
-
-  <div id="named">
-    <p>The pile is a wild card. Which colour was called?</p>
-    <div class="cols" id="colbtns"></div>
-  </div>
-
-  <div id="verdict" aria-live="polite"><div class="big">Take two photos</div><div class="why">First the top card of the pile, then the card you want to play. Fill the frame with the card.</div></div>
 
   <div class="acts">
-    <button id="played" disabled>I played it: make it the pile</button>
-    <button id="clear" class="ghost">Start again</button>
+    <button id="lock" disabled>Lock as pile card</button>
+    <button id="played" disabled hidden>I played it</button>
+    <button id="repile" class="ghost" hidden>Change pile card</button>
   </div>
 
-  <details>
-    <summary>What the model saw</summary>
-    <div id="raw"><p>No photos yet.</p></div>
-  </details>
+  <section class="panel" id="pilepanel" hidden>
+    <div class="mini" id="mini"></div>
+    <div>
+      <h2 id="pilename"></h2>
+      <ul class="opts" id="opts"></ul>
+      <p class="draw" id="drawnote">None of these in your hand? Draw a card.</p>
+      <div class="cols" id="colbtns" hidden></div>
+      <div class="fix" id="fix"></div>
+    </div>
+  </section>
 
-  <p class="note">The symbol comes from the uno_maestro model (run 7), running in your phone's browser; the colour comes from a separate colour detector tuned on phone photos of the deck. The model treats 6 and 9 as one class, so pick which one under the card. If a reading is wrong, fix it with the menus under the card; the answer updates.</p>
+  <div id="verdict" aria-live="polite"><div class="big">Show the pile card</div><div class="why">Hold the top card of the pile inside the outline. When the reading is steady, tap “Lock as pile card”.</div></div>
+
+  <details>
+    <summary>What the model sees</summary>
+    <div id="raw"><p>Nothing yet.</p></div>
+  </details>
+  <p class="note">The symbol comes from the uno_maestro model (run 7), running on this phone; the colour comes from a colour detector tuned on phone photos of the deck. Nothing is uploaded. The model can't tell 6 from 9: fix the pile card with the menus if it matters.</p>
 </main>
 
 <script src="uno.js"></script>
 <script>
 {
 const NAMES={zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',nine:'9',six_nine:'6 or 9',seven:'7',eight:'8',
-  plus_one:'+1',plus_two:'+2',reverse:'Reverse',skip:'Skip',plus_four:'Wild +4',wild_plus_two:'Wild +2',shuffle_hands:'Wild shuffle hands',wild_pick:'Wild'};
-const SYMBOLS=Object.keys(NAMES);
-const COLS=['red','yellow','green','blue'];
-const MIN_CONF=0.6;
-const $=s=>document.querySelector(s);
-const status=$('#status');
-const state={pile:null,hand:null,named:null,clf:null};
+  plus_one:'+1',plus_two:'+2',reverse:'Reverse',skip:'Skip',plus_four:'Wild +4',wild_plus_two:'Wild +2',shuffle_hands:'Wild shuffle',wild_pick:'Wild'};
+const SYMBOLS=Object.keys(NAMES), COLS=['red','yellow','green','blue'];
+const MIN_CONF=0.6, WINDOW=6, NEED=4, GAP_MS=60;
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status=$('#status'), video=$('#video');
+const st={clf:null,mode:'pile',pile:null,named:null,recent:[],steady:null,last:null,fps:0};
 
-// --- model loading: fetch the .wasm with progress, then start the Emscripten runtime from those bytes
+// ---------- model
 async function loadModel(){
   const r=await fetch('edge-impulse-standalone.wasm');
   if(!r.ok) throw new Error('model file: HTTP '+r.status);
-  const total=+r.headers.get('Content-Length')||0, reader=r.body.getReader(), parts=[];let got=0;
-  for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);got+=value.length;
+  const total=+r.headers.get('Content-Length')||0, rd=r.body.getReader(), parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
     status.textContent='Loading the card model… '+(got/1048576).toFixed(1)+(total?' of '+(total/1048576).toFixed(1):'')+' MB';}
   const bin=new Uint8Array(got);let o=0;for(const p of parts){bin.set(p,o);o+=p.length;}
   window.Module={wasmBinary:bin.buffer};
-  await addScript('edge-impulse-standalone.js');
-  await addScript('run-impulse.js');
-  const clf=new EdgeImpulseClassifier();
-  await clf.init();
-  return clf;
+  await addScript('edge-impulse-standalone.js');await addScript('run-impulse.js');
+  const clf=new EdgeImpulseClassifier();await clf.init();return clf;
 }
-function addScript(src){return new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>fail(new Error('could not load '+src));document.body.appendChild(s);});}
+function addScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('could not load '+src));document.body.appendChild(s);});}
 
-// --- image helpers
-async function bitmap(file){
-  try{return await createImageBitmap(file,{imageOrientation:'from-image'});}
-  catch(e){const url=URL.createObjectURL(file);const im=new Image();im.src=url;await im.decode();return im;}
+// ---------- image helpers: the model sees what the 3:4 viewer shows
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';return [c,x];}
+const [cMid,xMid]=canvas(240,320),[c128,x128]=canvas(128,128);
+function grab(src,sw,sh){
+  // centre 3:4 crop of the source, the region the viewer shows (object-fit: cover)
+  let cw=sw,ch=sh;if(sw/sh>3/4)cw=sh*3/4;else ch=sw*4/3;
+  xMid.drawImage(src,(sw-cw)/2,(sh-ch)/2,cw,ch,0,0,240,320);
+  const colPx=xMid.getImageData(0,0,240,320).data;
+  x128.fillStyle='#000';x128.fillRect(0,0,128,128);x128.drawImage(cMid,16,0,96,128);  // letterbox, as in training
+  return {feats:Uno.features128(x128.getImageData(0,0,128,128).data,4),colPx};
 }
-function sizeOf(src){return [src.naturalWidth||src.width,src.naturalHeight||src.height];}
-// shrink by halves first so a 4000 px photo doesn't alias when drawn at 128 px
-function shrink(src,long){
-  let [w,h]=sizeOf(src),cur=src;
-  while(Math.max(w,h)/2>=long*1.5){w=Math.round(w/2);h=Math.round(h/2);const c=new OffscreenOrCanvas(w,h);c.ctx.drawImage(cur,0,0,w,h);cur=c.el;}
-  return cur;
-}
-function OffscreenOrCanvas(w,h){const el=document.createElement('canvas');el.width=w;el.height=h;this.el=el;this.ctx=el.getContext('2d',{willReadFrequently:true});this.ctx.imageSmoothingQuality='high';}
-function letterbox128(src){
-  const s=shrink(src,128),[w,h]=sizeOf(s),k=128/Math.max(w,h),nw=Math.max(1,Math.round(w*k)),nh=Math.max(1,Math.round(h*k));
-  const c=new OffscreenOrCanvas(128,128);c.ctx.fillStyle='#000';c.ctx.fillRect(0,0,128,128);
-  c.ctx.drawImage(s,Math.floor((128-nw)/2),Math.floor((128-nh)/2),nw,nh);
-  return c.ctx.getImageData(0,0,128,128).data;
-}
-function work320(src){
-  const s=shrink(src,320),[w,h]=sizeOf(s),k=Math.min(1,320/Math.max(w,h)),nw=Math.max(1,Math.round(w*k)),nh=Math.max(1,Math.round(h*k));
-  const c=new OffscreenOrCanvas(nw,nh);c.ctx.drawImage(s,0,0,nw,nh);
-  return {px:c.ctx.getImageData(0,0,nw,nh).data,w:nw,h:nh};
-}
-
-// --- reading one card photo
-async function readCard(file){
-  const t0=performance.now(),bm=await bitmap(file);
-  const feats=Uno.features128(letterbox128(bm),4);
-  const t1=performance.now();
-  const res=state.clf.classify(feats).results.slice().sort((a,b)=>b.value-a.value);
-  const t2=performance.now();
-  const p=work320(bm),col=Uno.classifyColour(p.px,p.w,p.h,4);
-  const t3=performance.now();
-  const top=res[0],wild=!!Uno.WILD[top.label];
+function read(src,sw,sh){
+  const t0=performance.now(),g=grab(src,sw,sh),t1=performance.now();
+  const res=st.clf.classify(g.feats).results.slice().sort((a,b)=>b.value-a.value),t2=performance.now();
+  const col=Uno.classifyColour(g.colPx,240,320,4),top=res[0],wild=!!Uno.WILD[top.label];
   return {label:top.label,conf:top.value,top:res.slice(0,3),wild,symbol:top.label,
-    colour:wild?null:(col.colour==='black'?null:col.colour),colourSeen:col.colour,votes:col.votes,coloured:col.coloured,sampled:col.sampled,
-    ms:{prep:t1-t0,model:t2-t1,colour:t3-t2}};
+    colour:wild?null:(col.colour==='black'?null:col.colour),colourSeen:col.colour,votes:col.votes,
+    ms:{prep:t1-t0,model:t2-t1,colour:performance.now()-t2}};
 }
+const keyOf=r=>r.conf<MIN_CONF?'unsure':r.label==='no_card'?'none':r.label+'|'+(r.colour||'');
 
-// --- rendering
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function cardName(c){return c.wild?NAMES[c.symbol]:((c.colour||'?')+' '+NAMES[c.symbol]);}
-function renderSlot(key){
-  const c=state[key],box=$('#s-'+key),read=box.querySelector('.read'),fix=box.querySelector('.fix');
-  if(!c){read.textContent='—';fix.innerHTML='';return;}
-  if(c.label==='no_card'&&!c.fixed){
-    read.innerHTML='<b>No card seen</b><small>Retake with the card filling the frame ('+Math.round(c.conf*100)+'% sure)</small>';
-  }else{
-    const dot=c.wild?'var(--black)':(c.colour?'var(--'+c.colour+')':'transparent');
-    const note=c.fixed?'set by you':(c.conf<MIN_CONF?'not sure, check it':Math.round(c.conf*100)+'% sure')+(!c.wild&&!c.colour?' · colour unclear, pick it':'');
-    read.innerHTML='<b><span class="dot" style="background:'+dot+'"></span>'+esc(cardName(c))+'</b><small>'+esc(note)+'</small>';
+// ---------- live loop
+let lastT=0;
+async function loop(){
+  if(!document.hidden&&video.readyState>=2&&video.videoWidth){
+    const r=read(video,video.videoWidth,video.videoHeight);feed(r);
+    const now=performance.now();if(lastT)st.fps=st.fps*0.8+0.2*(1000/(now-lastT));lastT=now;
   }
-  const symOpts=SYMBOLS.filter(s=>s!=='six_nine'||c.symbol==='six_nine').map(s=>'<option value="'+s+'"'+(s===c.symbol?' selected':'')+'>'+esc(NAMES[s])+'</option>').join('');
-  const colOpts=['<option value="">colour?</option>'].concat(COLS.map(k=>'<option value="'+k+'"'+(k===c.colour?' selected':'')+'>'+k+'</option>')).join('');
-  fix.innerHTML='<select aria-label="Symbol" data-k="symbol">'+(c.label==='no_card'&&!c.fixed?'<option value="">symbol?</option>':'')+symOpts+'</select>'+
-    '<select aria-label="Colour" data-k="colour"'+(c.wild?' disabled':'')+'>'+(c.wild?'<option>wild</option>':colOpts)+'</select>';
-  fix.querySelectorAll('select').forEach(sel=>sel.addEventListener('change',()=>{
-    if(!sel.value)return;
-    if(sel.dataset.k==='symbol'){c.symbol=sel.value;c.wild=!!Uno.WILD[sel.value];if(c.wild)c.colour=null;}
-    else c.colour=sel.value;
-    c.fixed=true;update();
-  }));
+  setTimeout(()=>requestAnimationFrame(loop),GAP_MS);
 }
-function renderRaw(){
-  const rows=[['pile',state.pile],['hand',state.hand]].filter(r=>r[1]).map(([k,c])=>
-    '<p><b>'+(k==='pile'?'Pile card':'Your card')+'</b></p><table>'+
-    c.top.map(t=>'<tr><td>'+esc(NAMES[t.label]||t.label)+'</td><td>'+(t.value*100).toFixed(1)+'%</td></tr>').join('')+
-    '<tr><td>colour detector</td><td>'+esc(c.colourSeen)+' ('+c.votes.join(' / ')+' votes r/y/g/b, '+c.coloured+' of '+c.sampled+' pixels coloured)</td></tr>'+
-    '<tr><td>time</td><td>'+Math.round(c.ms.prep)+' + '+Math.round(c.ms.model)+' + '+Math.round(c.ms.colour)+' ms (photo, model, colour)</td></tr></table>');
-  $('#raw').innerHTML=rows.join('')||'<p>No photos yet.</p>';
+function feed(r){
+  st.last=r;st.recent.push(keyOf(r));if(st.recent.length>WINDOW)st.recent.shift();
+  const k=keyOf(r),n=st.recent.filter(x=>x===k).length;
+  st.steady=(k!=='unsure'&&n>=NEED)?r:null;
+  render();
 }
-function setVerdict(cls,big,why){const v=$('#verdict');v.className=cls;v.innerHTML='<div class="big">'+esc(big)+'</div><div class="why">'+esc(why)+'</div>';}
-const usable=c=>c&&(c.label!=='no_card'||c.fixed);
-function decide(){
-  const p=state.pile,h=state.hand;
-  if(!usable(p))return setVerdict('',p?'Pile: no card seen':'Photograph the pile card',p?'Retake the pile photo, or pick its symbol and colour under it.':'Tap the left slot to photograph the top card of the pile.');
-  if(p.wild&&!state.named&&!h)return setVerdict('','Pile: '+cardName(p),'Pick the colour that was called, then photograph a card from your hand.');
-  if(!p.wild&&!p.colour)return setVerdict('maybe','Pick the pile colour','The colour of the pile card is unclear. Choose it under the card.');
-  if(!h){
-    const any=p.wild?(state.named?'any '+state.named+' card or a wild card':'any card (no colour called yet)'):'any '+p.colour+' card, any '+NAMES[p.symbol]+', or a wild card';
-    return setVerdict('','Pile: '+cardName(p),'You can play '+any+'. Now photograph a card from your hand.');}
-  if(!usable(h))return setVerdict('','Your card: none seen','Retake the photo with the card filling the frame.');
-  if(!h.wild&&!h.colour)return setVerdict('maybe','Pick your card\'s colour','The colour of your card is unclear. Choose it under the card.');
-  const sixNine=s=>s==='six'||s==='nine'||s==='six_nine';
-  if(!p.wild&&h.colour!==p.colour&&sixNine(p.symbol)&&sixNine(h.symbol)&&(p.symbol==='six_nine'||h.symbol==='six_nine'))
-    return setVerdict('maybe','Is it a 6 or a 9?','Colours differ, so it depends on the number. The model can\'t tell 6 from 9: pick 6 or 9 under the card.');
-  const v=Uno.canPlay({wild:p.wild,colour:p.colour,symbol:p.symbol},state.named,{wild:h.wild,colour:h.colour,symbol:h.symbol});
-  setVerdict(v.ok?'yes':'no',v.ok?'Yes, play the '+cardName(h):'No, keep the '+cardName(h),v.why.charAt(0).toUpperCase()+v.why.slice(1)+'.');
+async function startCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)
+    return noCamera(window.isSecureContext?'This browser has no camera access.':'Live camera needs an https:// address.');
+  try{
+    video.srcObject=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}});
+    await video.play();loop();
+  }catch(e){noCamera('Camera blocked: '+e.message);}
 }
-function update(){
-  renderSlot('pile');renderSlot('hand');renderRaw();
-  const showNamed=usable(state.pile)&&state.pile.wild;
-  $('#named').style.display=showNamed?'block':'none';
-  if(!showNamed)state.named=null;
-  $('#colbtns').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===state.named)));
-  decide();
-  $('#played').disabled=!$('#verdict').classList.contains('yes');
-}
-
-$('#colbtns').innerHTML=COLS.map(c=>'<button type="button" data-c="'+c+'" style="background:var(--'+c+')'+(c==='yellow'?';color:#1b1b1b':'')+'" aria-pressed="false">'+c+'</button>').join('');
-$('#colbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.named=state.named===b.dataset.c?null:b.dataset.c;update();});
-
-for(const key of ['pile','hand']){
-  const box=$('#s-'+key),input=box.querySelector('input'),pick=box.querySelector('.pick');
-  input.addEventListener('change',async()=>{
-    const f=input.files&&input.files[0];if(!f)return;
-    let img=pick.querySelector('img');if(!img){img=document.createElement('img');img.alt='';pick.appendChild(img);}
-    if(img.src)URL.revokeObjectURL(img.src);
-    img.src=URL.createObjectURL(f);pick.classList.add('has');
-    box.querySelector('.read').textContent='Reading…';
-    try{state[key]=await readCard(f);if(key==='pile')state.named=null;}
-    catch(e){state[key]=null;box.querySelector('.read').textContent='Could not read this photo: '+e.message;return;}
-    finally{input.value='';}
-    update();
-  });
-}
-function clearSlot(key){const pick=$('#s-'+key+' .pick'),img=pick.querySelector('img');if(img){URL.revokeObjectURL(img.src);img.remove();}pick.classList.remove('has');state[key]=null;}
-$('#played').addEventListener('click',()=>{
-  const pickP=$('#s-pile .pick'),pickH=$('#s-hand .pick'),imgH=pickH.querySelector('img');
-  clearSlot('pile');if(imgH){pickP.appendChild(imgH);pickP.classList.add('has');pickH.classList.remove('has');}
-  state.pile=state.hand;state.hand=null;state.named=null;update();
+function noCamera(msg){$('#nocam').style.display='grid';$('#nocamtext').textContent=msg;$('#chiptext').textContent='No live camera';}
+$('#photo').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f||!st.clf)return;
+  let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'});}catch(_){const im=new Image();im.src=URL.createObjectURL(f);await im.decode();bm=im;}
+  const r=read(bm,bm.width||bm.naturalWidth,bm.height||bm.naturalHeight);
+  st.recent=Array(WINDOW).fill(keyOf(r));feed(r);e.target.value='';
 });
-$('#clear').addEventListener('click',()=>{clearSlot('pile');clearSlot('hand');state.named=null;update();
-  setVerdict('','Take two photos','First the top card of the pile, then the card you want to play. Fill the frame with the card.');});
 
-loadModel().then(clf=>{
-  state.clf=clf;document.querySelectorAll('.pick input').forEach(i=>i.disabled=false);
-  status.textContent='Ready. Model run 7 runs on this phone; nothing is uploaded.';
-}).catch(e=>{status.textContent='The card model could not start in this browser: '+e.message;});
+// ---------- game
+const nameOf=c=>c.wild?NAMES[c.symbol]:((c.colour||'?')+' '+NAMES[c.symbol]);
+const sixNine=s=>s==='six'||s==='nine'||s==='six_nine';
+function judge(h){
+  const p=st.pile;
+  if(!h.wild&&!h.colour)return ['maybe','Colour unclear','Hold the card flatter, in better light.'];
+  if(!p.wild&&h.colour!==p.colour&&sixNine(p.symbol)&&sixNine(h.symbol)&&(p.symbol==='six_nine'||h.symbol==='six_nine'))
+    return ['maybe','6 or 9?','Only plays if the numbers match. The model can\'t tell 6 from 9: set the pile card with the menus.'];
+  const v=Uno.canPlay(p,st.named,h);
+  return v.ok?['yes','Yes, play the '+nameOf(h),cap(v.why)+'.']:['no','No, not the '+nameOf(h),cap(v.why)+'. Try another card, or draw one if nothing matches.'];
+}
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function setVerdict(cls,big,why){const v=$('#verdict');v.className=cls;v.innerHTML='<div class="big">'+esc(big)+'</div><div class="why">'+esc(why)+'</div>';}
+
+function render(){
+  const r=st.last,s=st.steady;
+  // live chip
+  if(r){
+    const shown=s||r,isCard=shown.label!=='no_card'&&shown.conf>=MIN_CONF;
+    $('#chipdot').style.background=isCard?(shown.wild?'var(--black)':shown.colour?'var(--'+shown.colour+')':'transparent'):'transparent';
+    $('#chiptext').textContent=shown.label==='no_card'&&shown.conf>=MIN_CONF?'No card':isCard?nameOf(shown):'Not sure…';
+    $('#chipnote').textContent=s?'steady':'reading…';
+    $('#guide').classList.toggle('steady',!!s&&s.label!=='no_card');
+    $('#raw').innerHTML='<table>'+r.top.map(t=>'<tr><td>'+esc(NAMES[t.label]||'no card')+'</td><td>'+(t.value*100).toFixed(1)+'%</td></tr>').join('')+
+      '<tr><td>colour detector</td><td>'+esc(r.colourSeen)+' ('+r.votes.join('/')+' r/y/g/b)</td></tr>'+
+      '<tr><td>per frame</td><td>'+Math.round(r.ms.prep)+' + '+Math.round(r.ms.model)+' + '+Math.round(r.ms.colour)+' ms</td></tr>'+
+      '<tr><td>speed</td><td>'+st.fps.toFixed(1)+' readings/s</td></tr></table>';
+  }
+  const card=s&&s.label!=='no_card'?s:null;
+  if(st.mode==='pile'){
+    $('#lock').disabled=!(card&&(card.wild||card.colour));
+    if(!card)setVerdict('','Show the pile card','Hold the top card of the pile inside the outline. When the reading is steady, tap “Lock as pile card”.');
+    else if(!card.wild&&!card.colour)setVerdict('maybe','Colour unclear','Hold the card flatter, in better light.');
+    else setVerdict('','Pile: '+nameOf(card),'Tap “Lock as pile card” if that\'s right.');
+  }else{
+    if(st.pile.wild&&!st.named){$('#played').disabled=true;return setVerdict('maybe','Which colour was called?','Pick it under the pile card.');}
+    if(!card){$('#played').disabled=true;return setVerdict('','Show a card from your hand','Hold it inside the outline. If none of your cards can be played, draw one.');}
+    const [cls,big,why]=judge(card);setVerdict(cls,big,why);$('#played').disabled=cls!=='yes';
+  }
+}
+function renderPile(){
+  const p=st.pile,panel=$('#pilepanel');panel.hidden=!p;if(!p)return;
+  const mini=$('#mini');mini.className='mini'+(p.colour==='yellow'?' yellow':'');
+  mini.style.background=p.wild?'var(--black)':'var(--'+(p.colour||'black')+')';mini.textContent=NAMES[p.symbol];
+  $('#pilename').textContent='Pile: '+nameOf(p);
+  let opts;
+  if(p.wild)opts=st.named?['<li><span class="dot" style="background:var(--'+st.named+')"></span>Any '+st.named+' card</li>']:['<li>Pick the called colour</li>'];
+  else opts=['<li><span class="dot" style="background:var(--'+p.colour+')"></span>Any '+p.colour+' card</li>','<li>Any '+esc(NAMES[p.symbol])+'</li>'];
+  opts.push('<li><span class="dot" style="background:var(--black)"></span>Any wild card</li>');
+  $('#opts').innerHTML=opts.join('');
+  $('#colbtns').hidden=!p.wild;
+  $('#colbtns').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===st.named)));
+  const sym=SYMBOLS.filter(s=>s!=='six_nine'||p.symbol==='six_nine').map(s=>'<option value="'+s+'"'+(s===p.symbol?' selected':'')+'>'+esc(NAMES[s])+'</option>').join('');
+  const col=p.wild?'<option>wild</option>':COLS.map(c=>'<option value="'+c+'"'+(c===p.colour?' selected':'')+'>'+c+'</option>').join('');
+  $('#fix').innerHTML='<select aria-label="Pile symbol" data-k="symbol">'+sym+'</select><select aria-label="Pile colour" data-k="colour"'+(p.wild?' disabled':'')+'>'+col+'</select>';
+}
+$('#fix').addEventListener('change',e=>{
+  const sel=e.target,p=st.pile;if(!p||!sel.value)return;
+  if(sel.dataset.k==='symbol'){p.symbol=sel.value;p.wild=!!Uno.WILD[sel.value];if(p.wild){p.colour=null;}else if(!p.colour)p.colour='red';st.named=null;}
+  else p.colour=sel.value;
+  renderPile();render();
+});
+function setPile(c){
+  st.pile={wild:c.wild,colour:c.colour,symbol:c.symbol};st.named=null;st.mode='hand';st.recent=[];st.steady=null;
+  $('#lock').hidden=true;$('#played').hidden=false;$('#repile').hidden=false;$('#step').textContent='2 · Show a card from your hand';
+  renderPile();render();
+}
+$('#lock').addEventListener('click',()=>{const s=st.steady;if(s&&s.label!=='no_card')setPile(s);});
+$('#played').addEventListener('click',()=>{const s=st.steady;if(s&&s.label!=='no_card')setPile(s);});
+$('#repile').addEventListener('click',()=>{st.mode='pile';st.pile=null;st.named=null;st.recent=[];st.steady=null;
+  $('#lock').hidden=false;$('#played').hidden=true;$('#repile').hidden=true;$('#step').textContent='1 · Show the pile card';renderPile();render();});
+$('#colbtns').innerHTML=COLS.map(c=>'<button type="button" data-c="'+c+'" style="background:var(--'+c+')'+(c==='yellow'?';color:#1b1b1b':'')+'" aria-pressed="false">'+c+'</button>').join('');
+$('#colbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.named=st.named===b.dataset.c?null:b.dataset.c;renderPile();render();});
+
+loadModel().then(clf=>{st.clf=clf;status.textContent='Ready. The model runs on this phone; nothing is uploaded.';startCamera();})
+  .catch(e=>{status.textContent='The card model could not start in this browser: '+e.message;});
 }
 </script>
 </body>
