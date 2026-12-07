@@ -1,0 +1,322 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+
+\definecolor{bsublue}{HTML}{0033A0}
+\definecolor{bsuorange}{HTML}{D64309}
+
+\begin{document}
+
+\title{UNO Maestro: On-Device UNO Card Recognition and Play Checking on an Arduino Nano 33 BLE Sense}
+
+\author{
+\IEEEauthorblockN{Alex Essilfie}
+\IEEEauthorblockA{Boise State University}
+\and
+\IEEEauthorblockN{[Teammate name]}
+\IEEEauthorblockA{Boise State University}
+\and
+\IEEEauthorblockN{[Teammate name]}
+\IEEEauthorblockA{Boise State University}
+}
+
+\maketitle
+
+\begin{abstract}
+To play a card in UNO, a player has to see its colour, read its symbol and apply the matching rule. We built UNO Maestro, a camera-based card reader that runs entirely on an Arduino Nano 33 BLE Sense with an OV7675 camera. It says whether a card can be played on the current pile. The design splits the task: an int8 MobileNetV1 ($\alpha=0.25$, $128\times128$ RGB input) classifies the card symbol into 18 classes (17 symbols and \emph{no\_card}), while hand-written code detects the colour and applies the rules. We trained on 2,813 photographs we collected ourselves, split by physical card. On unseen cards the deployed model reaches 94.1\% int8 validation accuracy. On a held-out test set of 335 images, evaluated once, an earlier model of the same configuration reached 81.5\%. On the board the firmware uses 88\% of the 256\,KB RAM and 49\% of the flash. A single reading takes 3.2--4.5\,s, dominated by camera capture; the neural network itself takes 1.24\,s. We also report what did not work and the limits of the evaluation.
+\end{abstract}
+
+\begin{IEEEkeywords}
+TinyML, edge AI, image classification, microcontroller, quantisation, accessibility
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------
+\section{Introduction}
+
+\subsection{Problem statement}
+UNO is played by matching the top card of the discard pile: a card can be played if it has the same colour, the same symbol, or is a wild card. Each turn therefore needs three things: seeing the colour, reading the symbol and knowing the rule. About 1 in 12 men and 1 in 200 women have colour vision deficiency~\cite{cba}, and red, green and yellow cards are exactly the colours they confuse. New players, especially children, also misapply the rule.
+
+We ask: \emph{can a low-cost microcontroller with a camera read an UNO card and say whether it can be played, offline and without sending images anywhere?}
+
+\subsection{Objective}
+Build a system that (i) recognises the card symbol with at least 80\% int8 accuracy on cards not seen in training, on both the validation and test sets; (ii) detects the card colour; (iii) applies the UNO rules; and (iv) runs within the memory of an Arduino Nano 33 BLE Sense (target: model RAM $\le$\,200\,KB, flash $\le$\,900\,KB, latency preferably under 1\,s).
+
+\subsection{Contributions}
+\begin{itemize}
+\item A two-stage design: a small CNN learns only the symbol, and deterministic code handles colour and game rules.
+\item A card-presence gate that rejects empty views before the network runs.
+\item A memory layout that fits the model on the board by storing the camera frame inside the model's own input tensor.
+\item A self-collected dataset of 2,813 images, split by physical card, with a test set that was evaluated once.
+\item A browser version of the same int8 model (WebAssembly) for phones.
+\end{itemize}
+
+% ---------------------------------------------------------------
+\section{System Design}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw=bsublue, fill=bsublue!6, rounded corners=3pt, minimum width=1.45cm, minimum height=0.9cm, align=center, font=\scriptsize},
+  arr/.style={-{Stealth[length=2mm]}, thick, bsuorange},
+  node distance=0.22cm]
+\node[box] (cam) {Camera\\128$\times$96};
+\node[box, right=of cam] (gate) {Card\\check};
+\node[box, right=of gate] (cnn) {CNN\\symbol};
+\node[box, right=of cnn] (col) {Colour\\(code)};
+\node[box, right=of col] (rule) {UNO\\rules};
+\draw[arr] (cam) -- (gate);
+\draw[arr] (gate) -- (cnn);
+\draw[arr] (cnn) -- (col);
+\draw[arr] (col) -- (rule);
+\node[below=0.35cm of gate, font=\scriptsize, align=center, text=bsuorange] (none) {no card: skip CNN};
+\draw[arr, dashed] (gate) -- (none);
+\node[below=0.35cm of rule, font=\scriptsize, align=center] (led) {RGB LED\\+ serial};
+\draw[arr] (rule) -- (led);
+\end{tikzpicture}
+\caption{Per-frame pipeline on the Nano 33 BLE Sense.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Hardware}
+The target is the Arduino Nano 33 BLE Sense (nRF52840, 64\,MHz Arm Cortex-M4F, 256\,KB RAM, 1\,MB flash) with an OV7675 camera from the TinyML kit. The on-board RGB LED reports the result: green if the card can be played, red if not, blue when a pile card is set. Every reading is also printed over serial with its timings.
+
+\subsection{Pipeline}
+Fig.~\ref{fig:pipeline} shows the per-frame pipeline.
+\begin{enumerate}
+\item \textbf{Capture.} A $128\times96$ RGB565 frame at 1\,fps.
+\item \textbf{Card check.} Two cheap cues must both hold in the centre of the frame: saturated colour pixels next to white pixels (the card's border), and enough sharp brightness edges. If either fails, the frame is reported as ``no card'' and the network does not run.
+\item \textbf{Symbol.} The CNN of Section~\ref{sec:model} classifies the letterboxed frame.
+\item \textbf{Colour.} The frame is white-balanced from its brightest neutral pixels, converted to HSV, and pixels in the centre vote for red, yellow, green or blue. Low saturation or a weak winner gives ``unclear''.
+\item \textbf{Rules.} The first confident card becomes the pile; each next card is checked against it (same colour, same symbol, or wild). After a wild, the called colour is entered over serial.
+\end{enumerate}
+
+\subsection{Why the split}
+A single network for colour and symbol would need more than 50 classes and enough photos of every colour--symbol pair under varied lighting. Learning only the symbol reduces the problem to 18 classes, and the colour rule can be checked and tuned directly. To stop the network from relying on colour, training uses colour augmentation (Section~\ref{sec:proc}).
+
+% ---------------------------------------------------------------
+\section{Dataset}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/cards.jpg}
+\caption{Examples from our dataset (UNO Go! and standard decks).}
+\label{fig:cards}
+\end{figure}
+
+All card images were collected by the team (Fig.~\ref{fig:cards}): 2,132 phone photos of an UNO Go! deck, 359 of a standard deck, a further 243 UNO Go! photos taken in a separate session, and 79 frames from the Nano's own camera, 2,813 in total. Labels are symbols only; colour is recorded as metadata.
+
+The split is \emph{by physical card}, not by photo. Validation and test images show cards that never appear in training, so the scores measure generalisation to unseen cards rather than to new photos of known ones (Table~\ref{tab:split}).
+
+A \emph{no\_card} class of 264 images was added later: 146 card-free corner crops of our own photos, 112 texture images from the Describable Textures Dataset~\cite{cimpoi2014dtd} and 6 frames of an empty view from the Nano. The DTD images are the only data we did not collect.
+
+\begin{table}[t]
+\centering
+\caption{Data split (images). Validation and test cards are unseen in training.}
+\label{tab:split}
+\begin{tabular}{lrrr}
+\toprule
+ & Training & Validation & Test \\
+\midrule
+Card images & 2,159 & 319 & 335 \\
+no\_card & 229 & 35 & -- \\
+\midrule
+Total & 2,388 & 354 & 335 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------
+\section{Data Processing}
+\label{sec:proc}
+\begin{itemize}
+\item \textbf{Letterbox to $128\times128$.} The long side is scaled to 128 pixels and the rest is padded with black. Centre-cropping, the default in the camera example, cut off parts of the card.
+\item \textbf{Colour augmentation.} Random RGB channel permutation, hue shift, saturation scaling (0.6--1.4), brightness and contrast, so that colour carries no information about the symbol.
+\item \textbf{Geometric augmentation.} Rotations by multiples of 90$^\circ$ and random crops. No flips, because a flipped digit is a different glyph.
+\item \textbf{Merging 6 and 9.} In the UNO Go! deck a 6 is a 9 rotated by 180$^\circ$, told apart only by an underline (Fig.~\ref{fig:nano}). With rotation augmentation the model could not separate them on unseen cards, so they were merged into one class, \emph{six\_nine}. The test labels were not changed; a \emph{six\_nine} prediction counts as correct for either.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{figures/nano_frame.png}
+\caption{A frame from the Nano's OV7675 camera (enlarged): a green 6. Rotated, it is a 9; only the underline differs.}
+\label{fig:nano}
+\end{figure}
+
+% ---------------------------------------------------------------
+\section{Model}
+\label{sec:model}
+The model was built in Edge Impulse~\cite{hymel2023edgeimpulse} with a custom (expert-mode) Keras training script.
+\begin{itemize}
+\item \textbf{Input:} $128\times128\times3$ RGB.
+\item \textbf{Backbone:} MobileNetV1 with width multiplier 0.25~\cite{howard2017mobilenets}, pretrained on ImageNet.
+\item \textbf{Head:} global average pooling, dense layer of 256 units, dropout 0.3, softmax over 18 classes.
+\item \textbf{Training:} 15 epochs with the backbone frozen, then 60 epochs fine-tuning all layers at a learning rate of $10^{-4}$, batch size 32.
+\item \textbf{Deployment:} post-training int8 quantisation~\cite{jacob2018quantization}, compiled with the Edge Impulse EON compiler (TensorFlow Lite Micro~\cite{david2021tflm} kernels with CMSIS-NN).
+\end{itemize}
+MobileNetV2 configurations were estimated above the RAM budget (265--297\,KB), and $96\times96$ input was too small for the digits, so MobileNetV1 0.25 at $128\times128$ was the largest model that fitted.
+
+% ---------------------------------------------------------------
+\section{Evaluation Protocol}
+Models were compared on the validation set only. The 335 test images were kept disabled in the project and classified once, with the best model by validation at that time (run~5). Every result is reported, including runs that were worse. Two reuses are disclosed: the 243-image UNO Go! subset of the test set had earlier been used as a development set in a previous project, and it was used again as a regression check for the deployed run~7.
+
+% ---------------------------------------------------------------
+\section{Results}
+
+\subsection{Model development}
+Table~\ref{tab:runs} and Fig.~\ref{fig:runs} show the int8 validation accuracy of each run. The two largest gains came from the pooling head with full fine-tuning (run~3) and from merging 6 and 9 (run~5). Adding \emph{no\_card} first cost accuracy on the card classes (run~6, 83.4\%); training longer recovered it (run~7).
+
+\begin{table}[t]
+\centering
+\caption{Validation accuracy (int8) by run. Runs 1--5: 319 card images; runs 6--7: 354 (319 cards + 35 no\_card).}
+\label{tab:runs}
+\begin{tabular}{llr}
+\toprule
+Run & Change & Val.\ int8 \\
+\midrule
+1 & Baseline (flatten head, 100 epochs) & 40.4\% \\
+2 & Colour + rotation augmentation & 48.0\% \\
+3 & Pooling head, fine-tune all layers & 69.3\% \\
+4 & Run 3 + label smoothing, LR schedule & 66.8\% \\
+5 & Run 3 with 6 and 9 merged & 90.6\% \\
+6 & Run 5 + no\_card & 85.0\%$^{a}$ \\
+7 & Run 6 with 60 fine-tune epochs & \textbf{94.1\%} \\
+\bottomrule
+\multicolumn{3}{l}{\footnotesize $^{a}$ Cards 266/319 (83.4\%) + no\_card 35/35.}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=4.6cm,
+  ybar, bar width=10pt,
+  ymin=0, ymax=100,
+  ylabel={Val.\ accuracy (\%)},
+  symbolic x coords={1,2,3,4,5,6,7},
+  xtick=data, xlabel={Run},
+  nodes near coords, nodes near coords style={font=\scriptsize},
+  every axis plot/.append style={fill=bsublue!70, draw=none},
+  enlarge x limits=0.08,
+  tick label style={font=\scriptsize}, label style={font=\small}]
+\addplot coordinates {(1,40.4) (2,48.0) (3,69.3) (4,66.8) (5,90.6) (6,85.0) (7,94.1)};
+\end{axis}
+\end{tikzpicture}
+\caption{Validation accuracy (int8) across runs.}
+\label{fig:runs}
+\end{figure}
+
+\subsection{Deployed model (run 7)}
+Run~7 reaches 94.6\% float32 and 94.1\% int8 validation accuracy, so quantisation costs 0.5 points. On the 319 card images it scores 93.4\% and on no\_card 35/35. Six classes are perfect; the weak class is \emph{five} (9/24, mostly predicted as \emph{six\_nine}).
+
+\subsection{Test set}
+Table~\ref{tab:test} gives the single test evaluation (run~5, int8): 81.5\% overall, above the 80\% target. The main errors were \emph{five}$\to$\emph{six\_nine} (9), \emph{plus\_one}$\to$\emph{plus\_two} (6), and \emph{wild\_plus\_two}$\to$\emph{plus\_four} (all 6). On the UNO Go! subset, run~7 scores 199/243 against 197/243 for run~5. The deployed run~7 was not evaluated on the whole test set.
+
+\begin{table}[t]
+\centering
+\caption{Test set, evaluated once (run 5, int8).}
+\label{tab:test}
+\begin{tabular}{lrr}
+\toprule
+Subset & Correct & Accuracy \\
+\midrule
+UNO Go! deck & 197/243 & 81.1\% \\
+Standard deck & 61/73 & 83.6\% \\
+Nano camera frames & 15/19 & 78.9\% \\
+\midrule
+All & \textbf{273/335} & \textbf{81.5\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Colour detection and presence gate}
+On the 307 coloured validation photos taken with a phone, the colour detector is correct for 302 (98.4\%); all five errors are green cards reported as ``unclear''. On the 79 Nano camera frames, the board's white-balanced detector is correct for 96.2\% with RGB565 input. The presence gate passes all 79 card frames and rejects all 26 empty board frames and all 146 card-free photo crops; it passes 27\% of the DTD texture images, which the no\_card class then handles.
+
+% ---------------------------------------------------------------
+\section{Hardware Metrics}
+
+\subsection{Memory}
+The tensor arena needs 179,968\,B in one contiguous block. After the camera frame buffer was allocated, the largest free heap block was 176,064\,B, so the model failed to start. Three changes fixed this: capturing at $128\times96$ instead of $160\times120$; one statically allocated arena; and placing the 24,576\,B camera frame inside the second half of the model's input tensor. The SDK reads the frame and writes the model input in place, before the network runs. Table~\ref{tab:mem} gives the resulting build figures.
+
+\begin{table}[t]
+\centering
+\caption{Memory of the deployed firmware (Arduino build, run 7).}
+\label{tab:mem}
+\begin{tabular}{lrr}
+\toprule
+ & Used (B) & Share \\
+\midrule
+Flash, whole sketch & 483,136 & 49\% of 983,040 \\
+Static RAM, whole sketch & 232,776 & 88\% of 262,144 \\
+\quad of which tensor arena & 179,968 & \\
+Edge Impulse estimate, model RAM & 184,432 & \\
+Edge Impulse estimate, model flash & 357,448 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Latency}
+Table~\ref{tab:lat} gives times measured from the firmware's serial output over 40--60\,s of frames. A reading takes 3.2--4.5\,s, above our 1\,s goal. The camera driver is the bottleneck: it only runs reliably at 1\,fps (2\,fps hung the board, 5\,fps corrupted frames). The network takes 1,242\,ms, slower than Edge Impulse's estimate of 1,121\,ms. When the gate finds no card, the network is skipped, saving about 1.2\,s per frame.
+
+\begin{table}[t]
+\centering
+\caption{Measured latency on the Nano 33 BLE Sense.}
+\label{tab:lat}
+\begin{tabular}{lr}
+\toprule
+Stage & Time (ms) \\
+\midrule
+Camera capture ($128\times96$, 1\,fps) & 1,601--3,012 \\
+Card check + colour & 163--178 \\
+Image preprocessing (DSP) & 32 \\
+Neural network (int8) & 1,242 \\
+\midrule
+Total, card present & 3,156--4,502 \\
+Total, no card (network skipped) & 1,774--3,186 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phone version}
+The same int8 model was exported to WebAssembly and runs in a phone browser with a live camera, colour detection and the same rules. Offline, under Node.js, it classifies the 354 validation images with the same accuracy as Edge Impulse (333/354), and its colour detector agrees with the C implementation on all 307 photos.
+
+% ---------------------------------------------------------------
+\section{Discussion}
+\textbf{What worked.} Changing the problem helped more than tuning the model. Merging 6 and 9 added 21 points, and the no\_card class removed confident false readings on an empty table. A board that reported ``three, 0.92'' for a wall now reports no card.
+
+\textbf{Limits.}
+\begin{itemize}
+\item Latency is 3--4.5\,s, set mainly by the camera driver.
+\item \emph{Five} and the wild cards have few training cards and are the weakest classes.
+\item 6 and 9 are one class; a separate check of the underline would be needed to tell them apart.
+\item The test estimate is for run~5; run~7 was only re-checked on the UNO Go! subset.
+\item Power consumption was not measured.
+\end{itemize}
+
+\section{Economic and Social Impact}
+The system helps players with colour vision deficiency and people learning the game, without a phone or internet connection: images never leave the device. The hardware is a single low-cost board from a teaching kit, and the same model also runs on any phone browser at no extra cost. More broadly, the pattern of a small learned model plus simple rules on a microcontroller applies to other assistive reading tasks, such as labels and signs.
+
+\section{Difference from the Lab Sessions}
+The labs used provided datasets and default pipelines. This project used a dataset we collected and split by card, and custom training scripts. It also needed a two-stage design with hand-written colour detection, a presence gate, and firmware-level memory work (a static arena with the frame inside the input tensor). It adds an application layer (game state and LED feedback) and a second deployment target (WebAssembly).
+
+\section{Conclusion}
+UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 88\% of the board's RAM. The main remaining gap is latency, which the camera rather than the model limits. Next steps are a faster camera mode, more data for the weak classes, and a 6/9 check.
+
+\section*{Team Contributions}
+[Fill in: who did data collection, training, firmware, web app, evaluation and the report.]
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
