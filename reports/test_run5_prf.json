@@ -1,0 +1,188 @@
+{
+ "source": "reports/maestro_test_run5.json (the single test run of run 5; no new test run)",
+ "scoring": "test six and nine count as six_nine",
+ "n": 335,
+ "accuracy": 0.8149253731343283,
+ "macro": {
+  "P": 0.795,
+  "R": 0.79,
+  "F1": 0.772
+ },
+ "weighted": {
+  "P": 0.849,
+  "R": 0.815,
+  "F1": 0.818
+ },
+ "per_class": {
+  "eight": {
+   "P": 0.76,
+   "R": 0.76,
+   "F1": 0.76,
+   "n": 25
+  },
+  "five": {
+   "P": 0.889,
+   "R": 0.533,
+   "F1": 0.667,
+   "n": 30
+  },
+  "four": {
+   "P": 1.0,
+   "R": 0.8,
+   "F1": 0.889,
+   "n": 25
+  },
+  "one": {
+   "P": 0.87,
+   "R": 0.952,
+   "F1": 0.909,
+   "n": 21
+  },
+  "plus_four": {
+   "P": 0.0,
+   "R": 0,
+   "F1": 0,
+   "n": 0
+  },
+  "plus_one": {
+   "P": 1.0,
+   "R": 0.625,
+   "F1": 0.769,
+   "n": 16
+  },
+  "plus_two": {
+   "P": 0.381,
+   "R": 1.0,
+   "F1": 0.552,
+   "n": 8
+  },
+  "reverse": {
+   "P": 0.952,
+   "R": 0.952,
+   "F1": 0.952,
+   "n": 21
+  },
+  "seven": {
+   "P": 1.0,
+   "R": 0.913,
+   "F1": 0.955,
+   "n": 23
+  },
+  "six_nine": {
+   "P": 0.833,
+   "R": 0.877,
+   "F1": 0.855,
+   "n": 57
+  },
+  "skip": {
+   "P": 0.697,
+   "R": 1.0,
+   "F1": 0.821,
+   "n": 23
+  },
+  "three": {
+   "P": 0.735,
+   "R": 0.862,
+   "F1": 0.794,
+   "n": 29
+  },
+  "two": {
+   "P": 0.944,
+   "R": 0.68,
+   "F1": 0.791,
+   "n": 25
+  },
+  "wild_pick": {
+   "P": 0.857,
+   "R": 1.0,
+   "F1": 0.923,
+   "n": 6
+  },
+  "wild_plus_two": {
+   "P": 0,
+   "R": 0.0,
+   "F1": 0,
+   "n": 6
+  },
+  "zero": {
+   "P": 1.0,
+   "R": 0.9,
+   "F1": 0.947,
+   "n": 20
+  }
+ },
+ "confusion": {
+  "eight": {
+   "eight": 19,
+   "three": 5,
+   "six_nine": 1
+  },
+  "five": {
+   "five": 16,
+   "six_nine": 9,
+   "three": 2,
+   "eight": 1,
+   "skip": 1,
+   "plus_two": 1
+  },
+  "four": {
+   "four": 20,
+   "one": 2,
+   "reverse": 1,
+   "plus_two": 1,
+   "three": 1
+  },
+  "one": {
+   "one": 20,
+   "plus_two": 1
+  },
+  "plus_one": {
+   "plus_one": 10,
+   "plus_two": 6
+  },
+  "plus_two": {
+   "plus_two": 8
+  },
+  "reverse": {
+   "reverse": 20,
+   "plus_two": 1
+  },
+  "seven": {
+   "seven": 21,
+   "two": 1,
+   "one": 1
+  },
+  "six_nine": {
+   "six_nine": 50,
+   "five": 1,
+   "skip": 3,
+   "three": 1,
+   "eight": 2
+  },
+  "skip": {
+   "skip": 23
+  },
+  "three": {
+   "three": 25,
+   "skip": 1,
+   "eight": 3
+  },
+  "two": {
+   "two": 17,
+   "plus_two": 3,
+   "five": 1,
+   "skip": 3,
+   "wild_pick": 1
+  },
+  "wild_pick": {
+   "wild_pick": 6
+  },
+  "wild_plus_two": {
+   "plus_four": 6
+  },
+  "zero": {
+   "zero": 18,
+   "skip": 2
+  }
+ }
+}

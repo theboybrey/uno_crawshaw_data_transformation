@@ -33,7 +33,8 @@
 // Game (uno_rules.h): the first confident card becomes the pile card ("PILE: ... you can play ..."); every
 // later card is checked against it ("PLAY: ... YES/NO/MAYBE"), and the RGB LED shows green (playable), red (not)
 // or yellow (maybe: a 6 or 9 whose bar could not be read).
-// Keys: t = next card becomes the pile card, c = clear, r/y/g/b = colour named after a wild pile card.
+// Keys: t = next card becomes the pile card, c = clear, r/y/g/b = colour named after a wild pile card,
+// m = LED mode: play verdict (default) or the card's own colour (red, yellow, green, blue; white for a wild).
 //
 // Serial (115200): one "CARD:" line per frame. Send 'p' to print the next frame as hex (debugging),
 // 'f' to run the network on the next frame even if the presence gate says no card (timing / debugging),
@@ -59,6 +60,7 @@ uint32_t resize_row_sz = CAM_H;
 
 static OV7675 Cam;
 static bool running = true;
+static bool led_card_colour = false;      // 'm': LED shows the card's colour instead of the play verdict
 
 // Game state: the card on the pile, and the colour named after a wild card.
 static uno_rules::Card pile;
@@ -209,7 +211,7 @@ void setup() {
     pinMode(LEDB, OUTPUT);
     led(false, false, false);
     ei_printf("GAME: show the pile card first; then show cards from your hand. Keys: t = new pile card, "
-              "c = clear, r/y/g/b = colour named after a wild\r\n");
+              "c = clear, r/y/g/b = colour named after a wild, m = LED mode\r\n");
     ei_printf("largest free heap block: %lu bytes (arena %d is static)\r\n",
               (unsigned long)largest_free_block(), ARENA_BYTES);
 }
@@ -222,6 +224,11 @@ void loop() {
         if (c == 'p') dump = true;
         if (c == 'f') force = true;
         if (c == 't') { set_pile_next = true; ei_printf("GAME: the next card shown becomes the pile card\r\n"); }
+        if (c == 'm') {
+            led_card_colour = !led_card_colour;
+            ei_printf("LED: %s\r\n", led_card_colour ? "card colour (red / yellow / green / blue, white = wild)"
+                                                       : "play verdict (green yes, red no, yellow maybe, blue pile)");
+        }
         if (c == 'c') { pile_set = false; set_pile_next = true; led(false, false, false); ei_printf("GAME: cleared\r\n"); }
         const char *named = strchr("rygb", c);
         if (named && c) {
@@ -254,7 +261,7 @@ void loop() {
     t_sn = millis() - t_sn;
 
     if (!present && !force) {   // no card in the centre: skip the network (saves ~1.2 s)
-        if (pile_set) led(false, false, true); else led(false, false, false);
+        if (pile_set && !led_card_colour) led(false, false, true); else led(false, false, false);
         ei_printf("CARD: none | gate adj %lu/100 edges %lu/260 | ms cap %lu col+gate %lu total %lu\r\n",
                   (unsigned long)gate_adj, (unsigned long)gate_edges, (unsigned long)t_cap, (unsigned long)t_col,
                   (unsigned long)(millis() - t_start));
@@ -321,5 +328,10 @@ void loop() {
         card.colour = wild ? uno_rules::NONE : (int8_t)colour;
         strncpy(card.symbol, symbol, sizeof(card.symbol) - 1);
         game_step(card);
+        if (led_card_colour) {   // red, yellow (red + green), green, blue; white for a wild card
+            if (wild) led(true, true, true);
+            else led(colour == nano_colour::RED || colour == nano_colour::YELLOW,
+                     colour == nano_colour::YELLOW || colour == nano_colour::GREEN, colour == nano_colour::BLUE);
+        }
     }
 }

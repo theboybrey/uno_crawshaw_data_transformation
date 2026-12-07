@@ -4,6 +4,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{amsmath}
 \usepackage{xcolor}
 \usepackage{tikz}
@@ -18,16 +19,13 @@
 
 \begin{document}
 
-\title{UNO Maestro: On-Device UNO Card Recognition and Play Checking on an Arduino Nano 33 BLE Sense}
+\title{UNO Maestro: A Card Reader on a Chip\\ Recognising UNO Cards in Real Time with TinyML on an Arduino Nano 33 BLE Sense}
 
 \author{
 \IEEEauthorblockN{Alex Essilfie}
 \IEEEauthorblockA{Boise State University}
 \and
-\IEEEauthorblockN{[Teammate name]}
-\IEEEauthorblockA{Boise State University}
-\and
-\IEEEauthorblockN{[Teammate name]}
+\IEEEauthorblockN{Suthi de Silva}
 \IEEEauthorblockA{Boise State University}
 }
 
@@ -50,7 +48,7 @@ UNO is played by matching the top card of the discard pile: a card can be played
 We ask: \emph{can a low-cost microcontroller with a camera read an UNO card and say whether it can be played, offline and without sending images anywhere?}
 
 \subsection{Objective}
-Build a system that (i) recognises the card symbol with at least 80\% int8 accuracy on cards not seen in training, on both the validation and test sets; (ii) detects the card colour; (iii) applies the UNO rules; and (iv) runs within the memory of an Arduino Nano 33 BLE Sense (target: model RAM $\le$\,200\,KB, flash $\le$\,900\,KB, latency preferably under 1\,s).
+The goals set in our proposal (ECE~538, AI Hardware) were: recognise every card of the chosen deck offline on the Arduino Nano 33 BLE Sense; reach at least 82\% accuracy on held-out test images, and 80\% or more in live trials on the board in normal light; fit in the board's 256\,KB RAM and 1\,MB flash; run inference in under 1\,s (about 1 frame per second); compare int8 with float32; report precision, recall, F1 and a confusion matrix; and show the result on the Serial Monitor and the RGB LED. Section~\ref{sec:proposal} compares each goal with the result and lists what changed from the proposal and why.
 
 \subsection{Contributions}
 \begin{itemize}
@@ -171,7 +169,7 @@ MobileNetV2 configurations were estimated above the RAM budget (265--297\,KB), a
 Models were compared on the validation set only. The 335 test images were kept disabled in the project and classified once, with the best model by validation at that time (run~5). Every result is reported, including runs that were worse. Two reuses are disclosed: the 243-image UNO Go! subset of the test set had earlier been used as a development set in a previous project, and it was used again as a regression check for the deployed run~7.
 
 % ---------------------------------------------------------------
-\section{Results}
+\section{Results}\label{sec:results}
 
 \subsection{Model development}
 Table~\ref{tab:runs} and Fig.~\ref{fig:runs} show the int8 validation accuracy of each run. The two largest gains came from the pooling head with full fine-tuning (run~3) and from merging 6 and 9 (run~5). Adding \emph{no\_card} first cost accuracy on the card classes (run~6, 83.4\%); training longer recovered it (run~7).
@@ -221,7 +219,7 @@ Run & Change & Val.\ int8 \\
 Run~7 reaches 94.6\% float32 and 94.1\% int8 validation accuracy, so quantisation costs 0.5 points. On the 319 card images it scores 93.4\% and on no\_card 35/35. Six classes are perfect; the weak class is \emph{five} (9/24, mostly predicted as \emph{six\_nine}).
 
 \subsection{Test set}
-Table~\ref{tab:test} gives the single test evaluation (run~5, int8): 81.5\% overall, above the 80\% target. The main errors were \emph{five}$\to$\emph{six\_nine} (9), \emph{plus\_one}$\to$\emph{plus\_two} (6), and \emph{wild\_plus\_two}$\to$\emph{plus\_four} (all 6). On the UNO Go! subset, run~7 scores 199/243 against 197/243 for run~5. The deployed run~7 was not evaluated on the whole test set.
+Table~\ref{tab:test} gives the single test evaluation (run~5, int8): 81.5\% overall, 0.5 points under the 82\% goal of the proposal. Computed from the saved predictions of that run (no new test run), the weighted precision, recall and F1 are 0.85, 0.82 and 0.82, and the macro averages 0.80, 0.79 and 0.77; on validation, run~7 has a weighted F1 of 0.93. The main errors were \emph{five}$\to$\emph{six\_nine} (9), \emph{plus\_one}$\to$\emph{plus\_two} (6), and \emph{wild\_plus\_two}$\to$\emph{plus\_four} (all 6). On the UNO Go! subset, run~7 scores 199/243 against 197/243 for run~5. The deployed run~7 was not evaluated on the whole test set.
 
 \begin{table}[t]
 \centering
@@ -266,6 +264,26 @@ Edge Impulse estimate, model flash & 357,448 & \\
 \end{tabular}
 \end{table}
 
+\subsection{int8 versus float32}
+Table~\ref{tab:quant} compares the two versions of run~7 (Edge Impulse figures for the Nano 33 BLE Sense). Quantisation costs 0.5 points of validation accuracy; the float32 model would need about twice the board's RAM and more than its flash, so only int8 can run on it.
+
+\begin{table}[t]
+\centering
+\caption{int8 versus float32, run 7 (validation, 354 images).}
+\label{tab:quant}
+\begin{tabular}{lrr}
+\toprule
+ & int8 & float32 \\
+\midrule
+Validation accuracy & 94.1\% & 94.6\% \\
+Model RAM & 180\,KB & 518\,KB \\
+Model flash & 349\,KB & 1,126\,KB \\
+Latency (estimate) & 1,121\,ms & 8,465\,ms \\
+Fits on the board & yes & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{Latency}
 Table~\ref{tab:lat} gives times measured from the firmware's serial output over 40--60\,s of frames. A reading takes 3.2--4.5\,s, above our 1\,s goal. The camera driver is the bottleneck: it only runs reliably at 1\,fps (2\,fps hung the board, 5\,fps corrupted frames). The network takes 1,242\,ms, slower than Edge Impulse's estimate of 1,121\,ms. When the gate finds no card, the network is skipped, saving about 1.2\,s per frame.
 
@@ -298,7 +316,47 @@ To avoid tapping a button while holding a card, the app captures automatically. 
 \subsection{Telling 6 from 9}\label{sec:sixnine}
 When the model answers \emph{six\_nine}, the app looks at the number itself. On both decks the big number has a short bar under it that shows which way up it is read, and turning the card moves the bar and the number's loop together. So if the loop is on the same side as the bar, the card is a 6; if it is on the opposite side, it is a 9, whichever way up the card is held. The check finds white, unsaturated blobs in the centre of the view: the number (the tall blob nearest the centre), the bar (a wide, flat blob just above or below it) and the loop (the enclosed hole inside the number). If any of them is missing, the app keeps ``6 or 9''. Thresholds were chosen on the 286 training photos of 6 and 9 (251 answered, all correct). On the 92 validation photos, scored once, it answered 86 and all 86 were correct; the six it left undecided were low-resolution Nano camera frames. All validation photos of 6 and 9 are of the UNO Go! deck; the standard deck appears only in training (23 of 23 answered correctly). The test set was not used.
 
-The same check runs on the Nano (a C++ port that gives the same answer as the browser version on all 378 photos). It runs on the camera frame before the network, while the frame is still intact, and borrows about 30\,KB of the tensor arena that only holds intermediate tensors during inference, so static RAM grows by 24 bytes and flash by 6.6\,KB. On the Nano's 128$\times$96 frames it was tuned on the 19 training frames of 6 and 9 (9 answered, all correct) with white balance for the camera's tint; on the 8 validation frames, scored once, it answered 4, all correct. Shadows, glare and cards cut off at the frame edge leave the rest as ``6/9''. The rules treat 6 and 9 as different symbols; when the bar cannot be read and the colours differ, the verdict is ``maybe'' (yellow LED). This build has not yet been run on the board.
+The same check runs on the Nano (a C++ port that gives the same answer as the browser version on all 378 photos). It runs on the camera frame before the network, while the frame is still intact, and borrows about 30\,KB of the tensor arena that only holds intermediate tensors during inference, so static RAM grows by 24 bytes and flash by 6.6\,KB. On the Nano's 128$\times$96 frames it was tuned on the 19 training frames of 6 and 9 (9 answered, all correct) with white balance for the camera's tint; on the 8 validation frames, scored once, it answered 4, all correct. Shadows, glare and cards cut off at the frame edge leave the rest as ``6/9''. The rules treat 6 and 9 as different symbols; when the bar cannot be read and the colours differ, the verdict is ``maybe'' (yellow LED). This build runs on the board; it has not yet been checked with real 6 and 9 cards in front of its camera.
+
+% ---------------------------------------------------------------
+\section{Proposal Goals and Results}\label{sec:proposal}
+Table~\ref{tab:goals} compares the goals of the proposal with the results.
+
+\begin{table}[t]
+\centering
+\caption{Proposal goals and results.}
+\label{tab:goals}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\toprule
+Metric & Goal & Result \\
+\midrule
+Test accuracy & $\ge$\,82\% & 81.5\% (run 5), missed by 0.5 pt; F1 0.82 \\
+Validation accuracy & -- & 94.1\% int8 (run 7, deployed) \\
+Live accuracy & $\ge$\,80\% (normal light) & see Section~\ref{sec:live} \\
+Inference time & $<$\,1\,s & 1.24\,s network; 3.2--4.5\,s per reading \\
+Frames per second & about 1 & 0.2--0.3 (camera-limited) \\
+RAM & fits 256\,KB & 227\,KB static (88\%) \\
+Flash & fits 1\,MB & 472\,KB (49\%) \\
+int8 vs float32 & little drop & $-$0.5 pt; float32 does not fit \\
+Confusion matrix & find weak cards & five, Wild +2, +1 (Sec.~\ref{sec:results}) \\
+Output & Serial + LED & Serial: card and confidence; LED: play verdict or card colour \\
+Power & nice to have & not measured \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{What changed from the proposal, and why.}
+\begin{itemize}
+\item \emph{Classification instead of object detection.} The proposal planned FOMO to find several cards in one picture. A game turn needs one card at a time (the pile card, then the card you want to play), and the card details that matter (a small number, a bar under it) are too small for FOMO's $12\times12$ grid at $96\times96$. We therefore classify one centred card, and a cheap presence gate replaces detection for the ``is there a card'' question. Several cards in one picture are not handled.
+\item \emph{18 classes instead of 54.} The proposal's plan B allowed a smaller class set. The network learns the 17 symbols (plus \emph{no\_card}) and code reads the colour, so all 54 card faces are still named. 6 and 9 are one class for the network and are separated by a rule (Section~\ref{sec:sixnine}).
+\item \emph{Model.} MobileNetV1 0.25 at $128\times128$ instead of FOMO on MobileNetV2 0.35 at $96\times96$; the input-size comparison asked for in the proposal favoured $128\times128$ (Section~\ref{sec:results}).
+\item \emph{LED.} The LED shows whether the card can be played (green, red, yellow for ``maybe''); the proposal's colour display (red for a red card) is available as a second mode.
+\item \emph{Additions not in the proposal:} the play rules, the presence gate, the 6/9 check, and a browser version of the same int8 model that keeps the whole game. The board remains the main result; the browser version does not send images anywhere either.
+\end{itemize}
+
+\subsection{Live trials on the board}\label{sec:live}
+As planned in the proposal, the board is tried live 20 times per lighting setup (bright, normal, dim): a card is held 15--20\,cm from the camera, and the reading is compared with the true card (symbol and colour; symbol only for wild cards). A ``6/9'' answer for a 6 or 9 is counted both ways. The script tools/live\_trial.py in our repository records every try. \textbf{[Results to be added after the live trials: bright \_\_/20, normal \_\_/20, dim \_\_/20.]}
 
 % ---------------------------------------------------------------
 \section{Discussion}
@@ -316,7 +374,7 @@ The same check runs on the Nano (a C++ port that gives the same answer as the br
 \end{itemize}
 
 \section{Economic and Social Impact}
-The system helps players with colour vision deficiency and people learning the game, without a phone or internet connection: images never leave the device. The hardware is a single low-cost board from a teaching kit, and the same model also runs on any phone browser at no extra cost. More broadly, the pattern of a small learned model plus simple rules on a microcontroller applies to other assistive reading tasks, such as labels and signs.
+The system helps players with colour vision deficiency and people learning the game with the deck they already own, unlike special decks such as UNO ColorADD. The board needs no phone or internet connection, and images never leave the device. The hardware is a single low-cost board from a teaching kit, and the same model also runs on any phone browser at no extra cost. More broadly, the pattern of a small learned model plus simple rules on a microcontroller applies to other assistive reading tasks, such as labels and signs.
 
 \section{Difference from the Lab Sessions}
 The labs used provided datasets and default pipelines. This project used a dataset we collected and split by card, and custom training scripts. It also needed a two-stage design with hand-written colour detection, a presence gate, and firmware-level memory work (a static arena with the frame inside the input tensor). It adds an application layer (game state and LED feedback) and a second deployment target (WebAssembly).
@@ -325,7 +383,7 @@ The labs used provided datasets and default pipelines. This project used a datas
 UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 88\% of the board's RAM. The phone version extends the single-move check to a full game guide that applies turn order and every action card. The main remaining gap is latency on the board, which the camera rather than the model limits. Next steps are a faster camera mode, more data for the weak classes, and game state on the board.
 
 \section*{Team Contributions}
-[Fill in: who did data collection, training, firmware, web app, evaluation and the report.]
+As planned in the proposal: Suthi de Silva led the phone photos, Edge Impulse training and experiments, and the results and report; Alex Essilfie led the board-camera photos, the Arduino deployment, on-board timing and the LED code. Both chose the deck, labelled data, ran the live tests and prepared the demo and report. [Check and adjust to what each of you actually did.]
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
