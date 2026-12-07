@@ -26,6 +26,10 @@
 //     position never reaches frame bytes not yet read (needs frame offset >= 17,408);
 //   - the colour detector and the 'p' dump run before run_classifier, while the frame is intact.
 //
+// Game (uno_rules.h): the first confident card becomes the pile card ("PILE: ... you can play ..."); every
+// later card is checked against it ("PLAY: ... YES/NO"), and the RGB LED shows green (playable) or red (not).
+// Keys: t = next card becomes the pile card, c = clear, r/y/g/b = colour named after a wild pile card.
+//
 // Serial (115200): one "CARD:" line per frame. Send 'p' to print the next frame as hex (debugging),
 // 'f' to run the network on the next frame even if the presence gate says no card (timing / debugging),
 // 's' to stop / start.
@@ -34,6 +38,7 @@
 #include "ov7675_camera.h"
 #include "nano_colour.h"
 #include "model_info.h"                   // MODEL_RUN, ARENA_BYTES (tools/maestro_deploy.py)
+#include "uno_rules.h"
 
 #define CAM_W 128
 #define CAM_H 96
@@ -48,6 +53,59 @@ uint32_t resize_row_sz = CAM_H;
 
 static OV7675 Cam;
 static bool running = true;
+
+// Game state: the card on the pile, and the colour named after a wild card.
+static uno_rules::Card pile;
+static bool pile_set = false, set_pile_next = true;
+static int8_t wild_colour = uno_rules::NONE;
+
+// RGB LED (active low): green = you can play the card shown, red = you cannot, blue = pile card stored.
+static void led(bool r, bool g, bool b) {
+    digitalWrite(LEDR, r ? LOW : HIGH);
+    digitalWrite(LEDG, g ? LOW : HIGH);
+    digitalWrite(LEDB, b ? LOW : HIGH);
+}
+
+static void print_card(const uno_rules::Card &c) {
+    const char *sym = strcmp(c.symbol, "six_nine") ? c.symbol : "6/9";
+    if (c.wild) ei_printf("wild %s", sym);
+    else ei_printf("%s %s", uno_rules::COLOUR_NAMES[c.colour], sym);
+}
+
+static void game_step(const uno_rules::Card &card) {
+    using namespace uno_rules;
+    if (set_pile_next || !pile_set) {
+        pile = card;
+        pile_set = true;
+        set_pile_next = false;
+        wild_colour = NONE;
+        led(false, false, true);
+        ei_printf("PILE: ");
+        print_card(pile);
+        if (pile.wild) {
+            ei_printf(" -> wild: send r / y / g / b for the colour named; until then any card can follow\r\n");
+        } else {
+            const char *sym = strcmp(pile.symbol, "six_nine") ? pile.symbol : "6/9";
+            ei_printf(" -> you can play: any %s card, any %s, or a wild card\r\n",
+                      COLOUR_NAMES[pile.colour], sym);
+        }
+        return;
+    }
+    if (card.wild == pile.wild && card.colour == pile.colour && !strcmp(card.symbol, pile.symbol)) {
+        ei_printf("PILE: still showing the pile card (send t, then show the new pile card)\r\n");
+        return;
+    }
+    Verdict v = can_play(pile, wild_colour, card);
+    led(v == NO, v != NO, false);
+    ei_printf("PLAY: ");
+    print_card(card);
+    ei_printf(" on ");
+    print_card(pile);
+    if (pile.wild && wild_colour != NONE) ei_printf(" (colour named: %s)", COLOUR_NAMES[wild_colour]);
+    ei_printf(" -> %s", VERDICT_TEXT[v]);
+    if (v == SAME_SYMBOL && !strcmp(card.symbol, "six_nine")) ei_printf(" (check: the model cannot tell 6 from 9)");
+    ei_printf("\r\n");
+}
 
 #define FRAME_OFFSET 24576                  // inside the input tensor, see the header comment
 // ei_aligned_calloc asks for ARENA_BYTES + 17 and aligns (block + 2) up to 16: the arena starts at block + 16.
@@ -136,6 +194,12 @@ void setup() {
         while (true) delay(1000);
     }
     ei_printf("camera ready (%dx%d RGB565)\r\n", CAM_W, CAM_H);
+    pinMode(LEDR, OUTPUT);
+    pinMode(LEDG, OUTPUT);
+    pinMode(LEDB, OUTPUT);
+    led(false, false, false);
+    ei_printf("GAME: show the pile card first; then show cards from your hand. Keys: t = new pile card, "
+              "c = clear, r/y/g/b = colour named after a wild\r\n");
     ei_printf("largest free heap block: %lu bytes (arena %d is static)\r\n",
               (unsigned long)largest_free_block(), ARENA_BYTES);
 }
@@ -147,6 +211,13 @@ void loop() {
         if (c == 's') { running = !running; ei_printf(running ? "started\r\n" : "stopped\r\n"); }
         if (c == 'p') dump = true;
         if (c == 'f') force = true;
+        if (c == 't') { set_pile_next = true; ei_printf("GAME: the next card shown becomes the pile card\r\n"); }
+        if (c == 'c') { pile_set = false; set_pile_next = true; led(false, false, false); ei_printf("GAME: cleared\r\n"); }
+        const char *named = strchr("rygb", c);
+        if (named && c) {
+            wild_colour = (int8_t)(named - "rygb");
+            ei_printf("GAME: colour named after the wild: %s\r\n", uno_rules::COLOUR_NAMES[wild_colour]);
+        }
     }
     if (!running) { delay(100); return; }
 
@@ -165,6 +236,7 @@ void loop() {
     t_col = millis() - t_col;
 
     if (!present && !force) {   // no card in the centre: skip the network (saves ~1.2 s)
+        if (pile_set) led(false, false, true); else led(false, false, false);
         ei_printf("CARD: none | gate adj %lu/100 edges %lu/260 | ms cap %lu col+gate %lu total %lu\r\n",
                   (unsigned long)gate_adj, (unsigned long)gate_edges, (unsigned long)t_cap, (unsigned long)t_col,
                   (unsigned long)(millis() - t_start));
@@ -219,4 +291,14 @@ void loop() {
     }
     ei_printf(" | ms cap %lu col+gate %lu dsp %d nn %d total %lu\r\n", (unsigned long)t_cap, (unsigned long)t_col,
               result.timing.dsp, result.timing.classification, (unsigned long)(millis() - t_start));
+
+    // Game: only confident readings with a known colour (or a wild card) count.
+    bool wild = is_black_card(symbol);
+    if (strcmp(symbol, "no_card") && conf >= MIN_CONFIDENCE && (wild || colour != nano_colour::BLACK)) {
+        uno_rules::Card card;
+        card.wild = wild;
+        card.colour = wild ? uno_rules::NONE : (int8_t)colour;
+        strncpy(card.symbol, symbol, sizeof(card.symbol) - 1);
+        game_step(card);
+    }
 }
