@@ -58,7 +58,7 @@ Build a system that (i) recognises the card symbol with at least 80\% int8 accur
 \item A card-presence gate that rejects empty views before the network runs.
 \item A memory layout that fits the model on the board by storing the camera frame inside the model's own input tensor.
 \item A self-collected dataset of 2,813 images, split by physical card, with a test set that was evaluated once.
-\item A browser version of the same int8 model (WebAssembly) for phones.
+\item A browser version of the same int8 model (WebAssembly) for phones that also runs a whole game: turn order, direction, action-card effects, draw penalties and the Wild~+4 challenge, with automatic capture.
 \end{itemize}
 
 % ---------------------------------------------------------------
@@ -291,6 +291,10 @@ Total, no card (network skipped) & 1,774--3,186 \\
 \subsection{Phone version}
 The same int8 model was exported to WebAssembly and runs in a phone browser with a live camera, colour detection and the same rules. Offline, under Node.js, it classifies the 354 validation images with the same accuracy as Edge Impulse (333/354), and its colour detector agrees with the C implementation on all 307 photos.
 
+A single ``can I play this card?'' check is not enough for a real game. If a +2 has just been played on a player, the matching rule says a blue +2 can go on it, but the official rule says that player must draw two and miss the turn. The phone version therefore keeps the state of the table: the number of players (2--10), whose turn it is, the direction of play and every player's card count. When a card is played it applies the card's effect: Skip, Reverse (a skip with two players), +2 and +4 penalties, the colour call after a wild, the Wild~+4 challenge (the challenger draws six if the +4 was fair; otherwise the player who played it draws four), Wild Shuffle Hands, drawing and passing, the UNO call at one card, and the end of the round. Stacking and drawing until a card can be played are optional house rules. The rules are a separate module, checked by 22 scripted game situations, and every action can be undone.
+
+To avoid tapping a button while holding a card, the app captures automatically. A card that stays the same, legal reading for about one second is played; the same card is not captured again until a different card or an empty view is seen. A playable card that is merely being checked is captured too, so an undo prompt follows every automatic capture.
+
 % ---------------------------------------------------------------
 \section{Discussion}
 \textbf{What worked.} Changing the problem helped more than tuning the model. Merging 6 and 9 added 21 points, and the no\_card class removed confident false readings on an empty table. A board that reported ``three, 0.92'' for a wall now reports no card.
@@ -302,6 +306,8 @@ The same int8 model was exported to WebAssembly and runs in a phone browser with
 \item 6 and 9 are one class; a separate check of the underline would be needed to tell them apart.
 \item The test estimate is for run~5; run~7 was only re-checked on the UNO Go! subset.
 \item Power consumption was not measured.
+\item The Nano checks single moves only; turn order and action-card effects are tracked in the phone version.
+\item The phone version trusts the cards it is shown: it cannot see players' hands, so whether a Wild~+4 was allowed is settled by the challenge, as in the real game, and card counts may need manual correction. Jump-in and 7--0 house rules are not supported.
 \end{itemize}
 
 \section{Economic and Social Impact}
@@ -311,7 +317,7 @@ The system helps players with colour vision deficiency and people learning the g
 The labs used provided datasets and default pipelines. This project used a dataset we collected and split by card, and custom training scripts. It also needed a two-stage design with hand-written colour detection, a presence gate, and firmware-level memory work (a static arena with the frame inside the input tensor). It adds an application layer (game state and LED feedback) and a second deployment target (WebAssembly).
 
 \section{Conclusion}
-UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 88\% of the board's RAM. The main remaining gap is latency, which the camera rather than the model limits. Next steps are a faster camera mode, more data for the weak classes, and a 6/9 check.
+UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 88\% of the board's RAM. The phone version extends the single-move check to a full game guide that applies turn order and every action card. The main remaining gap is latency on the board, which the camera rather than the model limits. Next steps are a faster camera mode, more data for the weak classes, and a 6/9 check.
 
 \section*{Team Contributions}
 [Fill in: who did data collection, training, firmware, web app, evaluation and the report.]
