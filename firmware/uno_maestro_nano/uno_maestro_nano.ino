@@ -2,8 +2,9 @@
 //
 // The neural network (Edge Impulse project uno_maestro, int8; run and class count in model_info.h) says WHICH
 // symbol; nano_colour.h says WHICH colour and whether a card is present at all. Black cards (plus_four,
-// shuffle_hands, wild_pick, wild_plus_two) are reported as "wild". six_nine is reported as "6/9" (the model
-// does not separate them).
+// shuffle_hands, wild_pick, wild_plus_two) are reported as "wild". The model has one class for 6 and 9
+// (six_nine); sixnine.h then reads the bar under the number to say six or nine, and "6/9" is reported only when
+// the bar cannot be read.
 //
 // Output: "CARD: none" when the presence gate finds no card in the centre (white border next to card colour;
 // the network is then skipped) or when the network says no_card; "CARD: uncertain" below 60% confidence;
@@ -14,6 +15,7 @@
 //   which Edge Impulse's "fit-long" resize also turns into 128x96)
 //     -> model input: the frame centred in a black 128x128 image (fit-long padding), read on the fly
 //     -> colour: white balance + HSV votes on the same frame
+//     -> 6 or 9: the bar under the number (sixnine.h), on the same frame, before the network overwrites it
 //
 // RAM: the model's tensor arena (179,968 bytes) did not fit in the heap next to a separate frame buffer
 // (largest free block 176,064 bytes, and the SDK also allocates a 4 KB page buffer during inference).
@@ -24,10 +26,13 @@
 //   - the SDK fills the input tensor front to back in pages of 1,024 pixels (3 bytes each), reading each page
 //     from the frame (2 bytes per pixel, image rows start at pixel 2,048) before writing it; the write
 //     position never reaches frame bytes not yet read (needs frame offset >= 17,408);
-//   - the colour detector and the 'p' dump run before run_classifier, while the frame is intact.
+//   - the colour detector, the 6/9 check and the 'p' dump run before run_classifier, while the frame is intact;
+//   - the 6/9 check's scratch memory (about 30 KB) is arena offsets 49,152-81,920: planned intermediate tensors,
+//     which only hold data while run_classifier runs.
 //
 // Game (uno_rules.h): the first confident card becomes the pile card ("PILE: ... you can play ..."); every
-// later card is checked against it ("PLAY: ... YES/NO"), and the RGB LED shows green (playable) or red (not).
+// later card is checked against it ("PLAY: ... YES/NO/MAYBE"), and the RGB LED shows green (playable), red (not)
+// or yellow (maybe: a 6 or 9 whose bar could not be read).
 // Keys: t = next card becomes the pile card, c = clear, r/y/g/b = colour named after a wild pile card.
 //
 // Serial (115200): one "CARD:" line per frame. Send 'p' to print the next frame as hex (debugging),
@@ -39,6 +44,7 @@
 #include "nano_colour.h"
 #include "model_info.h"                   // MODEL_RUN, ARENA_BYTES (tools/maestro_deploy.py)
 #include "uno_rules.h"
+#include "sixnine.h"
 
 #define CAM_W 128
 #define CAM_H 96
@@ -59,7 +65,8 @@ static uno_rules::Card pile;
 static bool pile_set = false, set_pile_next = true;
 static int8_t wild_colour = uno_rules::NONE;
 
-// RGB LED (active low): green = you can play the card shown, red = you cannot, blue = pile card stored.
+// RGB LED (active low): green = you can play the card shown, red = you cannot, yellow = maybe (6/9 unreadable),
+// blue = pile card stored.
 static void led(bool r, bool g, bool b) {
     digitalWrite(LEDR, r ? LOW : HIGH);
     digitalWrite(LEDG, g ? LOW : HIGH);
@@ -96,14 +103,13 @@ static void game_step(const uno_rules::Card &card) {
         return;
     }
     Verdict v = can_play(pile, wild_colour, card);
-    led(v == NO, v != NO, false);
+    led(v == NO || v == MAYBE_SIX_NINE, v != NO, false);
     ei_printf("PLAY: ");
     print_card(card);
     ei_printf(" on ");
     print_card(pile);
     if (pile.wild && wild_colour != NONE) ei_printf(" (colour named: %s)", COLOUR_NAMES[wild_colour]);
     ei_printf(" -> %s", VERDICT_TEXT[v]);
-    if (v == SAME_SYMBOL && !strcmp(card.symbol, "six_nine")) ei_printf(" (check: the model cannot tell 6 from 9)");
     ei_printf("\r\n");
 }
 
@@ -114,6 +120,10 @@ static uint8_t *const arena = arena_block + 16;
 static uint8_t *const frame = arena + FRAME_OFFSET;
 static_assert(FRAME_OFFSET + CAM_W * CAM_H * 2 <= IN_W * IN_H * 3, "frame must lie inside the input tensor");
 static_assert(FRAME_OFFSET >= 17408, "input fill would overwrite unread frame bytes");
+#define SN_OFFSET 49152                     // 6/9 check scratch: after the input tensor, inside the planned tensors
+#define SN_SCRATCH 32768
+static_assert(SN_OFFSET + SN_SCRATCH <= 131072 && SN_OFFSET + SN_SCRATCH <= ARENA_BYTES,
+              "6/9 scratch must stay inside the planned intermediate tensors");
 
 void *ei_calloc(size_t nitems, size_t size) {
     size_t bytes = nitems * size;
@@ -235,6 +245,14 @@ void loop() {
     bool present = nano_colour::card_present(px565, CAM_W, CAM_H, nano_colour::PresenceParams(), &gate_adj, &gate_edges);
     t_col = millis() - t_col;
 
+    // 6 or 9, from the bar under the number; only used if the network then says six_nine
+    uint32_t t_sn = millis();
+    const char *sn_why = "";
+    sixnine::Result sn = sixnine::UNSURE;
+    if (present || force)
+        sn = sixnine::classify(px565, CAM_W, CAM_H, sixnine::nano_params(), arena + SN_OFFSET, SN_SCRATCH, &sn_why);
+    t_sn = millis() - t_sn;
+
     if (!present && !force) {   // no card in the centre: skip the network (saves ~1.2 s)
         if (pile_set) led(false, false, true); else led(false, false, false);
         ei_printf("CARD: none | gate adj %lu/100 edges %lu/260 | ms cap %lu col+gate %lu total %lu\r\n",
@@ -269,6 +287,8 @@ void loop() {
     const char *symbol = result.classification[top[0]].label;
     float conf = result.classification[top[0]].value;
 
+    const bool six_nine = !strcmp(symbol, "six_nine");
+    if (six_nine && sn != sixnine::UNSURE) symbol = sixnine::RESULT_NAMES[sn];   // "six" or "nine"
     const char *colour_name = is_black_card(symbol) ? "wild" : nano_colour::NAMES[colour];
     const char *shown = strcmp(symbol, "six_nine") ? symbol : "6/9";
     if (!strcmp(symbol, "no_card")) {
@@ -280,17 +300,18 @@ void loop() {
     } else {
         ei_printf("CARD: %s %s", colour_name, shown);
     }
-    ei_printf(" | symbol %s ", symbol);
+    ei_printf(" | symbol %s ", six_nine ? "six_nine" : symbol);
     ei_printf_float(conf);
     ei_printf(" | colour %s | gate adj %lu edges %lu", nano_colour::NAMES[colour], (unsigned long)gate_adj,
               (unsigned long)gate_edges);
+    if (six_nine) ei_printf(" | 6/9 check %s (%s)", sixnine::RESULT_NAMES[sn], sn_why);
     ei_printf(" | top3");
     for (int k = 0; k < 3; k++) {
         ei_printf(" %s ", result.classification[top[k]].label);
         ei_printf_float(result.classification[top[k]].value);
     }
-    ei_printf(" | ms cap %lu col+gate %lu dsp %d nn %d total %lu\r\n", (unsigned long)t_cap, (unsigned long)t_col,
-              result.timing.dsp, result.timing.classification, (unsigned long)(millis() - t_start));
+    ei_printf(" | ms cap %lu col+gate %lu 6/9 %lu dsp %d nn %d total %lu\r\n", (unsigned long)t_cap, (unsigned long)t_col,
+              (unsigned long)t_sn, result.timing.dsp, result.timing.classification, (unsigned long)(millis() - t_start));
 
     // Game: only confident readings with a known colour (or a wild card) count.
     bool wild = is_black_card(symbol);

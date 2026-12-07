@@ -1,0 +1,193 @@
+{
+ "parity_phone_photos": {
+  "agree": 378,
+  "total": 378
+ },
+ "tune_train": {
+  "frames": 19,
+  "top": [
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 120,
+    "min_val": 40,
+    "val_frac": 0.6,
+    "wb": 0,
+    "open": 0
+   },
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 120,
+    "min_val": 40,
+    "val_frac": 0.6,
+    "wb": 1,
+    "open": 0
+   },
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 120,
+    "min_val": 40,
+    "val_frac": 0.7,
+    "wb": 1,
+    "open": 0
+   },
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 120,
+    "min_val": 60,
+    "val_frac": 0.6,
+    "wb": 0,
+    "open": 0
+   },
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 120,
+    "min_val": 60,
+    "val_frac": 0.6,
+    "wb": 1,
+    "open": 0
+   },
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 120,
+    "min_val": 60,
+    "val_frac": 0.7,
+    "wb": 1,
+    "open": 0
+   },
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 120,
+    "min_val": 90,
+    "val_frac": 0.6,
+    "wb": 0,
+    "open": 0
+   },
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 120,
+    "min_val": 90,
+    "val_frac": 0.6,
+    "wb": 1,
+    "open": 0
+   },
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 120,
+    "min_val": 90,
+    "val_frac": 0.7,
+    "wb": 1,
+    "open": 0
+   },
+   {
+    "right": 9,
+    "wrong": 0,
+    "unsure": 10,
+    "x0": 0.15,
+    "y0": 0.05,
+    "max_sat": 150,
+    "min_val": 40,
+    "val_frac": 0.6,
+    "wb": 0,
+    "open": 0
+   }
+  ]
+ },
+ "nano_settings": {
+  "x0": 0.15,
+  "x1": 0.85,
+  "y0": 0.05,
+  "y1": 0.95,
+  "max_sat": 120,
+  "min_val": 60,
+  "val_frac": 0.6,
+  "min_digit_pct": 1.0,
+  "min_hole_pct": 2.5,
+  "bar_min_w": 0.45,
+  "bar_max_h": 0.45,
+  "bar_min_aspect": 2.2,
+  "bar_max_gap": 0.7,
+  "wb": 1,
+  "open": 0
+ },
+ "result": {
+  "train": {
+   "frames": 19,
+   "right": 9,
+   "wrong": 0,
+   "unsure": 10,
+   "detail": [
+    "go/nano_cam/3261895772.jpg six -> 6/9 (bar not found)",
+    "go/nano_cam/3261895835.jpg six -> six (loop low, bar below)",
+    "go/nano_cam/3261895893.jpg six -> 6/9 (number not found)",
+    "go/nano_cam/3261895931.jpg six -> six (loop low, bar below)",
+    "go/nano_cam/3261895933.jpg six -> six (loop low, bar below)",
+    "go/nano_cam/3261895934.jpg six -> six (loop low, bar below)",
+    "go/nano_cam/3261895937.jpg six -> six (loop high, bar above)",
+    "go/nano_cam/3261895938.jpg six -> 6/9 (number not found)",
+    "go/nano_cam/3261895939.jpg six -> 6/9 (bar not found)",
+    "go/nano_cam/3261895940.jpg six -> six (loop high, bar above)",
+    "go/nano_cam/3261895954.jpg nine -> 6/9 (number not found)",
+    "go/nano_cam/3261895963.jpg nine -> 6/9 (number not found)",
+    "go/nano_cam/3261895966.jpg nine -> 6/9 (number not found)",
+    "go/nano_cam/3261895967.jpg nine -> 6/9 (bar not found)",
+    "go/nano_cam/3261895976.jpg nine -> 6/9 (number not found)",
+    "go/nano_cam/3261896448.jpg nine -> 6/9 (number not found)",
+    "go/nano_cam/3261896449.jpg nine -> nine (loop high, bar below)",
+    "go/nano_cam/3261896451.jpg nine -> nine (loop high, bar below)",
+    "go/nano_cam/3261896452.jpg nine -> nine (loop high, bar below)"
+   ]
+  },
+  "validation": {
+   "frames": 8,
+   "right": 4,
+   "wrong": 0,
+   "unsure": 4,
+   "detail": [
+    "go/nano_cam/3261895941.jpg six -> six (loop high, bar above)",
+    "go/nano_cam/3261895943.jpg six -> six (loop high, bar above)",
+    "go/nano_cam/3261895944.jpg six -> 6/9 (number not found)",
+    "go/nano_cam/3261895945.jpg six -> 6/9 (number not found)",
+    "go/nano_cam/3261896456.jpg nine -> nine (loop high, bar below)",
+    "go/nano_cam/3261896457.jpg nine -> 6/9 (number not found)",
+    "go/nano_cam/3261896458.jpg nine -> nine (loop high, bar below)",
+    "go/nano_cam/3261896459.jpg nine -> 6/9 (number not found)"
+   ]
+  }
+ }
+}

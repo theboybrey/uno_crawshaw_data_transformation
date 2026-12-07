@@ -3,8 +3,9 @@
 // Standard UNO matching: a card can go on the pile if it has the pile's colour or the pile's symbol; a black
 // (wild) card can always be played. After a wild card the player names a colour: until the board is told the
 // colour (serial r / y / g / b) any card is accepted.
-// Model labels are used as symbols. six_nine stands for both 6 and 9 (the model does not separate them), so
-// "same symbol" between two six_nine cards may be a 6 on a 9: the firmware says so.
+// Model labels are used as symbols, except that six_nine is replaced by six or nine when the bar check
+// (sixnine.h) can tell. 6 and 9 are different symbols. A card still marked six_nine (bar not readable) against a
+// 6, 9 or six_nine of another colour gets MAYBE: it plays only if the numbers really match.
 #pragma once
 #include <stdint.h>
 #include <string.h>
@@ -20,10 +21,15 @@ struct Card {
     char symbol[20] = {0};      // model label
 };
 
-enum Verdict : uint8_t { NO = 0, SAME_COLOUR, SAME_SYMBOL, WILD_CARD, ANY_AFTER_WILD };
+enum Verdict : uint8_t { NO = 0, SAME_COLOUR, SAME_SYMBOL, WILD_CARD, ANY_AFTER_WILD, MAYBE_SIX_NINE };
 static const char *const VERDICT_TEXT[] = {"NO - different colour and symbol", "YES - same colour",
                                           "YES - same symbol", "YES - wild card, always playable",
-                                          "YES - pile is a wild with no colour named yet"};
+                                          "YES - pile is a wild with no colour named yet",
+                                          "MAYBE - 6 or 9 not readable: plays only if the numbers match"};
+
+static inline bool is_six_or_nine(const char *s) {
+    return !strcmp(s, "six") || !strcmp(s, "nine") || !strcmp(s, "six_nine");
+}
 
 static inline bool is_wild_label(const char *label) {
     return !strcmp(label, "plus_four") || !strcmp(label, "shuffle_hands") || !strcmp(label, "wild_pick") ||
@@ -38,6 +44,9 @@ static inline Verdict can_play(const Card &pile, int8_t pile_colour, const Card 
         return card.colour == pile_colour ? SAME_COLOUR : NO;
     }
     if (card.colour != NONE && card.colour == pile.colour) return SAME_COLOUR;
+    if (is_six_or_nine(card.symbol) && is_six_or_nine(pile.symbol) &&
+        (!strcmp(card.symbol, "six_nine") || !strcmp(pile.symbol, "six_nine")))
+        return MAYBE_SIX_NINE;
     if (!strcmp(card.symbol, pile.symbol)) return SAME_SYMBOL;
     return NO;
 }
