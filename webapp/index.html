@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UNO Play Helper</title>
+<title>UNO Table Guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -57,27 +57,73 @@ summary{cursor:pointer;font-weight:700;min-height:32px;font-size:16px}
 details table{width:100%;border-collapse:collapse}
 details td{padding:3px 0;border-bottom:1px solid rgba(255,255,255,.15)}
 details td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.setup{margin-top:14px;background:rgba(0,0,0,.2);border-radius:18px;padding:16px}
+.setup h2{margin:0 0 8px;font-size:20px}
+.stepper{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.stepper button{width:48px;height:48px;border-radius:12px;border:0;font:inherit;font-size:24px;font-weight:800;background:#fff;color:var(--cink);cursor:pointer}
+.stepper output{font-size:32px;font-weight:800;min-width:2ch;text-align:center}
+.check{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin-top:1px}
+.turnbar{margin-top:14px;background:#fff;color:var(--cink);border-radius:18px;padding:12px 14px}
+.turnbar .who{font-size:clamp(24px,6.5vw,32px);font-weight:800;line-height:1.1}
+.turnbar .msg{font-size:15px;margin-top:4px;color:#333}
+.seats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.seat{border-radius:999px;padding:4px 10px;background:#eee;font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center}
+.seat b{font-variant-numeric:tabular-nums}
+.seat.on{background:var(--black);color:#fff}
+.seat.low{box-shadow:inset 0 0 0 2px var(--red)}
+.dirn{font-size:13px;color:#555;margin-left:auto}
+.bar{margin-top:10px;border-radius:14px;padding:10px 12px;background:var(--yellow);color:var(--cink)}
+.bar p{margin:0 0 8px;font-weight:500}
+.bar .acts{margin-top:0}
+.counts{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px 8px;align-items:center}
+.counts input{font:inherit;font-size:16px;border-radius:8px;border:0;padding:6px 8px;width:100%}
+.counts button{width:40px;height:40px;border-radius:10px;border:0;font:inherit;font-weight:800;font-size:20px;cursor:pointer}
+.counts b{min-width:2.5ch;text-align:center}
 .note{color:var(--muted);font-size:14px;margin-top:16px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <h1>What can I play?</h1>
+  <h1>UNO table guide</h1>
   <p id="status">Loading the card model…</p>
 
-  <div class="view">
+  <section class="setup" id="setup">
+    <h2>How many players?</h2>
+    <div class="stepper"><button type="button" id="fewer" aria-label="Fewer players">−</button><output id="nplayers">4</output><button type="button" id="more" aria-label="More players">+</button></div>
+    <label class="check"><input type="checkbox" id="r-stack"><span><b>Stacking</b> (house rule): a +2 or +4 can be played on a +2 to pass the cards on.</span></label>
+    <label class="check"><input type="checkbox" id="r-until"><span><b>Draw until you can play</b> (house rule). Official rule: draw one card, play it if you can, otherwise pass.</span></label>
+    <div class="acts"><button type="button" id="startgame">Start game</button><button type="button" id="quick" class="ghost">Just check my cards</button></div>
+  </section>
+
+  <section class="turnbar" id="turnbar" hidden>
+    <div class="who" id="who"></div>
+    <div class="msg" id="msg"></div>
+    <div class="seats" id="seats"></div>
+    <div class="bar" id="unobar" hidden><p id="unotext"></p><div class="acts"><button type="button" id="unosaid">They said it</button><button type="button" id="unoforgot" class="ghost" style="color:var(--cink);border-color:var(--cink)">Caught! Draw 2</button></div></div>
+    <div class="bar" id="chalbar" hidden><p id="chaltext"></p><div class="acts"><button type="button" id="guilty">Yes, they did</button><button type="button" id="innocent" class="ghost" style="color:var(--cink);border-color:var(--cink)">No, they didn't</button></div></div>
+  </section>
+
+  <div class="view" id="view" hidden>
     <video id="video" playsinline muted autoplay></video>
     <div class="guide" id="guide"></div>
-    <div class="step" id="step">1 · Show the pile card</div>
+    <div class="step" id="step">Show the pile card</div>
     <div class="chip"><span class="dot" id="chipdot"></span><b id="chiptext">Starting camera…</b><small id="chipnote"></small></div>
     <div class="nocam" id="nocam"><p id="nocamtext">The camera isn't available here.</p><label>Take a photo instead<input type="file" accept="image/*" capture="environment" id="photo" hidden></label></div>
   </div>
 
-  <div class="acts">
-    <button id="lock" disabled>Lock as pile card</button>
-    <button id="played" disabled hidden>I played it</button>
-    <button id="repile" class="ghost" hidden>Change pile card</button>
+  <div class="acts" id="actrow" hidden>
+    <button type="button" id="lock" disabled>Lock as pile card</button>
+    <button type="button" id="played" disabled hidden>I played it</button>
+    <button type="button" id="play" disabled hidden>Play it</button>
+    <button type="button" id="take" hidden>Draw 2</button>
+    <button type="button" id="chal" class="ghost" hidden>Challenge the +4</button>
+    <button type="button" id="drawbtn" class="ghost" hidden>Draw a card</button>
+    <button type="button" id="passbtn" class="ghost" hidden>Pass</button>
+    <button type="button" id="repile" class="ghost" hidden>Change pile card</button>
+    <button type="button" id="newgame" hidden>New game</button>
+    <button type="button" id="undo" class="ghost" hidden>Undo</button>
   </div>
 
   <section class="panel" id="pilepanel" hidden>
@@ -85,14 +131,19 @@ details td:last-child{text-align:right;font-variant-numeric:tabular-nums}
     <div>
       <h2 id="pilename"></h2>
       <ul class="opts" id="opts"></ul>
-      <p class="draw" id="drawnote">None of these in your hand? Draw a card.</p>
+      <p class="draw" id="drawnote"></p>
       <div class="cols" id="colbtns" hidden></div>
       <div class="fix" id="fix"></div>
     </div>
   </section>
 
-  <div id="verdict" aria-live="polite"><div class="big">Show the pile card</div><div class="why">Hold the top card of the pile inside the outline. When the reading is steady, tap “Lock as pile card”.</div></div>
+  <div id="verdict" aria-live="polite" hidden></div>
 
+  <details id="countsbox" hidden>
+    <summary>Fix names and card counts</summary>
+    <p style="margin:4px 0 10px">Card counts are tracked from the cards played and drawn. Fix them here if something was missed.</p>
+    <div class="counts" id="counts"></div>
+  </details>
   <details>
     <summary>What the model sees</summary>
     <div id="raw"><p>Nothing yet.</p></div>
@@ -101,6 +152,7 @@ details td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 </main>
 
 <script src="uno.js"></script>
+<script src="game.js"></script>
 <script>
 {
 const NAMES={zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',nine:'9',six_nine:'6 or 9',seven:'7',eight:'8',
@@ -109,7 +161,7 @@ const SYMBOLS=Object.keys(NAMES), COLS=['red','yellow','green','blue'];
 const MIN_CONF=0.6, WINDOW=6, NEED=4, GAP_MS=60;
 const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=$('#status'), video=$('#video');
-const st={clf:null,mode:'pile',pile:null,named:null,recent:[],steady:null,last:null,fps:0};
+const st={clf:null,mode:'setup',pile:null,named:null,g:null,hist:[],challenging:false,camera:false,recent:[],steady:null,last:null,fps:0};
 
 // ---------- model
 async function loadModel(){
@@ -149,7 +201,7 @@ const keyOf=r=>r.conf<MIN_CONF?'unsure':r.label==='no_card'?'none':r.label+'|'+(
 // ---------- live loop
 let lastT=0;
 async function loop(){
-  if(!document.hidden&&video.readyState>=2&&video.videoWidth){
+  if(st.clf&&!document.hidden&&video.readyState>=2&&video.videoWidth){
     const r=read(video,video.videoWidth,video.videoHeight);feed(r);
     const now=performance.now();if(lastT)st.fps=st.fps*0.8+0.2*(1000/(now-lastT));lastT=now;
   }
@@ -177,81 +229,207 @@ $('#photo').addEventListener('change',async e=>{
   st.recent=Array(WINDOW).fill(keyOf(r));feed(r);e.target.value='';
 });
 
-// ---------- game
+// ---------- shared helpers
 const nameOf=c=>c.wild?NAMES[c.symbol]:((c.colour||'?')+' '+NAMES[c.symbol]);
 const sixNine=s=>s==='six'||s==='nine'||s==='six_nine';
-function judge(h){
-  const p=st.pile;
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const show=(id,on)=>{$(id).hidden=!on;};
+function setVerdict(cls,big,why){const v=$('#verdict');v.hidden=false;v.className=cls;v.innerHTML='<div class="big">'+esc(big)+'</div><div class="why">'+esc(why)+'</div>';}
+const cardOf=r=>({symbol:r.symbol,colour:r.colour,wild:r.wild});
+const held=()=>{const s=st.steady;return s&&s.label!=='no_card'?s:null;};
+function freshReading(){st.recent=[];st.steady=null;}
+// 6/9 and colour problems with the card being held, before any rule is checked
+function visionDoubt(h,pile,colour){
   if(!h.wild&&!h.colour)return ['maybe','Colour unclear','Hold the card flatter, in better light.'];
-  if(!p.wild&&h.colour!==p.colour&&sixNine(p.symbol)&&sixNine(h.symbol)&&(p.symbol==='six_nine'||h.symbol==='six_nine'))
+  if(pile&&!pile.wild&&h.colour!==colour&&sixNine(pile.symbol)&&sixNine(h.symbol)&&(pile.symbol==='six_nine'||h.symbol==='six_nine'))
     return ['maybe','6 or 9?','Only plays if the numbers match. The model can\'t tell 6 from 9: set the pile card with the menus.'];
+  return null;
+}
+
+// ---------- pile panel (both modes)
+// pileView(): {pile, colour (called colour after a wild), canPick (colour buttons shown), prompt}
+function pileView(){
+  if(st.mode==='game'){const g=st.g;return g.pile?{pile:g.pile,colour:g.colour,canPick:g.needColour!=null,
+    prompt:g.needColour!=null?g.names[g.needColour]+' picks the colour:':''}:null;}
+  return st.pile?{pile:st.pile,colour:st.pile.wild?st.named:st.pile.colour,canPick:st.pile.wild,prompt:st.pile.wild&&!st.named?'Which colour was called?':''}:null;
+}
+const ACTION_NOTE={skip:'If it was just played on you, you miss this turn.',reverse:'With 2 players, Reverse works like Skip: if it was just played on you, you miss this turn.',
+  plus_one:'If it was just played on you, draw 1 and miss this turn.',plus_two:'If it was just played on you, draw 2 and miss this turn.',
+  wild_plus_two:'If it was just played on you, draw 2 and miss this turn.',plus_four:'If it was just played on you, draw 4 and miss this turn, or challenge it.'};
+function renderPile(){
+  const v=pileView();show('#pilepanel',!!v);if(!v)return;
+  const p=v.pile,mini=$('#mini');mini.className='mini'+(p.colour==='yellow'?' yellow':'');
+  mini.style.background=p.wild?(v.colour?'var(--'+v.colour+')':'var(--black)'):'var(--'+(p.colour||'black')+')';mini.textContent=NAMES[p.symbol];
+  $('#pilename').textContent='Pile: '+nameOf(p)+(p.wild&&v.colour?' · '+v.colour+' called':'');
+  let opts;
+  if(st.mode==='game'&&st.g.pending)opts=['<li>Draw '+st.g.pending.draw+'</li>'].concat(st.g.rules.stack?['<li>Or stack a +'+st.g.pending.top+' or bigger</li>']:[]);
+  else{
+    if(p.wild)opts=v.colour?['<li><span class="dot" style="background:var(--'+v.colour+')"></span>Any '+v.colour+' card</li>']:['<li>'+esc(v.prompt||'Pick the called colour')+'</li>'];
+    else opts=['<li><span class="dot" style="background:var(--'+p.colour+')"></span>Any '+p.colour+' card</li>','<li>Any '+esc(NAMES[p.symbol])+'</li>'];
+    opts.push('<li><span class="dot" style="background:var(--black)"></span>Any wild card</li>');
+  }
+  $('#opts').innerHTML=opts.join('');
+  $('#drawnote').textContent=st.mode==='game'?(v.prompt||''):((ACTION_NOTE[p.symbol]?ACTION_NOTE[p.symbol]+' Otherwise: ':'')+'none of these in your hand? Draw a card.');
+  $('#colbtns').hidden=!v.canPick;
+  $('#colbtns').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===v.colour)));
+  const sym=SYMBOLS.filter(s=>s!=='six_nine'||p.symbol==='six_nine').map(s=>'<option value="'+s+'"'+(s===p.symbol?' selected':'')+'>'+esc(NAMES[s])+'</option>').join('');
+  const col=p.wild?'<option>wild</option>':COLS.map(c=>'<option value="'+c+'"'+(c===p.colour?' selected':'')+'>'+c+'</option>').join('');
+  $('#fix').innerHTML='<select aria-label="Pile symbol" data-k="symbol">'+sym+'</select><select aria-label="Pile colour" data-k="colour"'+(p.wild?' disabled':'')+'>'+col+'</select>';
+}
+$('#fix').addEventListener('change',e=>{
+  const sel=e.target;if(!sel.value)return;
+  const fixCard=p=>{p=Object.assign({},p);
+    if(sel.dataset.k==='symbol'){p.symbol=sel.value;p.wild=!!Uno.WILD[sel.value];if(p.wild)p.colour=null;else if(!p.colour)p.colour='red';}
+    else p.colour=sel.value;return p;};
+  if(st.mode==='game'){const g=Object.assign({},st.g),p=fixCard(g.pile);push(g);g.pile=p;
+    if(p.wild){g.colour=null;g.needColour=g.needColour!=null?g.needColour:(g.turn-g.dir+g.n)%g.n;}else{g.colour=p.colour;g.needColour=null;}st.g=g;}
+  else{st.pile=fixCard(st.pile);st.named=null;}
+  renderAll();
+});
+$('#colbtns').innerHTML=COLS.map(c=>'<button type="button" data-c="'+c+'" style="background:var(--'+c+')'+(c==='yellow'?';color:#1b1b1b':'')+'" aria-pressed="false">'+c+'</button>').join('');
+$('#colbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(st.mode==='game'){push();st.g=Game.nameColour(st.g,b.dataset.c);}
+  else st.named=st.named===b.dataset.c?null:b.dataset.c;
+  renderAll();});
+
+// ---------- setup
+let nPlayers=4;
+function setN(k){nPlayers=Math.max(2,Math.min(10,k));$('#nplayers').textContent=nPlayers;}
+$('#fewer').addEventListener('click',()=>setN(nPlayers-1));$('#more').addEventListener('click',()=>setN(nPlayers+1));
+function enterPlay(){show('#setup',false);show('#view',true);show('#actrow',true);if(!st.camera){st.camera=true;startCamera();}}
+$('#startgame').addEventListener('click',()=>{
+  st.mode='game';st.hist=[];st.g=Game.create(nPlayers,{stack:$('#r-stack').checked,drawUntil:$('#r-until').checked});
+  freshReading();enterPlay();renderAll();});
+$('#quick').addEventListener('click',()=>{st.mode='pile';st.pile=null;st.named=null;freshReading();enterPlay();renderAll();});
+$('#newgame').addEventListener('click',()=>{st.mode='setup';st.g=null;st.pile=null;show('#setup',true);show('#view',false);show('#actrow',false);
+  show('#turnbar',false);show('#pilepanel',false);show('#verdict',false);show('#countsbox',false);});
+
+// ---------- whole-game mode
+function push(g){st.hist.push(st.g);if(st.hist.length>60)st.hist.shift();}
+function act(fn){push();st.g=fn(st.g);freshReading();renderAll();}
+$('#undo').addEventListener('click',()=>{if(st.hist.length){st.g=st.hist.pop();freshReading();renderAll();}});
+$('#play').addEventListener('click',()=>{
+  const h=held(),g=st.g;if(!h)return;
+  if(g.phase==='start'){act(s=>Game.start(s,cardOf(h)));return;}
+  if(Game.legal(g,cardOf(h)).ok)act(s=>Game.play(s,cardOf(h)));
+});
+$('#take').addEventListener('click',()=>act(Game.takePenalty));
+$('#drawbtn').addEventListener('click',()=>act(Game.draw));
+$('#passbtn').addEventListener('click',()=>act(Game.pass));
+$('#unosaid').addEventListener('click',()=>act(s=>Game.uno(s,true)));
+$('#unoforgot').addEventListener('click',()=>act(s=>Game.uno(s,false)));
+$('#chal').addEventListener('click',()=>{st.challenging=true;renderAll();});
+$('#guilty').addEventListener('click',()=>{st.challenging=false;act(s=>Game.challenge(s,true));});
+$('#innocent').addEventListener('click',()=>{st.challenging=false;act(s=>Game.challenge(s,false));});
+$('#counts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;act(s=>Game.adjust(s,+b.dataset.i,+b.dataset.d));});
+$('#counts').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;push();st.g=Game.rename(st.g,+i,e.target.value.trim());renderAll();});
+
+function renderTable(){
+  const g=st.g,cur=g.names[g.turn];
+  let who;
+  if(g.phase==='start')who='Turn over the first card';
+  else if(g.phase==='over')who=g.names[g.winner]+' wins!';
+  else if(g.needColour!=null)who=g.names[g.needColour]+': pick the colour';
+  else if(g.pending)who=cur+': draw '+g.pending.draw;
+  else who=cur+"'s turn";
+  $('#who').textContent=who;$('#msg').textContent=g.msg;
+  $('#seats').innerHTML=g.names.map((nm,i)=>'<span class="seat'+(i===g.turn&&g.phase==='play'?' on':'')+(g.hands[i]===1?' low':'')+'">'+esc(nm)+' <b>'+g.hands[i]+'</b></span>').join('')+
+    '<span class="dirn">'+(g.dir===1?'↻ clockwise':'↺ anticlockwise')+'</span>';
+  show('#unobar',g.unoCheck!=null&&g.phase==='play');
+  if(g.unoCheck!=null)$('#unotext').textContent=g.names[g.unoCheck]+' has one card left. Did they say “UNO” before the next player started?';
+  const c=g.pending&&g.pending.challenge;
+  show('#chalbar',!!(st.challenging&&c));
+  if(c)$('#chaltext').textContent=g.names[c.from]+' shows their hand to '+cur+'. Did they have a '+c.colour+' card when they played the +4?';
+  $('#counts').innerHTML=g.names.map((nm,i)=>'<input aria-label="Name of seat '+(i+1)+'" data-i="'+i+'" value="'+esc(nm)+'"><button type="button" data-i="'+i+'" data-d="-1" aria-label="One card fewer">−</button><b>'+g.hands[i]+'</b><button type="button" data-i="'+i+'" data-d="1" aria-label="One card more">+</button>').join('');
+}
+function renderGameControls(){
+  const g=st.g,h=held(),playing=g.phase==='play',pick=g.needColour!=null;
+  show('#lock',false);show('#played',false);show('#repile',false);
+  show('#play',(g.phase==='start')||(playing&&!pick));
+  show('#take',playing&&!pick&&!!g.pending);$('#take').textContent=g.pending?'Draw '+g.pending.draw+', miss the turn':'';
+  show('#chal',playing&&!pick&&!!(g.pending&&g.pending.challenge)&&!st.challenging);
+  show('#drawbtn',playing&&!pick&&!g.pending&&(!g.drew||g.rules.drawUntil));
+  show('#passbtn',playing&&!pick&&!g.pending&&g.drew&&!g.rules.drawUntil);
+  show('#newgame',g.phase==='over');$('#newgame').textContent='New game';show('#undo',st.hist.length>0);
+  $('#play').textContent=g.phase==='start'?'Use as first card':'Play it';
+  $('#step').textContent=g.phase==='start'?'Show the first card from the deck':g.phase==='over'?'Round over':pick?'Pick the colour below':g.names[g.turn]+' · show your card';
+  // verdict on the card being held
+  let ok=false;
+  if(g.phase==='start'){
+    ok=!!(h&&(h.wild||h.colour));
+    if(!h)setVerdict('','Show the first card','Turn over the top card of the deck and hold it inside the outline.');
+    else if(!h.wild&&!h.colour)setVerdict('maybe','Colour unclear','Hold the card flatter, in better light.');
+    else setVerdict('','First card: '+nameOf(h),'Tap “Use as first card” if that\'s right.');
+  }else if(g.phase==='over'){setVerdict('yes',g.names[g.winner]+' wins the round','Tap “New game” to play again.');}
+  else if(pick){setVerdict('maybe','Which colour?',g.names[g.needColour]+' calls a colour: tap it under the pile card.');}
+  else if(!h){
+    if(g.pending)setVerdict('no',g.names[g.turn]+' can\'t play','They draw '+g.pending.draw+' and miss this turn'+(g.pending.challenge?', or challenge the +4.':'.')+(g.rules.stack?' Stacking is on: hold up a +'+g.pending.top+' or bigger to pass it on.':''));
+    else if(g.drew)setVerdict('','Show the card you drew',g.rules.drawUntil?'If it can be played, play it. If not, draw again.':'If it can be played you may play it now. If not, tap Pass.');
+    else setVerdict('','Show a card from your hand','Hold it inside the outline. If none of your cards can be played, tap “Draw a card”.');
+  }else{
+    const d=visionDoubt(h,g.pile,g.colour);
+    if(d)setVerdict(...d);
+    else{const v=Game.legal(g,cardOf(h));ok=v.ok;
+      if(v.ok)setVerdict(v.warn?'maybe':'yes','Yes, play the '+nameOf(h),cap(v.why)+'.'+(v.warn?' '+v.warn:''));
+      else setVerdict('no','No, not the '+nameOf(h),cap(v.why)+'.'+(g.pending?'':' Try another card, or draw one if nothing matches.'));}
+  }
+  $('#play').disabled=!ok;
+}
+
+// ---------- quick mode: check my cards against the pile, no turn tracking
+function judgeQuick(h){
+  const p=st.pile,d=visionDoubt(h,p,p.wild?st.named:p.colour);if(d)return d;
   const v=Uno.canPlay(p,st.named,h);
   return v.ok?['yes','Yes, play the '+nameOf(h),cap(v.why)+'.']:['no','No, not the '+nameOf(h),cap(v.why)+'. Try another card, or draw one if nothing matches.'];
 }
-const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-function setVerdict(cls,big,why){const v=$('#verdict');v.className=cls;v.innerHTML='<div class="big">'+esc(big)+'</div><div class="why">'+esc(why)+'</div>';}
-
-function render(){
-  const r=st.last,s=st.steady;
-  // live chip
-  if(r){
-    const shown=s||r,isCard=shown.label!=='no_card'&&shown.conf>=MIN_CONF;
-    $('#chipdot').style.background=isCard?(shown.wild?'var(--black)':shown.colour?'var(--'+shown.colour+')':'transparent'):'transparent';
-    $('#chiptext').textContent=shown.label==='no_card'&&shown.conf>=MIN_CONF?'No card':isCard?nameOf(shown):'Not sure…';
-    $('#chipnote').textContent=s?'steady':'reading…';
-    $('#guide').classList.toggle('steady',!!s&&s.label!=='no_card');
-    $('#raw').innerHTML='<table>'+r.top.map(t=>'<tr><td>'+esc(NAMES[t.label]||'no card')+'</td><td>'+(t.value*100).toFixed(1)+'%</td></tr>').join('')+
-      '<tr><td>colour detector</td><td>'+esc(r.colourSeen)+' ('+r.votes.join('/')+' r/y/g/b)</td></tr>'+
-      '<tr><td>per frame</td><td>'+Math.round(r.ms.prep)+' + '+Math.round(r.ms.model)+' + '+Math.round(r.ms.colour)+' ms</td></tr>'+
-      '<tr><td>speed</td><td>'+st.fps.toFixed(1)+' readings/s</td></tr></table>';
-  }
-  const card=s&&s.label!=='no_card'?s:null;
+function renderQuickControls(){
+  const card=held();
+  show('#play',false);show('#take',false);show('#chal',false);show('#drawbtn',false);show('#passbtn',false);show('#newgame',true);$('#newgame').textContent='Back to start';show('#undo',false);
+  show('#lock',st.mode==='pile');show('#played',st.mode==='hand');show('#repile',st.mode==='hand');
+  $('#step').textContent=st.mode==='pile'?'1 · Show the pile card':'2 · Show a card from your hand';
   if(st.mode==='pile'){
     $('#lock').disabled=!(card&&(card.wild||card.colour));
     if(!card)setVerdict('','Show the pile card','Hold the top card of the pile inside the outline. When the reading is steady, tap “Lock as pile card”.');
     else if(!card.wild&&!card.colour)setVerdict('maybe','Colour unclear','Hold the card flatter, in better light.');
     else setVerdict('','Pile: '+nameOf(card),'Tap “Lock as pile card” if that\'s right.');
   }else{
-    if(st.pile.wild&&!st.named){$('#played').disabled=true;return setVerdict('maybe','Which colour was called?','Pick it under the pile card.');}
-    if(!card){$('#played').disabled=true;return setVerdict('','Show a card from your hand','Hold it inside the outline. If none of your cards can be played, draw one.');}
-    const [cls,big,why]=judge(card);setVerdict(cls,big,why);$('#played').disabled=cls!=='yes';
+    $('#played').disabled=true;
+    if(st.pile.wild&&!st.named)return setVerdict('maybe','Which colour was called?','Pick it under the pile card.');
+    if(!card)return setVerdict('','Show a card from your hand','Hold it inside the outline. If none of your cards can be played, draw one.');
+    const [cls,big,why]=judgeQuick(card);setVerdict(cls,big,why);$('#played').disabled=cls!=='yes';
   }
 }
-function renderPile(){
-  const p=st.pile,panel=$('#pilepanel');panel.hidden=!p;if(!p)return;
-  const mini=$('#mini');mini.className='mini'+(p.colour==='yellow'?' yellow':'');
-  mini.style.background=p.wild?'var(--black)':'var(--'+(p.colour||'black')+')';mini.textContent=NAMES[p.symbol];
-  $('#pilename').textContent='Pile: '+nameOf(p);
-  let opts;
-  if(p.wild)opts=st.named?['<li><span class="dot" style="background:var(--'+st.named+')"></span>Any '+st.named+' card</li>']:['<li>Pick the called colour</li>'];
-  else opts=['<li><span class="dot" style="background:var(--'+p.colour+')"></span>Any '+p.colour+' card</li>','<li>Any '+esc(NAMES[p.symbol])+'</li>'];
-  opts.push('<li><span class="dot" style="background:var(--black)"></span>Any wild card</li>');
-  $('#opts').innerHTML=opts.join('');
-  $('#colbtns').hidden=!p.wild;
-  $('#colbtns').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===st.named)));
-  const sym=SYMBOLS.filter(s=>s!=='six_nine'||p.symbol==='six_nine').map(s=>'<option value="'+s+'"'+(s===p.symbol?' selected':'')+'>'+esc(NAMES[s])+'</option>').join('');
-  const col=p.wild?'<option>wild</option>':COLS.map(c=>'<option value="'+c+'"'+(c===p.colour?' selected':'')+'>'+c+'</option>').join('');
-  $('#fix').innerHTML='<select aria-label="Pile symbol" data-k="symbol">'+sym+'</select><select aria-label="Pile colour" data-k="colour"'+(p.wild?' disabled':'')+'>'+col+'</select>';
-}
-$('#fix').addEventListener('change',e=>{
-  const sel=e.target,p=st.pile;if(!p||!sel.value)return;
-  if(sel.dataset.k==='symbol'){p.symbol=sel.value;p.wild=!!Uno.WILD[sel.value];if(p.wild){p.colour=null;}else if(!p.colour)p.colour='red';st.named=null;}
-  else p.colour=sel.value;
-  renderPile();render();
-});
-function setPile(c){
-  st.pile={wild:c.wild,colour:c.colour,symbol:c.symbol};st.named=null;st.mode='hand';st.recent=[];st.steady=null;
-  $('#lock').hidden=true;$('#played').hidden=false;$('#repile').hidden=false;$('#step').textContent='2 · Show a card from your hand';
-  renderPile();render();
-}
-$('#lock').addEventListener('click',()=>{const s=st.steady;if(s&&s.label!=='no_card')setPile(s);});
-$('#played').addEventListener('click',()=>{const s=st.steady;if(s&&s.label!=='no_card')setPile(s);});
-$('#repile').addEventListener('click',()=>{st.mode='pile';st.pile=null;st.named=null;st.recent=[];st.steady=null;
-  $('#lock').hidden=false;$('#played').hidden=true;$('#repile').hidden=true;$('#step').textContent='1 · Show the pile card';renderPile();render();});
-$('#colbtns').innerHTML=COLS.map(c=>'<button type="button" data-c="'+c+'" style="background:var(--'+c+')'+(c==='yellow'?';color:#1b1b1b':'')+'" aria-pressed="false">'+c+'</button>').join('');
-$('#colbtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.named=st.named===b.dataset.c?null:b.dataset.c;renderPile();render();});
+function setPile(c){st.pile=cardOf(c);st.named=null;st.mode='hand';freshReading();renderAll();}
+$('#lock').addEventListener('click',()=>{const h=held();if(h)setPile(h);});
+$('#played').addEventListener('click',()=>{const h=held();if(h)setPile(h);});
+$('#repile').addEventListener('click',()=>{st.mode='pile';st.pile=null;st.named=null;freshReading();renderAll();});
 
-loadModel().then(clf=>{st.clf=clf;status.textContent='Ready. The model runs on this phone; nothing is uploaded.';startCamera();})
+// ---------- render
+function renderLive(){
+  const r=st.last,s=st.steady;if(!r)return;
+  const shown=s||r,isCard=shown.label!=='no_card'&&shown.conf>=MIN_CONF;
+  $('#chipdot').style.background=isCard?(shown.wild?'var(--black)':shown.colour?'var(--'+shown.colour+')':'transparent'):'transparent';
+  $('#chiptext').textContent=shown.label==='no_card'&&shown.conf>=MIN_CONF?'No card':isCard?nameOf(shown):'Not sure…';
+  $('#chipnote').textContent=s?'steady':'reading…';
+  $('#guide').classList.toggle('steady',!!s&&s.label!=='no_card');
+  $('#raw').innerHTML='<table>'+r.top.map(t=>'<tr><td>'+esc(NAMES[t.label]||'no card')+'</td><td>'+(t.value*100).toFixed(1)+'%</td></tr>').join('')+
+    '<tr><td>colour detector</td><td>'+esc(r.colourSeen)+' ('+r.votes.join('/')+' r/y/g/b)</td></tr>'+
+    '<tr><td>per frame</td><td>'+Math.round(r.ms.prep)+' + '+Math.round(r.ms.model)+' + '+Math.round(r.ms.colour)+' ms</td></tr>'+
+    '<tr><td>speed</td><td>'+st.fps.toFixed(1)+' readings/s</td></tr></table>';
+}
+function render(){
+  renderLive();
+  if(st.mode==='game')renderGameControls();
+  else if(st.mode==='pile'||st.mode==='hand')renderQuickControls();
+}
+function renderAll(){
+  const game=st.mode==='game';
+  show('#turnbar',game);show('#countsbox',game);
+  if(game)renderTable();
+  renderPile();render();
+}
+
+loadModel().then(clf=>{st.clf=clf;status.textContent='Ready. The model runs on this phone; nothing is uploaded.';})
   .catch(e=>{status.textContent='The card model could not start in this browser: '+e.message;});
 }
 </script>
