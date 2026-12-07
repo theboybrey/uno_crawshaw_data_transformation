@@ -142,15 +142,17 @@ button{cursor:pointer}
 .fixbox summary{font-size:14px;color:var(--muted);font-weight:600;padding:10px 0}
 .fixbox[open]{margin-bottom:0}
 .fix{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-select{font-size:16px;min-height:46px;border-radius:12px;border:1px solid var(--line);padding:0 10px;background:var(--surface);width:100%}
+select{appearance:none;-webkit-appearance:none;font-size:16px;font-weight:600;min-height:48px;border-radius:12px;border:1px solid var(--line);padding:0 40px 0 14px;width:100%;text-transform:capitalize;
+  background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+select:disabled{opacity:.5}
 
 /* more */
 details{margin-top:12px}
 .more{padding:4px 16px}
 summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";font-size:20px;color:var(--muted);font-weight:500}
-details[open]>summary::after{content:"−"}
+summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-3px) rotate(45deg);transition:transform .2s;flex:none;margin-right:4px}
+details[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
 .more table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}
 .more td{padding:6px 0;border-top:1px solid var(--line)}
 .more td:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
@@ -158,6 +160,22 @@ details[open]>summary::after{content:"−"}
 .counts input{font-size:16px;border-radius:10px;border:1px solid var(--line);padding:8px 10px;width:100%;background:var(--surface)}
 .counts button{width:40px;height:40px;border-radius:10px;border:0;background:var(--sunk);font-weight:700;font-size:20px}
 .counts b{min-width:2.5ch;text-align:center;font-variant-numeric:tabular-nums}
+.reading{margin-top:12px;padding:14px 16px}
+.readhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.readhead .label{margin:0}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--yes);color:var(--yes-ink)}
+.info{position:relative;margin-left:auto;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:700 14px/1 Georgia,serif;font-style:italic;display:grid;place-items:center;padding:0}
+.tip{position:absolute;right:-6px;top:36px;z-index:4;width:min(300px,calc(100vw - 48px));padding:12px 14px;border-radius:14px;background:var(--primary);color:var(--on-primary);
+  font:500 13px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;font-style:normal;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s,transform .15s}
+.info:hover .tip,.info:focus .tip,.info:focus-within .tip{opacity:1;transform:none}
+.bars{display:grid;gap:8px}
+.bar3{display:grid;grid-template-columns:92px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:14px;font-weight:600}
+.bar3 .tr{height:8px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.bar3 .tr i{display:block;height:100%;border-radius:99px;background:var(--muted);transition:width .15s}
+.bar3:first-child .tr i{background:var(--primary)}
+.bar3 span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:700}
 .note{color:var(--muted);font-size:13px;margin:16px 4px 0;line-height:1.5}
 
 /* action dock */
@@ -205,7 +223,7 @@ details[open]>summary::after{content:"−"}
         <button type="button" class="btn soft" id="quick">Just check my cards</button>
       </div>
     </div>
-    <p class="fine">Runs entirely on this phone. Nothing is uploaded.</p>
+    <p class="fine">Runs entirely on this device. Nothing is uploaded.</p>
   </section>
 
   <!-- play -->
@@ -229,6 +247,12 @@ details[open]>summary::after{content:"−"}
     <div class="nocam" id="nocam"><p id="nocamtext">The camera isn't available here.</p><label class="btn">Take a photo instead<input type="file" accept="image/*" capture="environment" id="photo" hidden></label></div>
   </div>
 
+  <section class="card reading" id="readbox" hidden>
+    <div class="readhead"><p class="label">Model reading</p><span class="badge">Deployed model · run 7</span>
+      <button type="button" class="info" aria-label="About the model" aria-describedby="infotip">i<span class="tip" role="tooltip" id="infotip">This Table Guide runs uno_maestro run 7: the same int8 model that is deployed on the Arduino Nano, compiled to WebAssembly and running on this device. The model reads the symbol; a colour detector tuned on photos of the deck reads the colour. The model treats 6 and 9 as one class, so the guide tells them apart by the bar under the number and shows “6 or 9” when it can't. Nothing is uploaded.</span></button></div>
+    <div id="raw"><p class="msg" style="margin:0">Waiting for the camera…</p></div>
+  </section>
+
   <div class="verdict" id="verdict" aria-live="polite" hidden></div>
 
   <section class="card pile" id="pilepanel" hidden>
@@ -248,11 +272,6 @@ details[open]>summary::after{content:"−"}
     <div class="counts" id="counts"></div>
     <button type="button" class="btn line" id="endgame" style="width:100%;margin-bottom:14px">End this game</button>
   </details>
-  <details class="card more" id="rawbox" hidden>
-    <summary>What the model sees</summary>
-    <div id="raw"><p>Nothing yet.</p></div>
-  </details>
-  <p class="note" id="footnote" hidden>Symbols come from the uno_maestro model (run 7) running on this phone; colours come from a colour detector tuned on phone photos of the deck. The model can't tell 6 from 9: fix the pile card if it matters.</p>
 </main>
 
 <nav class="dock" id="actrow" hidden>
@@ -273,6 +292,7 @@ details[open]>summary::after{content:"−"}
 
 <script src="uno.js"></script>
 <script src="game.js"></script>
+<script src="sixnine.js"></script>
 <script>
 {
 const NAMES={zero:'0',one:'1',two:'2',three:'3',four:'4',five:'5',six:'6',nine:'9',six_nine:'6 or 9',seven:'7',eight:'8',
@@ -284,7 +304,7 @@ const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'
 const status=$('#status'), video=$('#video');
 let autoPref=true;try{autoPref=localStorage.getItem('autoCapture')!=='off';}catch(_){}
 const st={clf:null,mode:'setup',pile:null,named:null,qhist:[],g:null,hist:[],challenging:false,camera:false,
-  recent:[],steady:null,last:null,fps:0,auto:autoPref,armed:true,actedKey:null,dwell:null,autoAct:null};
+  recent:[],recentSN:[],steady:null,last:null,fps:0,auto:autoPref,armed:true,actedKey:null,dwell:null,autoAct:null};
 function setStatus(text,cls){status.textContent=text;$('#statuspill').className='pill'+(cls?' '+cls:'');}
 
 // ---------- model
@@ -315,10 +335,12 @@ function grab(src,sw,sh){
 function read(src,sw,sh){
   const t0=performance.now(),g=grab(src,sw,sh),t1=performance.now();
   const res=st.clf.classify(g.feats).results.slice().sort((a,b)=>b.value-a.value),t2=performance.now();
-  const col=Uno.classifyColour(g.colPx,240,320,4),top=res[0],wild=!!Uno.WILD[top.label];
-  return {label:top.label,conf:top.value,top:res.slice(0,3),wild,symbol:top.label,
+  const col=Uno.classifyColour(g.colPx,240,320,4),top=res[0],wild=!!Uno.WILD[top.label],t3=performance.now();
+  // the model has one class for 6 and 9: the bar under the number decides which it is
+  const sn=top.label==='six_nine'?SixNine.sixOrNine(g.colPx,240,320,4):null;
+  return {label:top.label,conf:top.value,top:res.slice(0,3),wild,symbol:top.label,sn:sn?sn.result:null,snWhy:sn?sn.why:'',
     colour:wild?null:(col.colour==='black'?null:col.colour),colourSeen:col.colour,votes:col.votes,
-    ms:{prep:t1-t0,model:t2-t1,colour:performance.now()-t2}};
+    ms:{prep:t1-t0,model:t2-t1,colour:t3-t2,sixnine:performance.now()-t3}};
 }
 const keyOf=r=>r.conf<MIN_CONF?'unsure':r.label==='no_card'?'none':r.label+'|'+(r.colour||'');
 
@@ -332,9 +354,16 @@ async function loop(){
   setTimeout(()=>requestAnimationFrame(loop),GAP_MS);
 }
 function feed(r){
-  st.last=r;st.recent.push(keyOf(r));if(st.recent.length>WINDOW)st.recent.shift();
+  st.last=r;st.recent.push(keyOf(r));st.recentSN.push(r.sn);
+  if(st.recent.length>WINDOW){st.recent.shift();st.recentSN.shift();}
   const k=keyOf(r),n=st.recent.filter(x=>x===k).length;
   st.steady=(k!=='unsure'&&n>=NEED)?r:null;
+  if(st.steady&&r.label==='six_nine'){
+    // 6 or 9: the majority of the recent 6/9 checks, if at least two agree and none disagree
+    const six=st.recentSN.filter(x=>x==='six').length,nine=st.recentSN.filter(x=>x==='nine').length;
+    const sym=six>=2&&!nine?'six':nine>=2&&!six?'nine':'six_nine';
+    st.steady=Object.assign({},r,{symbol:sym});
+  }
   render();
 }
 async function startCamera(){
@@ -350,7 +379,7 @@ $('#photo').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];if(!f||!st.clf)return;
   let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'});}catch(_){const im=new Image();im.src=URL.createObjectURL(f);await im.decode();bm=im;}
   const r=read(bm,bm.width||bm.naturalWidth,bm.height||bm.naturalHeight);
-  st.recent=Array(WINDOW).fill(keyOf(r));feed(r);e.target.value='';
+  st.recent=Array(WINDOW).fill(keyOf(r));st.recentSN=Array(WINDOW).fill(r.sn);feed(r);e.target.value='';
 });
 
 // ---------- shared helpers
@@ -362,14 +391,14 @@ function setVerdict(cls,big,why){const v=$('#verdict');v.hidden=false;v.classNam
   v.innerHTML='<div class="vicon" aria-hidden="true"></div><div><div class="big">'+esc(big)+'</div><div class="why">'+esc(why)+'</div></div>';}
 const cardOf=r=>({symbol:r.symbol,colour:r.colour,wild:r.wild});
 const held=()=>{const s=st.steady;return s&&s.label!=='no_card'?s:null;};
-function freshReading(){st.recent=[];st.steady=null;st.dwell=null;}
+function freshReading(){st.recent=[];st.recentSN=[];st.steady=null;st.dwell=null;}
 // after any capture, wait for a different card (or an empty frame) before capturing automatically again
 function disarm(){st.armed=false;st.actedKey=st.steady?keyOf(st.steady):'-';}
 // 6/9 and colour problems with the card being held, before any rule is checked
 function visionDoubt(h,pile,colour){
   if(!h.wild&&!h.colour)return ['maybe','Colour unclear','Hold the card flatter, in better light.'];
   if(pile&&!pile.wild&&h.colour!==colour&&sixNine(pile.symbol)&&sixNine(h.symbol)&&(pile.symbol==='six_nine'||h.symbol==='six_nine'))
-    return ['maybe','6 or 9?','Only plays if the numbers match. The model can\'t tell 6 from 9: fix the pile card below.'];
+    return ['maybe','6 or 9?','Only plays if the numbers match, and the guide could not read the bar under the number. Hold the card upright and closer, or fix the pile card below.'];
   return null;
 }
 let toastTimer=null,toastUndo=null;
@@ -430,13 +459,13 @@ $('#colbtns').addEventListener('click',e=>{const b=e.target.closest('button');if
 let nPlayers=4;
 function setN(k){nPlayers=Math.max(2,Math.min(10,k));$('#nplayers').textContent=nPlayers;}
 $('#fewer').addEventListener('click',()=>setN(nPlayers-1));$('#more').addEventListener('click',()=>setN(nPlayers+1));
-function enterPlay(){show('#setup',false);['#view','#actrow','#rawbox','#footnote'].forEach(q=>show(q,true));if(!st.camera){st.camera=true;startCamera();}window.scrollTo(0,0);}
+function enterPlay(){show('#setup',false);['#view','#actrow','#readbox'].forEach(q=>show(q,true));if(!st.camera){st.camera=true;startCamera();}window.scrollTo(0,0);}
 $('#startgame').addEventListener('click',()=>{
   st.mode='game';st.hist=[];st.g=Game.create(nPlayers,{stack:$('#r-stack').checked,drawUntil:$('#r-until').checked});
   st.armed=true;freshReading();enterPlay();renderAll();});
 $('#quick').addEventListener('click',()=>{st.mode='pile';st.pile=null;st.named=null;st.qhist=[];st.armed=true;freshReading();enterPlay();renderAll();});
 $('#newgame').addEventListener('click',()=>{st.mode='setup';st.g=null;st.pile=null;show('#setup',true);
-  ['#view','#actrow','#turnbar','#pilepanel','#verdict','#countsbox','#rawbox','#footnote'].forEach(q=>show(q,false));window.scrollTo(0,0);});
+  ['#view','#actrow','#turnbar','#pilepanel','#verdict','#countsbox','#readbox'].forEach(q=>show(q,false));window.scrollTo(0,0);});
 $('#endgame').addEventListener('click',()=>{if(confirm('End this game and go back to the start?'))$('#newgame').click();});
 $('#autobtn').addEventListener('click',()=>{st.auto=!st.auto;try{localStorage.setItem('autoCapture',st.auto?'on':'off');}catch(_){}
   st.dwell=null;render();});
@@ -574,10 +603,14 @@ function renderLive(){
   $('#chiptext').textContent=shown.label==='no_card'&&shown.conf>=MIN_CONF?'No card':isCard?cap(nameOf(shown)):'Looking…';
   $('#chipnote').textContent=s&&isCard?'steady':s?'':'reading…';
   $('#guide').classList.toggle('steady',!!s&&s.label!=='no_card');
-  $('#raw').innerHTML='<table>'+r.top.map(t=>'<tr><td>'+esc(NAMES[t.label]||'no card')+'</td><td>'+(t.value*100).toFixed(1)+'%</td></tr>').join('')+
-    '<tr><td>Colour detector</td><td>'+esc(r.colourSeen)+' ('+r.votes.join('/')+' r/y/g/b)</td></tr>'+
-    '<tr><td>Per frame</td><td>'+Math.round(r.ms.prep)+' + '+Math.round(r.ms.model)+' + '+Math.round(r.ms.colour)+' ms</td></tr>'+
-    '<tr><td>Speed</td><td>'+st.fps.toFixed(1)+' readings/s</td></tr></table>';
+  const lbl=l=>l==='no_card'?'No card':NAMES[l];
+  const ms=r.ms.prep+r.ms.model+r.ms.colour+(r.ms.sixnine||0);
+  let meta='<span>Colour <b>'+esc(r.colourSeen==='black'?(r.wild?'wild':'unclear'):r.colourSeen)+'</b></span>';
+  if(r.label==='six_nine'){const sym=(s&&s.label==='six_nine')?s.symbol:r.sn;
+    meta+='<span>6 or 9 <b>'+(sym==='six'?'6':sym==='nine'?'9':'unsure')+'</b>'+(r.snWhy&&r.sn?' ('+esc(r.snWhy)+')':'')+'</span>';}
+  meta+='<span>Model <b>'+Math.round(r.ms.model)+' ms</b></span><span>Total <b>'+Math.round(ms)+' ms</b></span><span><b>'+st.fps.toFixed(1)+'</b> readings/s</span>';
+  $('#raw').innerHTML='<div class="bars">'+r.top.map(t=>'<div class="bar3"><span>'+esc(lbl(t.label))+'</span><span class="tr"><i style="width:'+(t.value*100).toFixed(1)+'%"></i></span><span>'+Math.round(t.value*100)+'%</span></div>').join('')+
+    '</div><div class="meta">'+meta+'</div>';
 }
 function render(){
   renderLive();

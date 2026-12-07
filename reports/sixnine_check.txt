@@ -1,0 +1,11 @@
+train: 286 photos. right 251, wrong 0, unsure 35 | answered 251/286, correct when answered 100.0%
+  standard: {"right":23,"wrong":0,"none":11}
+  uno_go: {"right":228,"wrong":0,"none":24}
+validation: 92 photos. right 86, wrong 0, unsure 6 | answered 86/92, correct when answered 100.0%
+  uno_go: {"right":86,"wrong":0,"none":6}
+  go/nano_cam/3261895941.jpg six -> unsure (number not found)
+  go/nano_cam/3261895943.jpg six -> unsure (number not found)
+  go/nano_cam/3261895944.jpg six -> unsure (number not found)
+  go/nano_cam/3261895945.jpg six -> unsure (number not found)
+  go/nano_cam/3261896457.jpg nine -> unsure (number not found)
+  go/nano_cam/3261896458.jpg nine -> unsure (number not found)
