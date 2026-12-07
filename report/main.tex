@@ -143,7 +143,7 @@ Total & 2,388 & 354 & 335 \\
 \item \textbf{Letterbox to $128\times128$.} The long side is scaled to 128 pixels and the rest is padded with black. Centre-cropping, the default in the camera example, cut off parts of the card.
 \item \textbf{Colour augmentation.} Random RGB channel permutation, hue shift, saturation scaling (0.6--1.4), brightness and contrast, so that colour carries no information about the symbol.
 \item \textbf{Geometric augmentation.} Rotations by multiples of 90$^\circ$ and random crops. No flips, because a flipped digit is a different glyph.
-\item \textbf{Merging 6 and 9.} In the UNO Go! deck a 6 is a 9 rotated by 180$^\circ$, told apart only by an underline (Fig.~\ref{fig:nano}). With rotation augmentation the model could not separate them on unseen cards, so they were merged into one class, \emph{six\_nine}. The test labels were not changed; a \emph{six\_nine} prediction counts as correct for either.
+\item \textbf{Merging 6 and 9.} In the UNO Go! deck a 6 is a 9 rotated by 180$^\circ$, told apart only by an underline (Fig.~\ref{fig:nano}). With rotation augmentation the model could not separate them on unseen cards, so they were merged into one class, \emph{six\_nine}. The test labels were not changed; a \emph{six\_nine} prediction counts as correct for either. The phone version then separates them with a rule (Section~\ref{sec:sixnine}).
 \end{itemize}
 
 \begin{figure}[t]
@@ -295,6 +295,9 @@ A single ``can I play this card?'' check is not enough for a real game. If a +2 
 
 To avoid tapping a button while holding a card, the app captures automatically. A card that stays the same, legal reading for about one second is played; the same card is not captured again until a different card or an empty view is seen. A playable card that is merely being checked is captured too, so an undo prompt follows every automatic capture.
 
+\subsection{Telling 6 from 9}\label{sec:sixnine}
+When the model answers \emph{six\_nine}, the app looks at the number itself. On both decks the big number has a short bar under it that shows which way up it is read, and turning the card moves the bar and the number's loop together. So if the loop is on the same side as the bar, the card is a 6; if it is on the opposite side, it is a 9, whichever way up the card is held. The check finds white, unsaturated blobs in the centre of the view: the number (the tall blob nearest the centre), the bar (a wide, flat blob just above or below it) and the loop (the enclosed hole inside the number). If any of them is missing, the app keeps ``6 or 9''. Thresholds were chosen on the 286 training photos of 6 and 9 (251 answered, all correct). On the 92 validation photos, scored once, it answered 86 and all 86 were correct; the six it left undecided were low-resolution Nano camera frames. All validation photos of 6 and 9 are of the UNO Go! deck; the standard deck appears only in training (23 of 23 answered correctly). The test set was not used.
+
 % ---------------------------------------------------------------
 \section{Discussion}
 \textbf{What worked.} Changing the problem helped more than tuning the model. Merging 6 and 9 added 21 points, and the no\_card class removed confident false readings on an empty table. A board that reported ``three, 0.92'' for a wall now reports no card.
@@ -303,7 +306,7 @@ To avoid tapping a button while holding a card, the app captures automatically. 
 \begin{itemize}
 \item Latency is 3--4.5\,s, set mainly by the camera driver.
 \item \emph{Five} and the wild cards have few training cards and are the weakest classes.
-\item 6 and 9 are one class; a separate check of the underline would be needed to tell them apart.
+\item 6 and 9 are one class for the model. The bar check of Section~\ref{sec:sixnine} separates them in the phone version only, and was validated on UNO Go! cards only.
 \item The test estimate is for run~5; run~7 was only re-checked on the UNO Go! subset.
 \item Power consumption was not measured.
 \item The Nano checks single moves only; turn order and action-card effects are tracked in the phone version.
@@ -317,7 +320,7 @@ The system helps players with colour vision deficiency and people learning the g
 The labs used provided datasets and default pipelines. This project used a dataset we collected and split by card, and custom training scripts. It also needed a two-stage design with hand-written colour detection, a presence gate, and firmware-level memory work (a static arena with the frame inside the input tensor). It adds an application layer (game state and LED feedback) and a second deployment target (WebAssembly).
 
 \section{Conclusion}
-UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 88\% of the board's RAM. The phone version extends the single-move check to a full game guide that applies turn order and every action card. The main remaining gap is latency on the board, which the camera rather than the model limits. Next steps are a faster camera mode, more data for the weak classes, and a 6/9 check.
+UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 88\% of the board's RAM. The phone version extends the single-move check to a full game guide that applies turn order and every action card. The main remaining gap is latency on the board, which the camera rather than the model limits. Next steps are a faster camera mode, more data for the weak classes, and the 6/9 bar check and game state on the board.
 
 \section*{Team Contributions}
 [Fill in: who did data collection, training, firmware, web app, evaluation and the report.]
