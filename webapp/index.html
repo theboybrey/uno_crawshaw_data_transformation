@@ -387,7 +387,22 @@ const nameOf=c=>c.wild?NAMES[c.symbol]:((c.colour||'?')+' '+NAMES[c.symbol]);
 const sixNine=s=>s==='six'||s==='nine'||s==='six_nine';
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const show=(id,on)=>{$(id).hidden=!on;};
-function setVerdict(cls,big,why){const v=$('#verdict');v.hidden=false;v.className='verdict '+cls;
+// haptic nudge when the card shown can be played: once per new "Yes", nothing for no / unsure.
+// Android: Vibration API. iPhone Safari has no Vibration API; toggling a hidden switch control gives a light tap
+// on iOS 18 and later, where Safari allows it.
+let lastNudge='';
+function nudge(){
+  if(navigator.vibrate){navigator.vibrate([35,60,35]);return;}
+  let l=document.getElementById('haptic');
+  if(!l){l=document.createElement('label');l.id='haptic';l.style.cssText='position:fixed;left:-99px;opacity:0;pointer-events:none';
+    l.innerHTML='<input type="checkbox" switch>';document.body.appendChild(l);}
+  l.click();
+}
+function setVerdict(cls,big,why){
+  const yes=cls!=='no'&&big.startsWith('Yes, play');
+  if(yes&&big!==lastNudge)nudge();
+  lastNudge=yes?big:'';
+  const v=$('#verdict');v.hidden=false;v.className='verdict '+cls;
   v.innerHTML='<div class="vicon" aria-hidden="true"></div><div><div class="big">'+esc(big)+'</div><div class="why">'+esc(why)+'</div></div>';}
 const cardOf=r=>({symbol:r.symbol,colour:r.colour,wild:r.wild});
 const held=()=>{const s=st.steady;return s&&s.label!=='no_card'?s:null;};
