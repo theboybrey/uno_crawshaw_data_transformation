@@ -1,0 +1,12 @@
+{
+ "eval_blocked_in_check": true,
+ "model_deploy_version": 4,
+ "model_all": "333/354",
+ "model_cards": "298/319",
+ "model_no_card": "35/35",
+ "colour_js_vs_c_agree": "307/307",
+ "colour_js_vs_truth": "302/307",
+ "colour_errors": {
+  "green->black": 5
+ }
+}
