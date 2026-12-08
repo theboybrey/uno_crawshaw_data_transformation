@@ -6,10 +6,12 @@ normal light.
   python tools/live_trial.py <lighting> [tries] [port]       e.g.  python tools/live_trial.py normal
   python tools/live_trial.py summary                          table of every session so far
 
-For each try: hold a card in front of the Nano camera (15-20 cm, still) until the board prints a CARD line,
-then type what the card really is and press Enter, e.g.  red 7,  blue skip,  green +2,  yellow reverse,
-wild,  wild +4,  red 6.  Type  none  if no card was shown (an empty-table try), or  skip  to redo a try.
-The board's latest reading from the last 10 seconds is compared with what you typed.
+For each try:
+  1. put the card under the camera (15-20 cm, still) - or nothing, for an empty-table try;
+  2. type what the card really is and press Enter, e.g.  red 7,  blue skip,  green +2,  yellow reverse,
+     wild,  wild +4,  red 6,  or  none  for an empty table;
+  3. keep the card still: the script waits for the board's NEXT reading (3-5 s) and scores that one.
+Type  quit  to stop early (tries so far are kept).
 
 Scoring: a try is right if both symbol and colour are right (only the symbol for wild cards). If the board says
 "6/9" for a 6 or a 9, the try counts as right in the "6/9 counts" column (as the test set was scored) and
@@ -130,24 +132,28 @@ def main():
                 line = raw.decode(errors="replace").strip()
                 if line.startswith("CARD:"):
                     latest["line"], latest["t"] = line, time.time()
-                    print("   board:", line.split(" | ")[0], flush=True)
 
     threading.Thread(target=reader, daemon=True).start()
     print(__doc__.split("For each try:")[1].split("Scoring:")[0])
     done = 0
     with open(OUT, "a") as f:
         while done < tries:
-            text = input(f"[{lighting} {done + 1}/{tries}] what is the card? ").strip()
-            if text.lower() == "skip":
-                continue
+            text = input(f"\n[{lighting} {done + 1}/{tries}] card under the camera? type it and press Enter: ").strip()
+            if text.lower() in ("quit", "q", "exit"):
+                break
             truth = parse_truth(text)
             if truth is None:
                 print("   did not understand that; try e.g. 'red 7', 'blue skip', 'wild +4' or 'none'")
                 continue
-            line = latest["line"] if time.time() - latest["t"] < 10 else None
-            if line is None:
-                print("   no CARD line from the board in the last 10 s; hold the card still and try again")
+            asked = time.time()
+            print("   waiting for the board's next reading... keep the card still", flush=True)
+            while latest["t"] <= asked and time.time() - asked < 15:
+                time.sleep(0.1)
+            if latest["t"] <= asked:
+                print("   no reading from the board in 15 s; is it plugged in? try again")
                 continue
+            line = latest["line"]
+            print("   board:", line.split(" | ")[0])
             board = parse_board(line)
             strict, lenient = score(truth, board)
             print("   ->", "RIGHT" if strict else ("right (6/9)" if lenient else "WRONG"))
