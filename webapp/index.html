@@ -311,9 +311,12 @@ function setStatus(text,cls){status.textContent=text;$('#statuspill').className=
 async function loadModel(){
   const r=await fetch('edge-impulse-standalone.wasm');
   if(!r.ok) throw new Error('model file: HTTP '+r.status);
-  const total=+r.headers.get('Content-Length')||0, rd=r.body.getReader(), parts=[];let got=0;
+  // A compressed response (Netlify sends brotli) gives the compressed size in Content-Length, while the reader
+  // counts decompressed bytes: then use the model's known size, and never show more than 99% before the end.
+  const MODEL_BYTES=8416231, enc=(r.headers.get('Content-Encoding')||'identity').toLowerCase();
+  const total=(enc==='identity'&&+r.headers.get('Content-Length'))||MODEL_BYTES, rd=r.body.getReader(), parts=[];let got=0;
   for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;
-    setStatus('Loading '+(total?Math.round(100*got/total)+'%':(got/1048576).toFixed(1)+' MB'));}
+    setStatus('Loading '+Math.min(99,Math.round(100*got/total))+'%');}
   const bin=new Uint8Array(got);let o=0;for(const p of parts){bin.set(p,o);o+=p.length;}
   window.Module={wasmBinary:bin.buffer};
   await addScript('edge-impulse-standalone.js');await addScript('run-impulse.js');
