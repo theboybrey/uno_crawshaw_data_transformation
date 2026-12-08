@@ -362,7 +362,7 @@ Metric & Goal & Result \\
 \midrule
 Test accuracy & $\ge$\,82\% & 81.5\% (run 5), missed by 0.5 pt; F1 0.82 \\
 Validation accuracy & -- & 94.1\% int8 (run 7, deployed) \\
-Live accuracy & $\ge$\,80\% (normal light) & see Section~\ref{sec:live} \\
+Live accuracy & $\ge$\,80\% (normal light) & not met: trial stopped at 0/3 (Sec.~\ref{sec:live}); board-camera test photos 78.9\% \\
 Inference time & $<$\,1\,s & 1.24\,s network; 3.2--4.5\,s per reading \\
 Frames per second & about 1 & 0.2--0.3 (camera-limited) \\
 RAM & fits 256\,KB & 243\,KB static (94\%) \\
@@ -385,7 +385,9 @@ Power & nice to have & estimated: 12.4\,mJ per inference (chip only, Sec.~\ref{s
 \end{itemize}
 
 \subsection{Live trials on the board}\label{sec:live}
-As planned in the proposal, the board is tried live 20 times per lighting setup (bright, normal, dim): a card is held 15--20\,cm from the camera, and the reading is compared with the true card (symbol and colour; symbol only for wild cards). A ``6/9'' answer for a 6 or 9 is counted both ways. The script tools/live\_trial.py in our repository records every try. \textbf{[Results to be added after the live trials: bright \_\_/20, normal \_\_/20, dim \_\_/20.]}
+As planned in the proposal, the board is tried live 20 times per lighting setup (bright, normal, dim): a card is held 15--20\,cm from the camera, and the reading is compared with the true card (symbol and colour; symbol only for wild cards). A ``6/9'' answer for a 6 or 9 is counted both ways. The script tools/live\_trial.py in our repository records every try.
+
+\textbf{We did not complete this trial.} In normal room light, with the board fixed above the table, the first three scored tries (a blue 8 and a green 2 twice) were all read as \emph{no card}: the presence gate saw something, but the network gave \emph{no\_card} 87--100\% of the probability. We stopped there, so the live goal is not met and we report 0/3 rather than a score. In unscored runs before that, the board did name cards it was shown (blue 1, 2 and 3, a blue 6/9, a wild), but it also often answered \emph{no card}, \emph{uncertain} or ``colour unclear'' while a card was in view. The closest measured figure is offline: on the 19 held-out test photos taken with the Nano's own camera, the model is right for 15 (78.9\%, Table~\ref{tab:test}). Those photos were taken by us with the card placed for a picture, so the gap to live use (framing, distance, glare, a card that is not quite still) is not covered by any of our figures. Matching the live set-up to the training photos, and adding live frames of placed cards to the training data, are the next steps.
 
 % ---------------------------------------------------------------
 \section{Discussion}
@@ -397,6 +399,7 @@ As planned in the proposal, the board is tried live 20 times per lighting setup 
 \item \emph{Five} and the wild cards have few training cards and are the weakest classes.
 \item 6 and 9 are one class for the model. The bar check of Section~\ref{sec:sixnine} separates them; it was validated on UNO Go! cards only, and on the Nano it answers about half of the frames.
 \item The test estimate is for run~5; run~7 was only re-checked on the UNO Go! subset.
+\item The live trial was not completed: the first three tries in normal light were all read as \emph{no card}, so live accuracy is unknown and the 80\% live goal is not met.
 \item Power was estimated from the datasheet for the chip alone, not measured on the board.
 \item The Nano checks single moves only; turn order and action-card effects are tracked in the phone version.
 \item The phone version trusts the cards it is shown: it cannot see players' hands, so whether a Wild~+4 was allowed is settled by the challenge, as in the real game, and card counts may need manual correction. Jump-in and 7--0 house rules are not supported.
@@ -409,7 +412,7 @@ The system helps players with colour vision deficiency and people learning the g
 The labs used provided datasets and default pipelines. This project used a dataset we collected and split by card, and custom training scripts. It also needed a two-stage design with hand-written colour detection, a presence gate, and firmware-level memory work (a static arena with the frame inside the input tensor). It adds an application layer (game state and LED feedback) and a second deployment target (WebAssembly).
 
 \section{Conclusion}
-UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 94\% of the board's RAM. The phone version extends the single-move check to a full game guide that applies turn order and every action card. The main remaining gap is latency on the board, which the camera rather than the model limits. Next steps are a faster camera mode, more data for the weak classes, and game state on the board.
+UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 94\% of the board's RAM. The phone version extends the single-move check to a full game guide that applies turn order and every action card. Two gaps remain on the board. Live reading is unreliable: in our live trial the board read the first three cards as ``no card'', against 78.9\% on held-out photos from the same camera. And latency is above our goal, limited by the camera rather than the model. Next steps are live frames of placed cards in the training data, a faster camera mode, more data for the weak classes, and game state on the board.
 
 \section*{Team Contributions}
 As planned in the proposal: Suthi de Silva led the phone photos, Edge Impulse training and experiments, and the results and report; Alex Essilfie led the board-camera photos, the Arduino deployment, on-board timing and the LED code. Both chose the deck, labelled data, ran the live tests and prepared the demo and report. [Check and adjust to what each of you actually did.]
