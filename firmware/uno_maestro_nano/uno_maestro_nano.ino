@@ -38,7 +38,7 @@
 //
 // Serial (115200): one "CARD:" line per frame. Send 'p' to print the next frame as hex (debugging),
 // 'f' to run the network on the next frame even if the presence gate says no card (timing / debugging),
-// 's' to stop / start.
+// 'l' to run the network on the next frame and print each layer's time (LAYER <i> <us>), 's' to stop / start.
 #include <uno_maestro_inferencing.h>
 #include <Arduino_OV767X.h>
 #include "ov7675_camera.h"
@@ -61,6 +61,9 @@ uint32_t resize_row_sz = CAM_H;
 static OV7675 Cam;
 static bool running = true;
 static bool led_card_colour = false;      // 'm': LED shows the card's colour instead of the play verdict
+static bool layers_next = false;          // 'l': print each layer's time after the next inference
+extern uint32_t uno_layer_us[64];         // filled by the EON model (tools/maestro_deploy.py timing)
+extern uint32_t uno_layer_count;
 
 // Game state: the card on the pile, and the colour named after a wild card.
 static uno_rules::Card pile;
@@ -211,7 +214,7 @@ void setup() {
     pinMode(LEDB, OUTPUT);
     led(false, false, false);
     ei_printf("GAME: show the pile card first; then show cards from your hand. Keys: t = new pile card, "
-              "c = clear, r/y/g/b = colour named after a wild, m = LED mode\r\n");
+              "c = clear, r/y/g/b = colour named after a wild, m = LED mode, l = time each layer\r\n");
     ei_printf("largest free heap block: %lu bytes (arena %d is static)\r\n",
               (unsigned long)largest_free_block(), ARENA_BYTES);
 }
@@ -223,6 +226,7 @@ void loop() {
         if (c == 's') { running = !running; ei_printf(running ? "started\r\n" : "stopped\r\n"); }
         if (c == 'p') dump = true;
         if (c == 'f') force = true;
+        if (c == 'l') { force = true; layers_next = true; }
         if (c == 't') { set_pile_next = true; ei_printf("GAME: the next card shown becomes the pile card\r\n"); }
         if (c == 'm') {
             led_card_colour = !led_card_colour;
@@ -277,6 +281,15 @@ void loop() {
         ei_printf("ERR: run_classifier %d\r\n", err);
         delay(500);
         return;
+    }
+    if (layers_next) {          // per-layer time of this inference (tools/model_profile.py --timing)
+        uint32_t sum = 0;
+        for (uint32_t i = 0; i < uno_layer_count && i < 64; i++) {
+            ei_printf("LAYER %lu %lu\r\n", (unsigned long)i, (unsigned long)uno_layer_us[i]);
+            sum += uno_layer_us[i];
+        }
+        ei_printf("LAYERS total %lu us (nn %d ms)\r\n", (unsigned long)sum, result.timing.classification);
+        layers_next = false;
     }
 
     // top-3 symbols

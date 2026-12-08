@@ -306,6 +306,35 @@ Total, no card (network skipped) & 1,774--3,186 \\
 \end{tabular}
 \end{table}
 
+\subsection{Layers, MACs and dataflow}\label{sec:dataflow}
+We counted the work of every layer from the EON-compiled C++ that runs on the board (tools/model\_profile.py; all 32 layers in reports/model\_profile.csv). One inference is 13.4\,M multiply-accumulates (MACs) with 281\,K parameters (290\,KB of int8 weights and int32 biases in flash). Table~\ref{tab:macs} groups the layers by type. The 13 pointwise ($1\times1$) convolutions do 82\% of the MACs and hold 70\% of the parameters. The 13 depthwise convolutions do only 11\% of the MACs but read and write as much activation data as the pointwise layers, so they get the fewest MACs per byte moved (1.5--4.5) and are bound by memory, not arithmetic. The first dense layer holds 66\,K weights that are each used once.
+
+\begin{table}[t]
+\centering
+\caption{Work per layer type, deployed model (int8, $128\times128\times3$ input).}
+\label{tab:macs}
+\begin{tabular}{lrrrr}
+\toprule
+Type & $n$ & MACs (share) & Params & MAC/B \\
+\midrule
+Conv $3\times3$, stride 2 & 1 & 0.88\,M (6.6\%) & 224 & 10.8 \\
+Depthwise $3\times3$ & 13 & 1.42\,M (10.6\%) & 12.4\,K & 3.3 \\
+Pointwise $1\times1$ & 13 & 11.01\,M (82.3\%) & 197.7\,K & 18.9 \\
+Dense & 2 & 0.07\,M (0.5\%) & 70.4\,K & 1.0 \\
+Pool, softmax & 3 & -- & -- & -- \\
+\midrule
+Total & 32 & 13.38\,M & 280.8\,K & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Reuse and dataflow.} How often each operand is reused changes through the network~\cite{sze2017efficient}. In the first layers ($64\times64$ maps, 8--16 channels) each weight is used 4,096 times but each partial sum collects only 8--27 MACs; in the last layers ($4\times4$ maps, 256 channels) each weight is used only 16 times while each input feeds 256 outputs and each partial sum collects 256 MACs. On a spatial accelerator this would favour a weight-stationary dataflow early and an input- or output-stationary one late~\cite{chen2016eyeriss}. The Cortex-M4 has no processing-element array, only 16 registers, so the CMSIS-NN kernels~\cite{lai2018cmsisnn} use one dataflow throughout: \emph{output stationary}. The pointwise kernel keeps a $2\times2$ tile of int32 partial sums (2 output channels $\times$ 2 pixels) in registers while it walks the input channels, doing two int8 MACs per SMLAD instruction, and writes each output once, already requantised to int8. Keeping the partial sums is the right choice on this chip: they are 4 bytes against 1 byte for a weight or an input, so moving them would cost the most. The memory levels follow the same logic: weights (290\,KB) stream from flash, activations live in the SRAM tensor arena (at most 131\,KB at once, the $64\times64\times16$ map being the largest at 64\,KB), and partial sums stay in registers.
+
+\textbf{Utilisation.} The network runs 13.4\,M MACs in 1.24\,s, i.e. 10.8\,M MACs/s or 0.17 MACs per clock cycle at 64\,MHz, against a theoretical peak of 2 per cycle for SMLAD. Likely causes are the loads around each SMLAD (int8 values must first be widened to 16 bits, and weights come from flash with wait states), im2col and padding for the first layer, requantisation of every output, and the memory-bound depthwise and dense layers.
+
+\subsection{Energy}
+We had no power meter, so we estimate the chip's share from the nRF52840 datasheet: 52\,$\mu$A/MHz running from flash with the DC/DC regulator at 3\,V~\cite{nrf52840}, i.e. 3.3\,mA and 10\,mW at 64\,MHz. One inference (1.24\,s) then costs about 12.4\,mJ, or 0.93\,nJ per MAC, and a full reading (3.2--4.5\,s, mostly camera capture) about 32--45\,mJ. These are lower bounds: they leave out the board's regulator, LEDs and sensors and the camera module. The main saving we built in is the presence gate: with no card in view the network is skipped, which saves about 12\,mJ per frame. A measurement with a USB power meter ($E = 5\,\text{V} \times I \times t$) would replace these estimates.
+
 \subsection{Phone version}
 The same int8 model was exported to WebAssembly and runs in a phone browser with a live camera, colour detection and the same rules. Offline, under Node.js, it classifies the 354 validation images with the same accuracy as Edge Impulse (333/354), and its colour detector agrees with the C implementation on all 307 photos.
 
@@ -341,7 +370,7 @@ Flash & fits 1\,MB & 472\,KB (49\%) \\
 int8 vs float32 & little drop & $-$0.5 pt; float32 does not fit \\
 Confusion matrix & find weak cards & five, Wild +2, +1 (Sec.~\ref{sec:results}) \\
 Output & Serial + LED & Serial: card and confidence; LED: play verdict or card colour \\
-Power & nice to have & not measured \\
+Power & nice to have & estimated: 12.4\,mJ per inference (chip only, Sec.~\ref{sec:dataflow}); not measured \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -368,7 +397,7 @@ As planned in the proposal, the board is tried live 20 times per lighting setup 
 \item \emph{Five} and the wild cards have few training cards and are the weakest classes.
 \item 6 and 9 are one class for the model. The bar check of Section~\ref{sec:sixnine} separates them; it was validated on UNO Go! cards only, and on the Nano it answers about half of the frames.
 \item The test estimate is for run~5; run~7 was only re-checked on the UNO Go! subset.
-\item Power consumption was not measured.
+\item Power was estimated from the datasheet for the chip alone, not measured on the board.
 \item The Nano checks single moves only; turn order and action-card effects are tracked in the phone version.
 \item The phone version trusts the cards it is shown: it cannot see players' hands, so whether a Wild~+4 was allowed is settled by the challenge, as in the real game, and card counts may need manual correction. Jump-in and 7--0 house rules are not supported.
 \end{itemize}

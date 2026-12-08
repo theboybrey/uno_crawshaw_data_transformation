@@ -4,6 +4,7 @@ Export the live uno_maestro (1184383) model as an Arduino library (int8, EON com
 
   python tools/maestro_deploy.py build <run> <model_created>
       e.g. build run6 2026-12-06T21:40:00.000Z   (model_created: GET /training/keras/3/metadata "created")
+  python tools/maestro_deploy.py timing     # add per-layer timing to the library already unpacked
 
 Refuses unless the live model's "created" matches (so the exported model is the one evaluated). Then:
   - downloads firmware/lib/uno_maestro_inferencing.zip and unpacks it to firmware/lib/uno_maestro_inferencing/;
@@ -47,6 +48,33 @@ def check_layout():
             "planned_end": planned_end, "layout_ok": ok}
 
 
+LAYER_TIMING = """
+// --- added by tools/maestro_deploy.py: time of each layer of the last inference, in microseconds (the firmware
+// prints them with the 'l' key; see tools/model_profile.py --timing) ---
+#include "edge-impulse-sdk/porting/ei_classifier_porting.h"
+uint32_t uno_layer_us[64];
+uint32_t uno_layer_count = 0;
+"""
+
+
+def add_layer_timing():
+    """Time every layer of the EON model (two timer reads per layer; nothing printed during inference)."""
+    path = next((LIB / "uno_maestro_inferencing" / "src" / "tflite-model").glob("tflite_learn_*_compiled.cpp"))
+    src = path.read_text()
+    if "uno_layer_us" in src:
+        return "already there"
+    call = "    TfLiteStatus status = registrations[used_ops[i]].invoke(&ctx, &tflNodes[i]);"
+    fn = re.search(r"TfLiteStatus tflite_learn_\w+_invoke\(\) \{", src)
+    if src.count(call) != 1 or not fn:
+        sys.exit("refusing: the EON invoke loop looks different; layer timing not added")
+    src = src.replace(call, "    uint64_t uno_t0 = ei_read_timer_us();\n" + call +
+                      "\n    if (i < 64) uno_layer_us[i] = (uint32_t)(ei_read_timer_us() - uno_t0);"
+                      "\n    uno_layer_count = i + 1;")
+    src = src[:fn.start()] + LAYER_TIMING + "\n" + src[fn.start():]
+    path.write_text(src)
+    return "added"
+
+
 def cmd_build(run, created):
     M.verify_project()
     md = M.api("GET", "/training/keras/3/metadata")
@@ -64,6 +92,7 @@ def cmd_build(run, created):
     shutil.rmtree(LIB / "uno_maestro_inferencing", ignore_errors=True)
     with zipfile.ZipFile(ZIP) as z:
         z.extractall(LIB)
+    print("layer timing:", add_layer_timing())
     lay = check_layout()
     if not lay["layout_ok"]:
         sys.exit(f"refusing: model memory layout differs from what the firmware assumes: {lay}")
@@ -81,6 +110,8 @@ def cmd_build(run, created):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["timing"]:
+        sys.exit(print("layer timing:", add_layer_timing()))
     if sys.argv[1] != "build" or len(sys.argv) != 4:
         sys.exit(__doc__)
     cmd_build(sys.argv[2], sys.argv[3])

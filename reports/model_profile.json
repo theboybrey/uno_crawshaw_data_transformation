@@ -1,0 +1,1000 @@
+{
+ "summary": {
+  "model": "tflite_learn_1184383_3_compiled.cpp",
+  "layers": 32,
+  "macs": 13384192,
+  "params": 280754,
+  "weight_bytes_flash": 289784,
+  "activation_peak_bytes_arena_planned": 131072,
+  "largest_activation": [
+   65536,
+   [
+    1,
+    64,
+    64,
+    16
+   ]
+  ],
+  "nn_seconds": 1.242,
+  "macs_per_second": 10776322,
+  "macs_per_cycle": 0.168,
+  "core_power_mw": 10.0,
+  "core_energy_per_inference_mj": 12.4,
+  "core_energy_per_mac_nj": 0.93,
+  "by_kind": {
+   "standard 3x3": {
+    "layers": 1,
+    "macs": 884736,
+    "params": 224,
+    "us": 0
+   },
+   "depthwise 3x3": {
+    "layers": 13,
+    "macs": 1419264,
+    "params": 12400,
+    "us": 0
+   },
+   "pointwise 1x1": {
+    "layers": 13,
+    "macs": 11010048,
+    "params": 197712,
+    "us": 0
+   },
+   "global average pool": {
+    "layers": 2,
+    "macs": 0,
+    "params": 0,
+    "us": 0
+   },
+   "fully connected": {
+    "layers": 2,
+    "macs": 70144,
+    "params": 70418,
+    "us": 0
+   },
+   "softmax": {
+    "layers": 1,
+    "macs": 0,
+    "params": 0,
+    "us": 0
+   }
+  },
+  "dataflow": "output stationary: CMSIS-NN keeps the int32 partial sums in registers (2 output channels x 2 pixels for convolutions, SMLAD = 2 int8 MACs per instruction) until each output is finished; weights stream from flash, inputs from the SRAM arena"
+ },
+ "layers": [
+  {
+   "layer": 0,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    128,
+    128,
+    3
+   ],
+   "out": [
+    1,
+    64,
+    64,
+    8
+   ],
+   "in_bytes": 49152,
+   "out_bytes": 32768,
+   "kernel": "3x3",
+   "stride": 2,
+   "weights": 216,
+   "bias": 8,
+   "weight_bytes": 248,
+   "macs": 884736,
+   "cmsis": "arm_convolve_s8 (im2col)",
+   "kind": "standard 3x3",
+   "weight_reuse": 4096.0,
+   "input_reuse": 18.0,
+   "output_accum": 27.0,
+   "intensity": 10.8
+  },
+  {
+   "layer": 1,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    64,
+    64,
+    8
+   ],
+   "out": [
+    1,
+    64,
+    64,
+    8
+   ],
+   "in_bytes": 32768,
+   "out_bytes": 32768,
+   "kernel": "3x3",
+   "stride": 1,
+   "weights": 72,
+   "bias": 8,
+   "weight_bytes": 104,
+   "macs": 294912,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 4096.0,
+   "input_reuse": 9.0,
+   "output_accum": 9.0,
+   "intensity": 4.5
+  },
+  {
+   "layer": 2,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    64,
+    64,
+    8
+   ],
+   "out": [
+    1,
+    64,
+    64,
+    16
+   ],
+   "in_bytes": 32768,
+   "out_bytes": 65536,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 128,
+   "bias": 16,
+   "weight_bytes": 192,
+   "macs": 524288,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 4096.0,
+   "input_reuse": 16.0,
+   "output_accum": 8.0,
+   "intensity": 5.3
+  },
+  {
+   "layer": 3,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    64,
+    64,
+    16
+   ],
+   "out": [
+    1,
+    32,
+    32,
+    16
+   ],
+   "in_bytes": 65536,
+   "out_bytes": 16384,
+   "kernel": "3x3",
+   "stride": 2,
+   "weights": 144,
+   "bias": 16,
+   "weight_bytes": 208,
+   "macs": 147456,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 1024.0,
+   "input_reuse": 2.2,
+   "output_accum": 9.0,
+   "intensity": 1.8
+  },
+  {
+   "layer": 4,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    32,
+    32,
+    16
+   ],
+   "out": [
+    1,
+    32,
+    32,
+    32
+   ],
+   "in_bytes": 16384,
+   "out_bytes": 32768,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 512,
+   "bias": 32,
+   "weight_bytes": 640,
+   "macs": 524288,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 1024.0,
+   "input_reuse": 32.0,
+   "output_accum": 16.0,
+   "intensity": 10.5
+  },
+  {
+   "layer": 5,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    32,
+    32,
+    32
+   ],
+   "out": [
+    1,
+    32,
+    32,
+    32
+   ],
+   "in_bytes": 32768,
+   "out_bytes": 32768,
+   "kernel": "3x3",
+   "stride": 1,
+   "weights": 288,
+   "bias": 32,
+   "weight_bytes": 416,
+   "macs": 294912,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 1024.0,
+   "input_reuse": 9.0,
+   "output_accum": 9.0,
+   "intensity": 4.5
+  },
+  {
+   "layer": 6,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    32,
+    32,
+    32
+   ],
+   "out": [
+    1,
+    32,
+    32,
+    32
+   ],
+   "in_bytes": 32768,
+   "out_bytes": 32768,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 1024,
+   "bias": 32,
+   "weight_bytes": 1152,
+   "macs": 1048576,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 1024.0,
+   "input_reuse": 32.0,
+   "output_accum": 32.0,
+   "intensity": 15.7
+  },
+  {
+   "layer": 7,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    32,
+    32,
+    32
+   ],
+   "out": [
+    1,
+    16,
+    16,
+    32
+   ],
+   "in_bytes": 32768,
+   "out_bytes": 8192,
+   "kernel": "3x3",
+   "stride": 2,
+   "weights": 288,
+   "bias": 32,
+   "weight_bytes": 416,
+   "macs": 73728,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 256.0,
+   "input_reuse": 2.2,
+   "output_accum": 9.0,
+   "intensity": 1.8
+  },
+  {
+   "layer": 8,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    16,
+    16,
+    32
+   ],
+   "out": [
+    1,
+    16,
+    16,
+    64
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 16384,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 2048,
+   "bias": 64,
+   "weight_bytes": 2304,
+   "macs": 524288,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 256.0,
+   "input_reuse": 64.0,
+   "output_accum": 32.0,
+   "intensity": 19.5
+  },
+  {
+   "layer": 9,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    16,
+    16,
+    64
+   ],
+   "out": [
+    1,
+    16,
+    16,
+    64
+   ],
+   "in_bytes": 16384,
+   "out_bytes": 16384,
+   "kernel": "3x3",
+   "stride": 1,
+   "weights": 576,
+   "bias": 64,
+   "weight_bytes": 832,
+   "macs": 147456,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 256.0,
+   "input_reuse": 9.0,
+   "output_accum": 9.0,
+   "intensity": 4.4
+  },
+  {
+   "layer": 10,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    16,
+    16,
+    64
+   ],
+   "out": [
+    1,
+    16,
+    16,
+    64
+   ],
+   "in_bytes": 16384,
+   "out_bytes": 16384,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 4096,
+   "bias": 64,
+   "weight_bytes": 4352,
+   "macs": 1048576,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 256.0,
+   "input_reuse": 64.0,
+   "output_accum": 64.0,
+   "intensity": 28.2
+  },
+  {
+   "layer": 11,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    16,
+    16,
+    64
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    64
+   ],
+   "in_bytes": 16384,
+   "out_bytes": 4096,
+   "kernel": "3x3",
+   "stride": 2,
+   "weights": 576,
+   "bias": 64,
+   "weight_bytes": 832,
+   "macs": 36864,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 64.0,
+   "input_reuse": 2.2,
+   "output_accum": 9.0,
+   "intensity": 1.7
+  },
+  {
+   "layer": 12,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    64
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 4096,
+   "out_bytes": 8192,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 8192,
+   "bias": 128,
+   "weight_bytes": 8704,
+   "macs": 524288,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 64.0,
+   "input_reuse": 128.0,
+   "output_accum": 64.0,
+   "intensity": 25.0
+  },
+  {
+   "layer": 13,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "3x3",
+   "stride": 1,
+   "weights": 1152,
+   "bias": 128,
+   "weight_bytes": 1664,
+   "macs": 73728,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 64.0,
+   "input_reuse": 9.0,
+   "output_accum": 9.0,
+   "intensity": 4.1
+  },
+  {
+   "layer": 14,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 16384,
+   "bias": 128,
+   "weight_bytes": 16896,
+   "macs": 1048576,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 64.0,
+   "input_reuse": 128.0,
+   "output_accum": 128.0,
+   "intensity": 31.5
+  },
+  {
+   "layer": 15,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "3x3",
+   "stride": 1,
+   "weights": 1152,
+   "bias": 128,
+   "weight_bytes": 1664,
+   "macs": 73728,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 64.0,
+   "input_reuse": 9.0,
+   "output_accum": 9.0,
+   "intensity": 4.1
+  },
+  {
+   "layer": 16,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 16384,
+   "bias": 128,
+   "weight_bytes": 16896,
+   "macs": 1048576,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 64.0,
+   "input_reuse": 128.0,
+   "output_accum": 128.0,
+   "intensity": 31.5
+  },
+  {
+   "layer": 17,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "3x3",
+   "stride": 1,
+   "weights": 1152,
+   "bias": 128,
+   "weight_bytes": 1664,
+   "macs": 73728,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 64.0,
+   "input_reuse": 9.0,
+   "output_accum": 9.0,
+   "intensity": 4.1
+  },
+  {
+   "layer": 18,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 16384,
+   "bias": 128,
+   "weight_bytes": 16896,
+   "macs": 1048576,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 64.0,
+   "input_reuse": 128.0,
+   "output_accum": 128.0,
+   "intensity": 31.5
+  },
+  {
+   "layer": 19,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "3x3",
+   "stride": 1,
+   "weights": 1152,
+   "bias": 128,
+   "weight_bytes": 1664,
+   "macs": 73728,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 64.0,
+   "input_reuse": 9.0,
+   "output_accum": 9.0,
+   "intensity": 4.1
+  },
+  {
+   "layer": 20,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 16384,
+   "bias": 128,
+   "weight_bytes": 16896,
+   "macs": 1048576,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 64.0,
+   "input_reuse": 128.0,
+   "output_accum": 128.0,
+   "intensity": 31.5
+  },
+  {
+   "layer": 21,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "3x3",
+   "stride": 1,
+   "weights": 1152,
+   "bias": 128,
+   "weight_bytes": 1664,
+   "macs": 73728,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 64.0,
+   "input_reuse": 9.0,
+   "output_accum": 9.0,
+   "intensity": 4.1
+  },
+  {
+   "layer": 22,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 8192,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 16384,
+   "bias": 128,
+   "weight_bytes": 16896,
+   "macs": 1048576,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 64.0,
+   "input_reuse": 128.0,
+   "output_accum": 128.0,
+   "intensity": 31.5
+  },
+  {
+   "layer": 23,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    8,
+    8,
+    128
+   ],
+   "out": [
+    1,
+    4,
+    4,
+    128
+   ],
+   "in_bytes": 8192,
+   "out_bytes": 2048,
+   "kernel": "3x3",
+   "stride": 2,
+   "weights": 1152,
+   "bias": 128,
+   "weight_bytes": 1664,
+   "macs": 18432,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 16.0,
+   "input_reuse": 2.2,
+   "output_accum": 9.0,
+   "intensity": 1.5
+  },
+  {
+   "layer": 24,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    4,
+    4,
+    128
+   ],
+   "out": [
+    1,
+    4,
+    4,
+    256
+   ],
+   "in_bytes": 2048,
+   "out_bytes": 4096,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 32768,
+   "bias": 256,
+   "weight_bytes": 33792,
+   "macs": 524288,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 16.0,
+   "input_reuse": 256.0,
+   "output_accum": 128.0,
+   "intensity": 13.1
+  },
+  {
+   "layer": 25,
+   "op": "DEPTHWISE_CONV_2D",
+   "in": [
+    1,
+    4,
+    4,
+    256
+   ],
+   "out": [
+    1,
+    4,
+    4,
+    256
+   ],
+   "in_bytes": 4096,
+   "out_bytes": 4096,
+   "kernel": "3x3",
+   "stride": 1,
+   "weights": 2304,
+   "bias": 256,
+   "weight_bytes": 3328,
+   "macs": 36864,
+   "cmsis": "arm_depthwise_conv_3x3_s8",
+   "kind": "depthwise 3x3",
+   "weight_reuse": 16.0,
+   "input_reuse": 9.0,
+   "output_accum": 9.0,
+   "intensity": 3.2
+  },
+  {
+   "layer": 26,
+   "op": "CONV_2D",
+   "in": [
+    1,
+    4,
+    4,
+    256
+   ],
+   "out": [
+    1,
+    4,
+    4,
+    256
+   ],
+   "in_bytes": 4096,
+   "out_bytes": 4096,
+   "kernel": "1x1",
+   "stride": 1,
+   "weights": 65536,
+   "bias": 256,
+   "weight_bytes": 66560,
+   "macs": 1048576,
+   "cmsis": "arm_convolve_1x1_s8_fast",
+   "kind": "pointwise 1x1",
+   "weight_reuse": 16.0,
+   "input_reuse": 256.0,
+   "output_accum": 256.0,
+   "intensity": 14.0
+  },
+  {
+   "layer": 27,
+   "op": "MEAN",
+   "in": [
+    1,
+    4,
+    4,
+    256
+   ],
+   "out": [
+    1,
+    1,
+    1,
+    256
+   ],
+   "in_bytes": 4096,
+   "out_bytes": 256,
+   "kernel": "",
+   "stride": "",
+   "weights": 0,
+   "bias": 0,
+   "weight_bytes": 0,
+   "macs": 0,
+   "cmsis": "reference (TFLM)",
+   "kind": "global average pool"
+  },
+  {
+   "layer": 28,
+   "op": "MEAN",
+   "in": [
+    1,
+    1,
+    1,
+    256
+   ],
+   "out": [
+    1,
+    256
+   ],
+   "in_bytes": 256,
+   "out_bytes": 256,
+   "kernel": "",
+   "stride": "",
+   "weights": 0,
+   "bias": 0,
+   "weight_bytes": 0,
+   "macs": 0,
+   "cmsis": "reference (TFLM)",
+   "kind": "global average pool"
+  },
+  {
+   "layer": 29,
+   "op": "FULLY_CONNECTED",
+   "in": [
+    1,
+    256
+   ],
+   "out": [
+    1,
+    256
+   ],
+   "in_bytes": 256,
+   "out_bytes": 256,
+   "kernel": "",
+   "stride": "",
+   "weights": 65536,
+   "bias": 256,
+   "weight_bytes": 66560,
+   "macs": 65536,
+   "cmsis": "arm_fully_connected_s8",
+   "kind": "fully connected",
+   "weight_reuse": 1.0,
+   "input_reuse": 256.0,
+   "output_accum": 256.0,
+   "intensity": 1.0
+  },
+  {
+   "layer": 30,
+   "op": "FULLY_CONNECTED",
+   "in": [
+    1,
+    256
+   ],
+   "out": [
+    1,
+    18
+   ],
+   "in_bytes": 256,
+   "out_bytes": 18,
+   "kernel": "",
+   "stride": "",
+   "weights": 4608,
+   "bias": 18,
+   "weight_bytes": 4680,
+   "macs": 4608,
+   "cmsis": "arm_fully_connected_s8",
+   "kind": "fully connected",
+   "weight_reuse": 1.0,
+   "input_reuse": 18.0,
+   "output_accum": 256.0,
+   "intensity": 0.9
+  },
+  {
+   "layer": 31,
+   "op": "SOFTMAX",
+   "in": [
+    1,
+    18
+   ],
+   "out": [
+    1,
+    18
+   ],
+   "in_bytes": 18,
+   "out_bytes": 18,
+   "kernel": "",
+   "stride": "",
+   "weights": 0,
+   "bias": 0,
+   "weight_bytes": 0,
+   "macs": 0,
+   "cmsis": "arm_softmax_s8",
+   "kind": "softmax"
+  }
+ ]
+}
