@@ -18,6 +18,10 @@ class OV7675 : public OV767X {
     public:
         int begin(int resolution, int format, int fps);
         void readFrame(void* buffer);
+        // Use this buffer for the rows read from the sensor instead of malloc'ing them on every frame
+        // (12,800 bytes at VGA / 96 rows). Added for UNO Maestro: the heap is too small for it.
+        void setScratch(uint8_t *buf, size_t len) { ext_buf = buf; ext_len = len; }
+        size_t scratchNeeded() const { return (size_t)bytes_per_row * (height / resize_row_sz * resize_height) + 4; }
 
     private:
         int vsyncPin;
@@ -43,6 +47,8 @@ class OV7675 : public OV767X {
         void *buf_mem;
         uint8_t *intrp_buf;
         uint8_t *buf_limit;
+        uint8_t *ext_buf = nullptr;
+        size_t ext_len = 0;
 
         void readBuf();
         int allocate_scratch_buffs();
@@ -229,10 +235,16 @@ int OV7675::allocate_scratch_buffs()
     buf_rows = height / resize_row_sz * resize_height;
     buf_size = bytes_per_row * buf_rows;
 
+    if (ext_buf && ext_len >= (size_t)buf_size + 4) {      // caller's buffer: no heap needed
+        buf_mem = NULL;
+        raw_buf = (uint8_t *)DWORD_ALIGN_PTR((uintptr_t)ext_buf);
+        return 0;
+    }
     buf_mem = ei_malloc(buf_size);
     if(buf_mem == NULL) {
         ei_printf("failed to create buf_mem\r\n");
-        return false;
+        raw_buf = NULL;
+        return -1;
     }
     raw_buf = (uint8_t *)DWORD_ALIGN_PTR((uintptr_t)buf_mem);
 
@@ -243,7 +255,7 @@ int OV7675::allocate_scratch_buffs()
 int OV7675::deallocate_scratch_buffs()
 {
     //ei_printf("deallocating buffers...\r\n");
-    ei_free(buf_mem);
+    if (buf_mem) ei_free(buf_mem);
     buf_mem = NULL;
 
     //ei_printf("deallocating buffers OK\r\n");
@@ -261,7 +273,7 @@ int OV7675::deallocate_scratch_buffs()
 //
 void OV7675::readFrame(void* buffer)
 {
-    allocate_scratch_buffs();
+    if (allocate_scratch_buffs() != 0) return;   // no buffer: leave the frame as it was rather than read into NULL
 
     uint8_t* out = (uint8_t*)buffer;
     noInterrupts();

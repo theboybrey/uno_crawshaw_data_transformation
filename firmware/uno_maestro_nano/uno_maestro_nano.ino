@@ -146,6 +146,9 @@ void ei_free(void *ptr) {
 
 // The 6/9 check's region of the frame (sixnine::nano_params(): x 19-108, y 5-90; checked in setup()), copied
 // before run_classifier overwrites the frame, so the check can run afterwards and only for six_nine.
+// The same buffer is the camera driver's row buffer during Cam.readFrame (12,804 bytes; it used to be
+// malloc'ed on every frame, and after this buffer was added the heap was too small for it): the two uses
+// never overlap, since the copy is made after the frame is read and used before the next one.
 #define SN_X0 19
 #define SN_Y0 5
 #define SN_W 90
@@ -228,11 +231,16 @@ void setup() {
     while (!Serial && millis() - t0 < 5000) {}
     ei_printf("uno_maestro_nano: model %s (int8), %d classes, input %dx%d\r\n",
               MODEL_RUN, EI_CLASSIFIER_LABEL_COUNT, IN_W, IN_H);
+    Cam.setScratch(sn_copy, sizeof(sn_copy));
     if (!Cam.begin(QQVGA, RGB565, CAM_FPS)) {
         ei_printf("ERR: camera init failed\r\n");
         while (true) delay(1000);
     }
-    ei_printf("camera ready (%dx%d RGB565)\r\n", CAM_W, CAM_H);
+    if (Cam.scratchNeeded() > sizeof(sn_copy))
+        ei_printf("ERR: camera row buffer needs %u bytes, shared buffer has %u\r\n", (unsigned)Cam.scratchNeeded(),
+                  (unsigned)sizeof(sn_copy));
+    ei_printf("camera ready (%dx%d RGB565, row buffer %u of %u bytes)\r\n", CAM_W, CAM_H,
+              (unsigned)Cam.scratchNeeded(), (unsigned)sizeof(sn_copy));
     pinMode(LEDR, OUTPUT);
     pinMode(LEDG, OUTPUT);
     pinMode(LEDB, OUTPUT);
