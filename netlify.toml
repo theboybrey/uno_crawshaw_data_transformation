@@ -1,0 +1,11 @@
+# Netlify: serve the phone web app (UNO Maestro table guide) from webapp/; no build step.
+[build]
+  publish = "webapp"
+  command = ""
+
+# The model is an 8 MB WebAssembly file: serve it with the right type so the browser can compile it while it streams.
+[[headers]]
+  for = "/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"
+    Cache-Control = "public, max-age=3600"
