@@ -15,7 +15,8 @@
 //   which Edge Impulse's "fit-long" resize also turns into 128x96)
 //     -> model input: the frame centred in a black 128x128 image (fit-long padding), read on the fly
 //     -> colour: white balance + HSV votes on the same frame
-//     -> 6 or 9: the bar under the number (sixnine.h), on the same frame, before the network overwrites it
+//     -> 6 or 9: the bar under the number (sixnine.h), only when the network says six_nine; its region of the
+//        frame is copied (15,480 bytes) before the network overwrites the frame
 //
 // RAM: the model's tensor arena (179,968 bytes) did not fit in the heap next to a separate frame buffer
 // (largest free block 176,064 bytes, and the SDK also allocates a 4 KB page buffer during inference).
@@ -26,9 +27,10 @@
 //   - the SDK fills the input tensor front to back in pages of 1,024 pixels (3 bytes each), reading each page
 //     from the frame (2 bytes per pixel, image rows start at pixel 2,048) before writing it; the write
 //     position never reaches frame bytes not yet read (needs frame offset >= 17,408);
-//   - the colour detector, the 6/9 check and the 'p' dump run before run_classifier, while the frame is intact;
+//   - the colour detector, the presence gate and the 'p' dump run before run_classifier, while the frame is intact;
+//     the 6/9 check runs after it, on its own copy of its region, and only if the top symbol is six_nine;
 //   - the 6/9 check's scratch memory (about 30 KB) is arena offsets 49,152-81,920: planned intermediate tensors,
-//     which only hold data while run_classifier runs.
+//     which only hold data while run_classifier runs (free again once it has returned).
 //
 // Game (uno_rules.h): the first confident card becomes the pile card ("PILE: ... you can play ..."); every
 // later card is checked against it ("PLAY: ... YES/NO/MAYBE"), and the RGB LED shows green (playable), red (not)
@@ -142,6 +144,28 @@ void ei_free(void *ptr) {
     free(ptr);
 }
 
+// The 6/9 check's region of the frame (sixnine::nano_params(): x 19-108, y 5-90; checked in setup()), copied
+// before run_classifier overwrites the frame, so the check can run afterwards and only for six_nine.
+#define SN_X0 19
+#define SN_Y0 5
+#define SN_W 90
+#define SN_H 86
+static uint8_t sn_copy[SN_W * SN_H * 2];
+static bool sn_region_ok = false;
+
+static void keep_sn_region() {
+    for (int y = 0; y < SN_H; y++)
+        memcpy(&sn_copy[y * SN_W * 2], &frame[((SN_Y0 + y) * CAM_W + SN_X0) * 2], SN_W * 2);
+}
+
+static inline void px565_sn(int x, int y, uint8_t *r, uint8_t *g, uint8_t *b) {   // frame coordinates
+    const uint8_t *p = &sn_copy[((y - SN_Y0) * SN_W + (x - SN_X0)) * 2];
+    uint16_t v = (p[0] << 8) | p[1];
+    *r = ((v >> 11) & 0x1f) << 3;
+    *g = ((v >> 5) & 0x3f) << 2;
+    *b = (v & 0x1f) << 3;
+}
+
 static inline void px565(int x, int y, uint8_t *r, uint8_t *g, uint8_t *b) {
     const uint8_t *p = &frame[(y * CAM_W + x) * 2];
     uint16_t v = (p[0] << 8) | p[1];
@@ -215,6 +239,12 @@ void setup() {
     led(false, false, false);
     ei_printf("GAME: show the pile card first; then show cards from your hand. Keys: t = new pile card, "
               "c = clear, r/y/g/b = colour named after a wild, m = LED mode, l = time each layer\r\n");
+    {   // the copied region must be exactly the one sixnine::classify reads
+        const sixnine::Params sp = sixnine::nano_params();
+        sn_region_ok = (int)floor(CAM_W * sp.x0 + 0.5) == SN_X0 && (int)floor(CAM_H * sp.y0 + 0.5) == SN_Y0 &&
+                       sixnine::region_w(CAM_W, sp) == SN_W && sixnine::region_h(CAM_H, sp) == SN_H;
+        if (!sn_region_ok) ei_printf("ERR: 6/9 region differs from SN_X0/SN_Y0/SN_W/SN_H; 6/9 check off\r\n");
+    }
     ei_printf("largest free heap block: %lu bytes (arena %d is static)\r\n",
               (unsigned long)largest_free_block(), ARENA_BYTES);
 }
@@ -256,14 +286,6 @@ void loop() {
     bool present = nano_colour::card_present(px565, CAM_W, CAM_H, nano_colour::PresenceParams(), &gate_adj, &gate_edges);
     t_col = millis() - t_col;
 
-    // 6 or 9, from the bar under the number; only used if the network then says six_nine
-    uint32_t t_sn = millis();
-    const char *sn_why = "";
-    sixnine::Result sn = sixnine::UNSURE;
-    if (present || force)
-        sn = sixnine::classify(px565, CAM_W, CAM_H, sixnine::nano_params(), arena + SN_OFFSET, SN_SCRATCH, &sn_why);
-    t_sn = millis() - t_sn;
-
     if (!present && !force) {   // no card in the centre: skip the network (saves ~1.2 s)
         if (pile_set && !led_card_colour) led(false, false, true); else led(false, false, false);
         ei_printf("CARD: none | gate adj %lu/100 edges %lu/260 | ms cap %lu col+gate %lu total %lu\r\n",
@@ -271,6 +293,8 @@ void loop() {
                   (unsigned long)(millis() - t_start));
         return;
     }
+
+    keep_sn_region();           // the 6/9 check may need it after the network (under 1 ms)
 
     ei::signal_t signal;
     signal.total_length = IN_W * IN_H;
@@ -308,6 +332,15 @@ void loop() {
     float conf = result.classification[top[0]].value;
 
     const bool six_nine = !strcmp(symbol, "six_nine");
+    // 6 or 9, from the bar under the number: only when the network says six_nine (its scratch is free again now)
+    uint32_t t_sn = 0;
+    const char *sn_why = "";
+    sixnine::Result sn = sixnine::UNSURE;
+    if (six_nine && sn_region_ok) {
+        t_sn = millis();
+        sn = sixnine::classify(px565_sn, CAM_W, CAM_H, sixnine::nano_params(), arena + SN_OFFSET, SN_SCRATCH, &sn_why);
+        t_sn = millis() - t_sn;
+    }
     if (six_nine && sn != sixnine::UNSURE) symbol = sixnine::RESULT_NAMES[sn];   // "six" or "nine"
     const char *colour_name = is_black_card(symbol) ? "wild" : nano_colour::NAMES[colour];
     const char *shown = strcmp(symbol, "six_nine") ? symbol : "6/9";
@@ -330,8 +363,10 @@ void loop() {
         ei_printf(" %s ", result.classification[top[k]].label);
         ei_printf_float(result.classification[top[k]].value);
     }
-    ei_printf(" | ms cap %lu col+gate %lu 6/9 %lu dsp %d nn %d total %lu\r\n", (unsigned long)t_cap, (unsigned long)t_col,
-              (unsigned long)t_sn, result.timing.dsp, result.timing.classification, (unsigned long)(millis() - t_start));
+    ei_printf(" | ms cap %lu col+gate %lu", (unsigned long)t_cap, (unsigned long)t_col);
+    if (six_nine) ei_printf(" 6/9 %lu", (unsigned long)t_sn);
+    ei_printf(" dsp %d nn %d total %lu\r\n", result.timing.dsp, result.timing.classification,
+              (unsigned long)(millis() - t_start));
 
     // Game: only confident readings with a known colour (or a wild card) count.
     bool wild = is_black_card(symbol);

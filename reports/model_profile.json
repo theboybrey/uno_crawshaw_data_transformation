@@ -15,48 +15,48 @@
     16
    ]
   ],
-  "nn_seconds": 1.242,
-  "macs_per_second": 10776322,
+  "nn_seconds": 1.246595,
+  "macs_per_second": 10736600,
   "macs_per_cycle": 0.168,
   "core_power_mw": 10.0,
-  "core_energy_per_inference_mj": 12.4,
+  "core_energy_per_inference_mj": 12.45,
   "core_energy_per_mac_nj": 0.93,
   "by_kind": {
    "standard 3x3": {
     "layers": 1,
     "macs": 884736,
     "params": 224,
-    "us": 0
+    "us": 201318
    },
    "depthwise 3x3": {
     "layers": 13,
     "macs": 1419264,
     "params": 12400,
-    "us": 0
+    "us": 337217
    },
    "pointwise 1x1": {
     "layers": 13,
     "macs": 11010048,
     "params": 197712,
-    "us": 0
+    "us": 694826
    },
    "global average pool": {
     "layers": 2,
     "macs": 0,
     "params": 0,
-    "us": 0
+    "us": 7806
    },
    "fully connected": {
     "layers": 2,
     "macs": 70144,
     "params": 70418,
-    "us": 0
+    "us": 5238
    },
    "softmax": {
     "layers": 1,
     "macs": 0,
     "params": 0,
-    "us": 0
+    "us": 190
    }
   },
   "dataflow": "output stationary: CMSIS-NN keeps the int32 partial sums in registers (2 output channels x 2 pixels for convolutions, SMLAD = 2 int8 MACs per instruction) until each output is finished; weights stream from flash, inputs from the SRAM arena"
@@ -90,7 +90,9 @@
    "weight_reuse": 4096.0,
    "input_reuse": 18.0,
    "output_accum": 27.0,
-   "intensity": 10.8
+   "intensity": 10.8,
+   "us": 201318,
+   "macs_per_cycle": 0.069
   },
   {
    "layer": 1,
@@ -120,7 +122,9 @@
    "weight_reuse": 4096.0,
    "input_reuse": 9.0,
    "output_accum": 9.0,
-   "intensity": 4.5
+   "intensity": 4.5,
+   "us": 73660,
+   "macs_per_cycle": 0.063
   },
   {
    "layer": 2,
@@ -150,7 +154,9 @@
    "weight_reuse": 4096.0,
    "input_reuse": 16.0,
    "output_accum": 8.0,
-   "intensity": 5.3
+   "intensity": 5.3,
+   "us": 100005,
+   "macs_per_cycle": 0.082
   },
   {
    "layer": 3,
@@ -180,7 +186,9 @@
    "weight_reuse": 1024.0,
    "input_reuse": 2.2,
    "output_accum": 9.0,
-   "intensity": 1.8
+   "intensity": 1.8,
+   "us": 36468,
+   "macs_per_cycle": 0.063
   },
   {
    "layer": 4,
@@ -210,7 +218,9 @@
    "weight_reuse": 1024.0,
    "input_reuse": 32.0,
    "output_accum": 16.0,
-   "intensity": 10.5
+   "intensity": 10.5,
+   "us": 50011,
+   "macs_per_cycle": 0.164
   },
   {
    "layer": 5,
@@ -240,7 +250,9 @@
    "weight_reuse": 1024.0,
    "input_reuse": 9.0,
    "output_accum": 9.0,
-   "intensity": 4.5
+   "intensity": 4.5,
+   "us": 71090,
+   "macs_per_cycle": 0.065
   },
   {
    "layer": 6,
@@ -270,7 +282,9 @@
    "weight_reuse": 1024.0,
    "input_reuse": 32.0,
    "output_accum": 32.0,
-   "intensity": 15.7
+   "intensity": 15.7,
+   "us": 71548,
+   "macs_per_cycle": 0.229
   },
   {
    "layer": 7,
@@ -300,7 +314,9 @@
    "weight_reuse": 256.0,
    "input_reuse": 2.2,
    "output_accum": 9.0,
-   "intensity": 1.8
+   "intensity": 1.8,
+   "us": 17785,
+   "macs_per_cycle": 0.065
   },
   {
    "layer": 8,
@@ -330,7 +346,9 @@
    "weight_reuse": 256.0,
    "input_reuse": 64.0,
    "output_accum": 32.0,
-   "intensity": 19.5
+   "intensity": 19.5,
+   "us": 36064,
+   "macs_per_cycle": 0.227
   },
   {
    "layer": 9,
@@ -360,7 +378,9 @@
    "weight_reuse": 256.0,
    "input_reuse": 9.0,
    "output_accum": 9.0,
-   "intensity": 4.4
+   "intensity": 4.4,
+   "us": 34624,
+   "macs_per_cycle": 0.067
   },
   {
    "layer": 10,
@@ -390,7 +410,9 @@
    "weight_reuse": 256.0,
    "input_reuse": 64.0,
    "output_accum": 64.0,
-   "intensity": 28.2
+   "intensity": 28.2,
+   "us": 57824,
+   "macs_per_cycle": 0.283
   },
   {
    "layer": 11,
@@ -420,7 +442,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 2.2,
    "output_accum": 9.0,
-   "intensity": 1.7
+   "intensity": 1.7,
+   "us": 8663,
+   "macs_per_cycle": 0.066
   },
   {
    "layer": 12,
@@ -450,7 +474,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 128.0,
    "output_accum": 64.0,
-   "intensity": 25.0
+   "intensity": 25.0,
+   "us": 29917,
+   "macs_per_cycle": 0.274
   },
   {
    "layer": 13,
@@ -480,7 +506,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 9.0,
    "output_accum": 9.0,
-   "intensity": 4.1
+   "intensity": 4.1,
+   "us": 16626,
+   "macs_per_cycle": 0.069
   },
   {
    "layer": 14,
@@ -510,7 +538,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 128.0,
    "output_accum": 128.0,
-   "intensity": 31.5
+   "intensity": 31.5,
+   "us": 52587,
+   "macs_per_cycle": 0.312
   },
   {
    "layer": 15,
@@ -540,7 +570,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 9.0,
    "output_accum": 9.0,
-   "intensity": 4.1
+   "intensity": 4.1,
+   "us": 16600,
+   "macs_per_cycle": 0.069
   },
   {
    "layer": 16,
@@ -570,7 +602,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 128.0,
    "output_accum": 128.0,
-   "intensity": 31.5
+   "intensity": 31.5,
+   "us": 52588,
+   "macs_per_cycle": 0.312
   },
   {
    "layer": 17,
@@ -600,7 +634,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 9.0,
    "output_accum": 9.0,
-   "intensity": 4.1
+   "intensity": 4.1,
+   "us": 16608,
+   "macs_per_cycle": 0.069
   },
   {
    "layer": 18,
@@ -630,7 +666,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 128.0,
    "output_accum": 128.0,
-   "intensity": 31.5
+   "intensity": 31.5,
+   "us": 52591,
+   "macs_per_cycle": 0.312
   },
   {
    "layer": 19,
@@ -660,7 +698,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 9.0,
    "output_accum": 9.0,
-   "intensity": 4.1
+   "intensity": 4.1,
+   "us": 16611,
+   "macs_per_cycle": 0.069
   },
   {
    "layer": 20,
@@ -690,7 +730,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 128.0,
    "output_accum": 128.0,
-   "intensity": 31.5
+   "intensity": 31.5,
+   "us": 52587,
+   "macs_per_cycle": 0.312
   },
   {
    "layer": 21,
@@ -720,7 +762,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 9.0,
    "output_accum": 9.0,
-   "intensity": 4.1
+   "intensity": 4.1,
+   "us": 16603,
+   "macs_per_cycle": 0.069
   },
   {
    "layer": 22,
@@ -750,7 +794,9 @@
    "weight_reuse": 64.0,
    "input_reuse": 128.0,
    "output_accum": 128.0,
-   "intensity": 31.5
+   "intensity": 31.5,
+   "us": 52587,
+   "macs_per_cycle": 0.312
   },
   {
    "layer": 23,
@@ -780,7 +826,9 @@
    "weight_reuse": 16.0,
    "input_reuse": 2.2,
    "output_accum": 9.0,
-   "intensity": 1.5
+   "intensity": 1.5,
+   "us": 4191,
+   "macs_per_cycle": 0.069
   },
   {
    "layer": 24,
@@ -810,7 +858,9 @@
    "weight_reuse": 16.0,
    "input_reuse": 256.0,
    "output_accum": 128.0,
-   "intensity": 13.1
+   "intensity": 13.1,
+   "us": 30083,
+   "macs_per_cycle": 0.272
   },
   {
    "layer": 25,
@@ -840,7 +890,9 @@
    "weight_reuse": 16.0,
    "input_reuse": 9.0,
    "output_accum": 9.0,
-   "intensity": 3.2
+   "intensity": 3.2,
+   "us": 7688,
+   "macs_per_cycle": 0.075
   },
   {
    "layer": 26,
@@ -870,7 +922,9 @@
    "weight_reuse": 16.0,
    "input_reuse": 256.0,
    "output_accum": 256.0,
-   "intensity": 14.0
+   "intensity": 14.0,
+   "us": 56434,
+   "macs_per_cycle": 0.29
   },
   {
    "layer": 27,
@@ -896,7 +950,8 @@
    "weight_bytes": 0,
    "macs": 0,
    "cmsis": "reference (TFLM)",
-   "kind": "global average pool"
+   "kind": "global average pool",
+   "us": 6444
   },
   {
    "layer": 28,
@@ -920,7 +975,8 @@
    "weight_bytes": 0,
    "macs": 0,
    "cmsis": "reference (TFLM)",
-   "kind": "global average pool"
+   "kind": "global average pool",
+   "us": 1362
   },
   {
    "layer": 29,
@@ -946,7 +1002,9 @@
    "weight_reuse": 1.0,
    "input_reuse": 256.0,
    "output_accum": 256.0,
-   "intensity": 1.0
+   "intensity": 1.0,
+   "us": 4883,
+   "macs_per_cycle": 0.21
   },
   {
    "layer": 30,
@@ -972,7 +1030,9 @@
    "weight_reuse": 1.0,
    "input_reuse": 18.0,
    "output_accum": 256.0,
-   "intensity": 0.9
+   "intensity": 0.9,
+   "us": 355,
+   "macs_per_cycle": 0.203
   },
   {
    "layer": 31,
@@ -994,7 +1054,8 @@
    "weight_bytes": 0,
    "macs": 0,
    "cmsis": "arm_softmax_s8",
-   "kind": "softmax"
+   "kind": "softmax",
+   "us": 190
   }
  ]
 }

@@ -32,7 +32,7 @@
 \maketitle
 
 \begin{abstract}
-To play a card in UNO, a player has to see its colour, read its symbol and apply the matching rule. We built UNO Maestro, a camera-based card reader that runs entirely on an Arduino Nano 33 BLE Sense with an OV7675 camera. It says whether a card can be played on the current pile. The design splits the task: an int8 MobileNetV1 ($\alpha=0.25$, $128\times128$ RGB input) classifies the card symbol into 18 classes (17 symbols and \emph{no\_card}), while hand-written code detects the colour and applies the rules. We trained on 2,813 photographs we collected ourselves, split by physical card. On unseen cards the deployed model reaches 94.1\% int8 validation accuracy. On a held-out test set of 335 images, evaluated once, an earlier model of the same configuration reached 81.5\%. On the board the firmware uses 88\% of the 256\,KB RAM and 49\% of the flash. A single reading takes 3.2--4.5\,s, dominated by camera capture; the neural network itself takes 1.24\,s. We also report what did not work and the limits of the evaluation.
+To play a card in UNO, a player has to see its colour, read its symbol and apply the matching rule. We built UNO Maestro, a camera-based card reader that runs entirely on an Arduino Nano 33 BLE Sense with an OV7675 camera. It says whether a card can be played on the current pile. The design splits the task: an int8 MobileNetV1 ($\alpha=0.25$, $128\times128$ RGB input) classifies the card symbol into 18 classes (17 symbols and \emph{no\_card}), while hand-written code detects the colour and applies the rules. We trained on 2,813 photographs we collected ourselves, split by physical card. On unseen cards the deployed model reaches 94.1\% int8 validation accuracy. On a held-out test set of 335 images, evaluated once, an earlier model of the same configuration reached 81.5\%. On the board the firmware uses 94\% of the 256\,KB RAM and 49\% of the flash. A single reading takes 3.2--4.5\,s, dominated by camera capture; the neural network itself takes 1.24\,s. We also report what did not work and the limits of the evaluation.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -255,8 +255,8 @@ The tensor arena needs 179,968\,B in one contiguous block. After the camera fram
 \toprule
  & Used (B) & Share \\
 \midrule
-Flash, whole sketch & 483,136 & 49\% of 983,040 \\
-Static RAM, whole sketch & 232,776 & 88\% of 262,144 \\
+Flash, whole sketch & 490,680 & 49\% of 983,040 \\
+Static RAM, whole sketch & 248,544 & 94\% of 262,144 \\
 \quad of which tensor arena & 179,968 & \\
 Edge Impulse estimate, model RAM & 184,432 & \\
 Edge Impulse estimate, model flash & 357,448 & \\
@@ -309,28 +309,28 @@ Total, no card (network skipped) & 1,774--3,186 \\
 \subsection{Layers, MACs and dataflow}\label{sec:dataflow}
 We counted the work of every layer from the EON-compiled C++ that runs on the board (tools/model\_profile.py; all 32 layers in reports/model\_profile.csv). One inference is 13.4\,M multiply-accumulates (MACs) with 281\,K parameters (290\,KB of int8 weights and int32 biases in flash). Table~\ref{tab:macs} groups the layers by type. The 13 pointwise ($1\times1$) convolutions do 82\% of the MACs and hold 70\% of the parameters. The 13 depthwise convolutions do only 11\% of the MACs but read and write as much activation data as the pointwise layers, so they get the fewest MACs per byte moved (1.5--4.5) and are bound by memory, not arithmetic. The first dense layer holds 66\,K weights that are each used once.
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\caption{Work per layer type, deployed model (int8, $128\times128\times3$ input).}
+\caption{Work and measured time per layer type, deployed model (int8, $128\times128\times3$ input). Time: each layer timed on the Nano (median of 3 inferences); MAC/B: MACs per byte of weights and activations moved.}
 \label{tab:macs}
-\begin{tabular}{lrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-Type & $n$ & MACs (share) & Params & MAC/B \\
+Layer type & Layers & MACs (share) & Params & MAC/B & Time on the Nano (share) & MACs/cycle \\
 \midrule
-Conv $3\times3$, stride 2 & 1 & 0.88\,M (6.6\%) & 224 & 10.8 \\
-Depthwise $3\times3$ & 13 & 1.42\,M (10.6\%) & 12.4\,K & 3.3 \\
-Pointwise $1\times1$ & 13 & 11.01\,M (82.3\%) & 197.7\,K & 18.9 \\
-Dense & 2 & 0.07\,M (0.5\%) & 70.4\,K & 1.0 \\
-Pool, softmax & 3 & -- & -- & -- \\
+Conv $3\times3$, stride 2 & 1 & 0.88\,M (6.6\%) & 224 & 10.8 & 201\,ms (16.1\%) & 0.069 \\
+Depthwise $3\times3$ & 13 & 1.42\,M (10.6\%) & 12.4\,K & 3.3 & 337\,ms (27.0\%) & 0.066 \\
+Pointwise $1\times1$ & 13 & 11.01\,M (82.3\%) & 197.7\,K & 18.9 & 695\,ms (55.7\%) & 0.248 \\
+Dense (256, 18) & 2 & 0.07\,M (0.5\%) & 70.4\,K & 1.0 & 5\,ms (0.4\%) & 0.209 \\
+Pooling, softmax & 3 & -- & -- & -- & 8\,ms (0.6\%) & -- \\
 \midrule
-Total & 32 & 13.38\,M & 280.8\,K & \\
+Total & 32 & 13.38\,M & 280.8\,K & & 1,247\,ms & 0.168 \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \textbf{Reuse and dataflow.} How often each operand is reused changes through the network~\cite{sze2017efficient}. In the first layers ($64\times64$ maps, 8--16 channels) each weight is used 4,096 times but each partial sum collects only 8--27 MACs; in the last layers ($4\times4$ maps, 256 channels) each weight is used only 16 times while each input feeds 256 outputs and each partial sum collects 256 MACs. On a spatial accelerator this would favour a weight-stationary dataflow early and an input- or output-stationary one late~\cite{chen2016eyeriss}. The Cortex-M4 has no processing-element array, only 16 registers, so the CMSIS-NN kernels~\cite{lai2018cmsisnn} use one dataflow throughout: \emph{output stationary}. The pointwise kernel keeps a $2\times2$ tile of int32 partial sums (2 output channels $\times$ 2 pixels) in registers while it walks the input channels, doing two int8 MACs per SMLAD instruction, and writes each output once, already requantised to int8. Keeping the partial sums is the right choice on this chip: they are 4 bytes against 1 byte for a weight or an input, so moving them would cost the most. The memory levels follow the same logic: weights (290\,KB) stream from flash, activations live in the SRAM tensor arena (at most 131\,KB at once, the $64\times64\times16$ map being the largest at 64\,KB), and partial sums stay in registers.
 
-\textbf{Utilisation.} The network runs 13.4\,M MACs in 1.24\,s, i.e. 10.8\,M MACs/s or 0.17 MACs per clock cycle at 64\,MHz, against a theoretical peak of 2 per cycle for SMLAD. Likely causes are the loads around each SMLAD (int8 values must first be widened to 16 bits, and weights come from flash with wait states), im2col and padding for the first layer, requantisation of every output, and the memory-bound depthwise and dense layers.
+\textbf{Utilisation, measured per layer.} We timed every layer on the board with a timer around each kernel call (the 32 times add up to 1,246.7\,ms against 1,247\,ms reported by the SDK). The network runs 10.8\,M MACs/s, i.e. 0.17 MACs per clock cycle at 64\,MHz, against a theoretical peak of 2 per cycle for SMLAD (Table~\ref{tab:macs}). The depthwise layers do 10.6\% of the MACs but take 27\% of the time, at 0.066 MACs/cycle: each output collects only 9 MACs, so loading, padding and requantising dominate. The first convolution (3 input channels, im2col) is as slow, at 0.069. The pointwise layers reach 0.25 on average, and their efficiency grows with the number of input channels, i.e. with the number of MACs each register-held output accumulates: 0.08 MACs/cycle at 8 channels, 0.16 at 16, 0.23 at 32, 0.28 at 64 and 0.31 at 128. This is the output-stationary dataflow at work: the longer a partial sum stays in a register, the more its fixed costs (loading the bias, requantising, storing) are shared. It also shows where a faster model would save time: fewer depthwise layers at high resolution, or wider ones.
 
 \subsection{Energy}
 We had no power meter, so we estimate the chip's share from the nRF52840 datasheet: 52\,$\mu$A/MHz running from flash with the DC/DC regulator at 3\,V~\cite{nrf52840}, i.e. 3.3\,mA and 10\,mW at 64\,MHz. One inference (1.24\,s) then costs about 12.4\,mJ, or 0.93\,nJ per MAC, and a full reading (3.2--4.5\,s, mostly camera capture) about 32--45\,mJ. These are lower bounds: they leave out the board's regulator, LEDs and sensors and the camera module. The main saving we built in is the presence gate: with no card in view the network is skipped, which saves about 12\,mJ per frame. A measurement with a USB power meter ($E = 5\,\text{V} \times I \times t$) would replace these estimates.
@@ -345,7 +345,7 @@ To avoid tapping a button while holding a card, the app captures automatically. 
 \subsection{Telling 6 from 9}\label{sec:sixnine}
 When the model answers \emph{six\_nine}, the app looks at the number itself. On both decks the big number has a short bar under it that shows which way up it is read, and turning the card moves the bar and the number's loop together. So if the loop is on the same side as the bar, the card is a 6; if it is on the opposite side, it is a 9, whichever way up the card is held. The check finds white, unsaturated blobs in the centre of the view: the number (the tall blob nearest the centre), the bar (a wide, flat blob just above or below it) and the loop (the enclosed hole inside the number). If any of them is missing, the app keeps ``6 or 9''. Thresholds were chosen on the 286 training photos of 6 and 9 (251 answered, all correct). On the 92 validation photos, scored once, it answered 86 and all 86 were correct; the six it left undecided were low-resolution Nano camera frames. All validation photos of 6 and 9 are of the UNO Go! deck; the standard deck appears only in training (23 of 23 answered correctly). The test set was not used.
 
-The same check runs on the Nano (a C++ port that gives the same answer as the browser version on all 378 photos). It runs on the camera frame before the network, while the frame is still intact, and borrows about 30\,KB of the tensor arena that only holds intermediate tensors during inference, so static RAM grows by 24 bytes and flash by 6.6\,KB. On the Nano's 128$\times$96 frames it was tuned on the 19 training frames of 6 and 9 (9 answered, all correct) with white balance for the camera's tint; on the 8 validation frames, scored once, it answered 4, all correct. Shadows, glare and cards cut off at the frame edge leave the rest as ``6/9''. The rules treat 6 and 9 as different symbols; when the bar cannot be read and the colours differ, the verdict is ``maybe'' (yellow LED). This build runs on the board; it has not yet been checked with real 6 and 9 cards in front of its camera.
+The same check runs on the Nano (a C++ port that gives the same answer as the browser version on all 378 photos). It runs only when the network's top symbol is \emph{six\_nine}. Because the network overwrites the camera frame (the frame lives in the tensor arena), the check's $90\times86$ region of the frame is copied before inference (15.5\,KB of static RAM, under 1\,ms); afterwards the check runs on that copy, borrowing about 30\,KB of the arena for its working memory. This saves the check's time (about 650\,ms) on every other card, at the cost of raising static RAM from 88\% to 94\%; on the 27 Nano frames of 6 and 9 the copy gives exactly the same answers as the full frame. On the Nano's 128$\times$96 frames it was tuned on the 19 training frames of 6 and 9 (9 answered, all correct) with white balance for the camera's tint; on the 8 validation frames, scored once, it answered 4, all correct. Shadows, glare and cards cut off at the frame edge leave the rest as ``6/9''. The rules treat 6 and 9 as different symbols; when the bar cannot be read and the colours differ, the verdict is ``maybe'' (yellow LED). This build runs on the board; it has not yet been checked with real 6 and 9 cards in front of its camera.
 
 % ---------------------------------------------------------------
 \section{Proposal Goals and Results}\label{sec:proposal}
@@ -365,8 +365,8 @@ Validation accuracy & -- & 94.1\% int8 (run 7, deployed) \\
 Live accuracy & $\ge$\,80\% (normal light) & see Section~\ref{sec:live} \\
 Inference time & $<$\,1\,s & 1.24\,s network; 3.2--4.5\,s per reading \\
 Frames per second & about 1 & 0.2--0.3 (camera-limited) \\
-RAM & fits 256\,KB & 227\,KB static (88\%) \\
-Flash & fits 1\,MB & 472\,KB (49\%) \\
+RAM & fits 256\,KB & 243\,KB static (94\%) \\
+Flash & fits 1\,MB & 479\,KB (49\%) \\
 int8 vs float32 & little drop & $-$0.5 pt; float32 does not fit \\
 Confusion matrix & find weak cards & five, Wild +2, +1 (Sec.~\ref{sec:results}) \\
 Output & Serial + LED & Serial: card and confidence; LED: play verdict or card colour \\
@@ -409,7 +409,7 @@ The system helps players with colour vision deficiency and people learning the g
 The labs used provided datasets and default pipelines. This project used a dataset we collected and split by card, and custom training scripts. It also needed a two-stage design with hand-written colour detection, a presence gate, and firmware-level memory work (a static arena with the frame inside the input tensor). It adds an application layer (game state and LED feedback) and a second deployment target (WebAssembly).
 
 \section{Conclusion}
-UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 88\% of the board's RAM. The phone version extends the single-move check to a full game guide that applies turn order and every action card. The main remaining gap is latency on the board, which the camera rather than the model limits. Next steps are a faster camera mode, more data for the weak classes, and game state on the board.
+UNO Maestro reads UNO cards on a microcontroller. The deployed model reaches 94.1\% int8 validation accuracy on unseen cards, and the held-out test result is 81.5\%. The firmware fits in 94\% of the board's RAM. The phone version extends the single-move check to a full game guide that applies turn order and every action card. The main remaining gap is latency on the board, which the camera rather than the model limits. Next steps are a faster camera mode, more data for the weak classes, and game state on the board.
 
 \section*{Team Contributions}
 As planned in the proposal: Suthi de Silva led the phone photos, Edge Impulse training and experiments, and the results and report; Alex Essilfie led the board-camera photos, the Arduino deployment, on-board timing and the LED code. Both chose the deck, labelled data, ran the live tests and prepared the demo and report. [Check and adjust to what each of you actually did.]
